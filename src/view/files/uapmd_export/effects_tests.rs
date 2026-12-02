@@ -7,6 +7,54 @@ fn json(archive: &[u8], name: &str) -> Value {
 }
 
 #[test]
+#[ignore = "requires UAPMD_EXPORT_MID, UAPMD_EXPORT_ARCHIVE and RESIDENT_PLAYER with the source plugins"]
+fn real_mid_exports_the_original_patch_selections() {
+    let _library = unsafe { libloading::Library::new(env!("UAPMD_SHIM_DLL")).unwrap() };
+    let input = |name| std::path::PathBuf::from(std::env::var_os(name).unwrap());
+    let root = cat_smf_editor::storage_paths::directory().unwrap();
+    let player = input("RESIDENT_PLAYER");
+    let table =
+        serde_json::from_slice(&std::fs::read(root.join("cache/patch-roots-v1.json")).unwrap())
+            .unwrap();
+    let _roots = crate::player::patch_roots::Assumed::with_table(table);
+    let mut app = App::empty();
+    app.audition = crate::play::audition::Audition::disabled();
+    app.saved = crate::store::saved::Document::new(None);
+    app.state_cache = cat_smf_editor::score::state_cache::Cache::new(None);
+    app.player_selection.executable = Some(player);
+    app.open_mid(input("UAPMD_EXPORT_MID"));
+    assert!(app.load_error.is_none(), "{:?}", app.load_error);
+
+    let archive = bytes(&app).unwrap();
+    let refs = json(
+        &archive,
+        "extensions/org.cat2151.cat-smf-editor.patch-references/patches.json",
+    );
+    let project = json(&archive, "project.uapmd");
+    let selected = refs["patches"].as_array().unwrap();
+    assert!(!selected.is_empty());
+    for row in selected {
+        let track = project["tracks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .chain(std::iter::once(&project["master_track"]))
+            .find(|track| track["id"] == row["track_id"])
+            .unwrap();
+        let graph = json(&archive, track["graph"]["external_file"].as_str().unwrap());
+        assert!(
+            graph["plugins"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|node| node["node_id"] == row["node_id"]
+                    && node["plugin_id"] == row["plugin_id"])
+        );
+    }
+    export::write(&input("UAPMD_EXPORT_ARCHIVE"), &archive).unwrap();
+}
+
+#[test]
 fn layers_merge_before_track_effects_and_master_keeps_its_own_chain() {
     let _library = unsafe { libloading::Library::new(env!("UAPMD_SHIM_DLL")).unwrap() };
     let mut app = crate::view::palette::tests::app();
@@ -38,6 +86,19 @@ fn layers_merge_before_track_effects_and_master_keeps_its_own_chain() {
         "graphs/master.json"
     );
     let graph = json(&archive, "graphs/1.json");
+    let references = json(
+        &archive,
+        "extensions/org.cat2151.cat-smf-editor.patch-references/patches.json",
+    );
+    let rows = references["patches"].as_array().unwrap();
+    let track = &project["tracks"][1]["id"];
+    let master = &project["master_track"]["id"];
+    assert_ne!(track, master);
+    for (id, name) in [(track, "compressor"), (master, "limiter")] {
+        assert!(rows.iter().any(|row| row["track_id"] == *id
+            && row["node_id"] == "effect:0"
+            && row["label"] == name));
+    }
     assert_eq!(graph["plugins"].as_array().unwrap().len(), 5);
     assert_eq!(graph["plugins"][0]["group_index"], 0);
     assert_eq!(graph["plugins"][1]["group_index"], 1);

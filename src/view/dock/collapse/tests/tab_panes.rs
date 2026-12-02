@@ -44,26 +44,27 @@ fn the_toggle_on_the_tab_line_folds_the_group_in_a_column_to_one_line() {
 }
 
 #[test]
-fn a_tab_group_folded_in_a_row_keeps_one_column_with_its_toggle() {
+fn a_tab_group_folded_in_a_row_shows_only_its_active_title_rotated() {
     let (mut a, c) = app(
-        r#"row = [{ view = "piano_roll" }, { tabs = [{ view = "mixer" }, { view = "tempo_curve" }] }]"#,
+        r#"row = [{ view = "piano_roll" }, { tabs = [{ view = "mixer" }, { view = "help" }] }]"#,
     );
-    frame(&mut a, &c, dock(), click(toggle_of(&c, dock(), "mixer")));
+    let views = tabs::group(&focus::root(&a), ViewKind::Mixer).unwrap();
+    tabs::select(&mut a, &views, ViewKind::Help);
+    redraw(&mut a, &c);
+    frame(&mut a, &c, dock(), click(toggle_of(&c, dock(), "help")));
     redraw(&mut a, &c);
     assert!(folded(&a, ViewKind::Mixer));
     assert!(text(&c, dock(), "Master effects").is_none());
     assert!(text(&c, dock(), "mixer").is_none());
-    assert!(text(&c, dock(), "tempo_curve").is_none());
-    let right = toggles(&c, dock())
-        .into_iter()
-        .find(|t| t.left() > 900.0 - 40.0)
-        .expect("the folded group's toggle");
-    assert!(right.top() < 40.0, "{right:?}");
+    let (title, strip) = drawn_title(&c, "help");
+    let bounds = rotated_bounds(&title);
+    assert_eq!(title.angle, std::f32::consts::FRAC_PI_2);
+    assert!(strip.contains_rect(bounds));
 
-    frame(&mut a, &c, dock(), click(right.center()));
+    frame(&mut a, &c, dock(), click(bounds.center()));
     redraw(&mut a, &c);
     assert!(!folded(&a, ViewKind::Mixer));
-    assert!(text(&c, dock(), "Master effects").is_some());
+    assert_eq!(shown(&a, ViewKind::Mixer), ViewKind::Help);
 }
 
 #[test]

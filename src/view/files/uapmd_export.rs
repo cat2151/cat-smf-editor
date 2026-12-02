@@ -163,7 +163,14 @@ pub(super) fn bytes(app: &App) -> Result<Vec<u8>, String> {
             });
         }
     }
-    export::archive(division, master, parts, &app.audition.master().effects)
+    let mut roots = app.patch_roots.clone().table().clone();
+    export::archive(
+        division,
+        master,
+        parts,
+        &app.audition.master().effects,
+        &mut roots,
+    )
 }
 
 #[cfg(test)]

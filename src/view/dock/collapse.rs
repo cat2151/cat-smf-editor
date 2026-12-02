@@ -109,7 +109,7 @@ impl Side {
 }
 
 /// Draws the top of `view`'s pane, which folds toward `side`: a line with the toggle and
-/// `title`, or the view's name once folded, or the toggle alone when folded inside a row.
+/// `title`, or the view's name once folded, rotated when folded inside a row.
 /// `true` while it is open.
 pub(crate) fn header(
     a: &mut App,
@@ -127,13 +127,10 @@ pub(crate) fn header(
     // Register the background before its children so the toggle and tabs keep their clicks.
     let background = ui.interact(rect, ui.id().with("pane-header"), egui::Sense::click());
     let clicked = if !open && side != Side::Top {
-        toggle_button(ui, open, side, size)
-            .on_hover_text(format!(
-                "{}
-{}",
-                view.name(),
-                hint(open)
-            ))
+        let toggle = toggle_button(ui, open, side, size);
+        paint_side_title(ui, rect, toggle.rect.bottom(), view.name());
+        toggle
+            .on_hover_text(format!("{}\n{}", view.name(), hint(open)))
             .clicked()
     } else {
         ui.horizontal(|ui| {
@@ -158,6 +155,25 @@ pub(crate) fn header(
         focus::set(a, view);
     }
     !folded(a, view)
+}
+
+fn paint_side_title(ui: &egui::Ui, strip: egui::Rect, button_bottom: f32, title: &str) {
+    let padding = 4.0;
+    let top = button_bottom + padding;
+    let length = strip.bottom() - top - padding;
+    if length <= 0.0 {
+        return;
+    }
+    let painter = ui.painter_at(strip);
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let color = ui.visuals().text_color();
+    let mut job = egui::text::LayoutJob::simple_singleline(title.to_owned(), font, color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(length);
+    let galley = painter.layout_job(job);
+    let pos = egui::pos2(strip.center().x + galley.size().y * 0.5, top);
+    painter.add(
+        egui::epaint::TextShape::new(pos, galley, color).with_angle(std::f32::consts::FRAC_PI_2),
+    );
 }
 
 fn hint(open: bool) -> &'static str {

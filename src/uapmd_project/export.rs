@@ -3,6 +3,7 @@ use crate::{
     chain_settings::PluginState,
     host::PluginKey,
     model::{Music, Track},
+    patch_roots::Roots,
 };
 use std::{
     ffi::{c_char, CStr, CString},
@@ -35,6 +36,7 @@ pub fn archive(
     master: Track,
     parts: Vec<Part>,
     master_effects: &[PluginState],
+    roots: &mut dyn Roots,
 ) -> Result<Vec<u8>, String> {
     let stage = tempfile::tempdir().map_err(|e| e.to_string())?;
     let root = stage.path();
@@ -56,6 +58,7 @@ pub fn archive(
     };
     add("clips/master.mid".into(), smf(master)?)?;
     let mut tracks = vec![];
+    let mut references = vec![];
     let mut grouped_sources = std::collections::HashSet::new();
     for (i, part) in parts.into_iter().enumerate() {
         if part.layers.is_empty() || part.layers.len() > 16 {
@@ -75,18 +78,28 @@ pub fn archive(
             }
             clips.push(name);
         }
-        let graph = graph::track(i, &part, &mut add)?;
+        let id = format!("cat-smf-editor:track:{}", i + 1);
+        let (graph, patches) = graph::track(i, &id, &part, &mut add, roots)?;
+        references.extend(patches);
         add(
             format!("graphs/{i}.json"),
             serde_json::to_vec(&graph).map_err(|e| e.to_string())?,
         )?;
-        tracks.push(serde_json::json!({"volume":part.volume,"clips":clips}));
+        tracks.push(serde_json::json!({"id":id,"volume":part.volume,"clips":clips}));
     }
     if !master_effects.is_empty() {
-        let graph = graph::master(master_effects, &mut add)?;
+        let (graph, patches) = graph::master(master_effects, &mut add, roots)?;
+        references.extend(patches);
         add(
             "graphs/master.json".into(),
             serde_json::to_vec(&graph).map_err(|e| e.to_string())?,
+        )?;
+    }
+    if !references.is_empty() {
+        add(
+            "extensions/org.cat2151.cat-smf-editor.patch-references/patches.json".into(),
+            serde_json::to_vec(&serde_json::json!({"version":1,"patches":references}))
+                .map_err(|e| e.to_string())?,
         )?;
     }
     let manifest =

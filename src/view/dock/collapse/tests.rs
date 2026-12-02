@@ -14,9 +14,13 @@ fn dock() -> egui::ViewportId {
 /// A song in the main window's event list, with `node` (`column = [...]` or `row = [...]`) in a
 /// 900×700 dock window.
 fn app(node: &str) -> (App, egui::Context) {
+    app_with_height(node, 700)
+}
+
+fn app_with_height(node: &str, height: u32) -> (App, egui::Context) {
     let (mut a, c, ..) = verification_song();
     a.layout.spec = crate::store::layout::parse(&format!(
-        "[root]\nview = \"event_list\"\n[[window]]\ntitle = \"Dock\"\nrect = [0, 0, 900, 700]\n{node}"
+        "[root]\nview = \"event_list\"\n[[window]]\ntitle = \"Dock\"\nrect = [0, 0, 900, {height}]\n{node}"
     ))
     .unwrap();
     frame(&mut a, &c, ROOT, vec![]);
@@ -36,6 +40,25 @@ fn text(c: &egui::Context, id: egui::ViewportId, text: &str) -> Option<egui::Rec
         egui::Shape::Text(t) if t.galley.text() == text => Some(t.visual_bounding_rect()),
         _ => None,
     })
+}
+
+fn drawn_title(c: &egui::Context, name: &str) -> (egui::epaint::TextShape, egui::Rect) {
+    shapes(c, dock())
+        .into_iter()
+        .find_map(|s| match s.shape {
+            egui::Shape::Text(t) if t.galley.text() == name => Some((t, s.clip_rect)),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("no title for {name}"))
+}
+
+fn rotated_bounds(title: &egui::epaint::TextShape) -> egui::Rect {
+    // In egui 0.31, TextShape::visual_bounding_rect does not account for the angle.
+    title
+        .galley
+        .mesh_bounds
+        .rotate_bb(egui::emath::Rot2::from_angle(title.angle))
+        .translate(title.pos.to_vec2())
 }
 
 /// The toggles' chevrons: their three points, the tip in the middle.
@@ -104,6 +127,7 @@ fn the_toggle_folds_a_pane_in_a_column_to_one_line_and_opens_it_again() {
     // One line at the bottom; the roll above took the rest.
     let mixer = text(&c, dock(), "mixer").unwrap();
     assert!(mixer.top() > 700.0 - 40.0, "{mixer:?}");
+    assert_eq!(drawn_title(&c, "mixer").0.angle, 0.0);
 
     frame(&mut a, &c, dock(), click(toggle_of(&c, dock(), "mixer")));
     redraw(&mut a, &c);
@@ -112,24 +136,43 @@ fn the_toggle_folds_a_pane_in_a_column_to_one_line_and_opens_it_again() {
 }
 
 #[test]
-fn a_pane_folded_in_a_row_keeps_one_column_with_its_toggle() {
+fn panes_folded_to_either_side_show_a_rotated_title_that_reopens_them() {
     let (mut a, c) = app(r#"row = [{ view = "piano_roll" }, { view = "mixer" }]"#);
-    frame(&mut a, &c, dock(), click(toggle_of(&c, dock(), "mixer")));
-    redraw(&mut a, &c);
-    assert!(folded(&a, ViewKind::Mixer));
-    assert!(text(&c, dock(), "Master effects").is_none());
-    // The name went into the tooltip; the toggle alone sits at the right edge, at the top.
-    assert!(text(&c, dock(), "mixer").is_none());
-    let right = toggles(&c, dock())
-        .into_iter()
-        .find(|t| t.left() > 900.0 - 40.0)
-        .expect("the folded pane's toggle");
-    assert!(right.top() < 40.0, "{right:?}");
+    for (view, edge) in [(ViewKind::PianoRoll, 0.0), (ViewKind::Mixer, 900.0)] {
+        frame(
+            &mut a,
+            &c,
+            dock(),
+            click(toggle_of(&c, dock(), view.name())),
+        );
+        redraw(&mut a, &c);
+        assert!(folded(&a, view));
+        let (title, strip) = drawn_title(&c, view.name());
+        let bounds = rotated_bounds(&title);
+        assert_eq!(title.angle, std::f32::consts::FRAC_PI_2);
+        assert!(strip.contains_rect(bounds), "{strip:?} {bounds:?}");
+        assert!((bounds.center().x - edge).abs() < 40.0, "{bounds:?}");
+        let button = toggles(&c, dock())
+            .into_iter()
+            .find(|t| strip.contains(t.center()))
+            .expect("the folded pane's toggle");
+        assert!(bounds.top() > button.bottom());
 
-    frame(&mut a, &c, dock(), click(right.center()));
-    redraw(&mut a, &c);
-    assert!(!folded(&a, ViewKind::Mixer));
+        frame(&mut a, &c, dock(), click(bounds.center()));
+        redraw(&mut a, &c);
+        assert!(!folded(&a, view));
+    }
     assert!(text(&c, dock(), "Master effects").is_some());
+}
+
+#[test]
+fn a_short_side_strip_truncates_its_title() {
+    let (mut a, c) = app_with_height(r#"row = [{ view = "piano_roll" }, { view = "mixer" }]"#, 72);
+    toggle(&mut a, ViewKind::PianoRoll);
+    redraw(&mut a, &c);
+    let (title, strip) = drawn_title(&c, "piano_roll");
+    assert!(title.galley.elided);
+    assert!(strip.contains_rect(rotated_bounds(&title)));
 }
 
 /// The way each toggle on the top line points, left to right, as `<`, `>` or `v`.

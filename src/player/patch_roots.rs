@@ -40,7 +40,7 @@ impl Cache {
     }
 
     /// A missing or unreadable file is a miss that the next refresh replaces.
-    fn table(&mut self) -> &Table {
+    pub(crate) fn table(&mut self) -> &Table {
         let file = &self.file;
         self.table.get_or_insert_with(|| {
             file.as_ref()

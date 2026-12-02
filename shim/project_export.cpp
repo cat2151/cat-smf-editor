@@ -74,6 +74,7 @@ extern "C" __declspec(dllexport) const char* smfe_write_project(const char* dire
         int index = 0;
         for (auto item : input["tracks"]) {
             auto track = uapmd::UapmdProjectTrackData::create();
+            track->referenceId(item["id"].get<std::string>());
             track->volume(item["volume"].get<double>());
             // Layer solo has already been resolved within its source track.
             track->solo(false);
