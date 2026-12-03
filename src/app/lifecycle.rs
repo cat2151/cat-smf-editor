@@ -2,11 +2,15 @@
 use super::App;
 use crate::view;
 use eframe::egui;
+use std::path::PathBuf;
+
+mod native_cache;
 
 #[derive(Default)]
 pub struct State {
     idle: bool,
     queued: Option<IdleNotification>,
+    native_cache: native_cache::Cleanup,
 }
 
 struct IdleNotification {
@@ -23,6 +27,19 @@ impl State {
     pub fn interrupted(&mut self) {
         self.idle = false;
         self.queued = None;
+        self.native_cache.pause();
+    }
+
+    pub(crate) fn enable_native_cache_cleanup(&mut self, cache: PathBuf) {
+        self.native_cache.enable(cache);
+    }
+
+    pub(super) fn observe_input(&mut self, ctx: &egui::Context) {
+        self.native_cache.observe_input(ctx);
+    }
+
+    pub(super) fn stop_native_cache_cleanup(&mut self) {
+        self.native_cache.stop();
     }
 
     fn observe(&mut self, idle: bool) -> Option<Event> {
@@ -84,6 +101,8 @@ impl App {
             });
             ctx.request_repaint();
         }
+        let ready = idle && self.lifecycle.queued.is_none() && self.playback.active.is_none();
+        self.lifecycle.native_cache.poll(ctx, ready);
     }
 }
 

@@ -64,7 +64,8 @@ fn run() -> eframe::Result<()> {
         }
         return Ok(());
     }
-    let app = app::App::bootstrap(player, mid);
+    let mut app = app::App::bootstrap(player, mid);
+    app.lifecycle.enable_native_cache_cleanup(cache);
     let _settings_span = cat_smf_editor::startup_trace::span("window_settings");
     let settings = crate::store::config::directory()
         .ok_or_else(|| "LOCALAPPDATA is unavailable".to_owned())

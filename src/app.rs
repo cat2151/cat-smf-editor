@@ -340,6 +340,7 @@ impl Loaded {
 }
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        self.lifecycle.observe_input(ctx);
         crate::frame_trace::begin(frame);
         cat_smf_editor::startup_trace::publish();
         if cat_smf_editor::startup_trace::quit_requested() {
@@ -378,6 +379,7 @@ impl eframe::App for App {
 
     /// editor が起動した外部プロセスを落とす。
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.lifecycle.stop_native_cache_cleanup();
         self.config.persist();
         crate::play::mascot::shut_down(self);
         crate::play::sung::prerender::shut_down(self);
