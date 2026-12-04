@@ -15,13 +15,13 @@ fn fixture() -> (Music, Active) {
         division: 480,
         tracks: vec![Track { events: vec![] }; 3],
     };
-    Voice::write(&mut music.tracks[0], Some(&Voice::default())).unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut music.tracks[0], Some(&Voice::default())).unwrap();
     let other = Voice {
         speaker_uuid: "other".into(),
         name: "他キャラ".into(),
         ..Voice::default()
     };
-    Voice::write(&mut music.tracks[1], Some(&other)).unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut music.tracks[1], Some(&other)).unwrap();
     let seq = |start, duration| {
         Sequence::new(
             vec![Note {
@@ -55,7 +55,7 @@ fn singing_uses_only_played_zundamon_intervals_and_ignores_style() {
         style_id: 999,
         ..Voice::default()
     };
-    Voice::write(&mut music.tracks[0], Some(&v)).unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut music.tracks[0], Some(&v)).unwrap();
     assert!(state_at(&active, &music, 0.75).singing);
     active.sources.retain(|s| s.0 != 0);
     assert!(!state_at(&active, &music, 0.75).singing);
@@ -63,7 +63,7 @@ fn singing_uses_only_played_zundamon_intervals_and_ignores_style() {
 #[test]
 fn overlapping_tracks_form_union_and_seek_loop_rebase_immediately() {
     let (mut music, mut active) = fixture();
-    Voice::write(&mut music.tracks[2], Some(&Voice::default())).unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut music.tracks[2], Some(&Voice::default())).unwrap();
     active.sources[2].1.notes[0].start = 1.0;
     active.sources[2].1.notes[0].duration = 1.0;
     for t in [0.5, 1.0, 1.49, 1.5, 1.99] {

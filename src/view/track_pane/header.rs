@@ -67,7 +67,7 @@ pub(super) fn show(loaded: &Loaded, parent: &mut egui::Ui, track: usize) -> (boo
         return (patch, None);
     }
     let layers = &loaded.patches[track].layers;
-    let voice = cat_smf_editor::voicevox::Voice::read(&loaded.music.tracks[track]);
+    let voice = cat_smf_editor::voicevox::voice::read(&loaded.music.tracks[track]);
     let hover = voice.as_ref().map_or_else(
         || {
             layers

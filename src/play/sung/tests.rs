@@ -289,7 +289,7 @@ fn the_voice_takes_the_first_layer_place_and_silences_the_instruments() {
 #[test]
 fn takes_are_empty_without_voice_metadata() {
     let mut music = donguri();
-    cat_smf_editor::voicevox::Voice::write(&mut music.tracks[SINGER], None).unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut music.tracks[SINGER], None).unwrap();
     let mut app = app_at(music, None);
     let prepared = crate::play::transport::prepare(&app, Mode::AllTracks).unwrap();
     assert!(prerender::takes(&mut app, &prepared).unwrap().is_empty());

@@ -59,7 +59,7 @@ impl Score {
 /// `track` が鳴らす note（同じ小節の参照を展開した後）のうち、歌う note を
 /// 単音の譜面にする。歌う note が無ければ `None`。
 pub fn from_track(music: &Music, track: usize) -> Option<Score> {
-    let voice = super::Voice::read(music.tracks.get(track)?).unwrap_or_default();
+    let voice = super::voice::read(music.tracks.get(track)?).unwrap_or_default();
     let (events, _) = crate::score::same_measure::expand(music, track).ok()?;
     let tempo = TempoMap::new(music, track);
     from_events(&events, &tempo, voice)

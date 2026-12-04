@@ -1,4 +1,5 @@
 use crate::store::settings::Settings;
+use cat_smf_editor::voicevox::engine::Port;
 
 #[test]
 fn creates_template_once_and_preserves_user_comments_and_reports_bad_values() {
@@ -16,8 +17,15 @@ fn creates_template_once_and_preserves_user_comments_and_reports_bad_values() {
         [-10.0, 25.0, 1200.0, 700.0]
     );
     assert_eq!(std::fs::read_to_string(&path).unwrap(), custom);
+    assert_eq!(
+        Settings::open(&root).unwrap().voicevox_port,
+        Port::default()
+    );
+    std::fs::write(&path, "window = [0, 0, 1200, 700]\nvoicevox_port = 50100\n").unwrap();
+    assert_eq!(Settings::open(&root).unwrap().voicevox_port, Port(50100));
     for invalid in [
         "window = [0, 0, 0, 900]",
+        "window = [0, 0, 1200, 700]\nvoicevox_port = 70000",
         "window = [0, 0, inf, 900]",
         "window = [0, 0, 1]",
         "status = 1",

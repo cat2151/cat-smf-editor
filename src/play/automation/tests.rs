@@ -223,11 +223,8 @@ fn automation_unrelated_owner_is_playable_and_voicevox_or_conflict_is_rejected()
         .contains("parameter curveが重複しています"));
     let mut app = fixture();
     let loaded = app.loaded.as_mut().unwrap();
-    cat_smf_editor::voicevox::voice::Voice::write(
-        &mut loaded.music.tracks[0],
-        Some(&Default::default()),
-    )
-    .unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut loaded.music.tracks[0], Some(&Default::default()))
+        .unwrap();
     assert!(transport::prepare(&app, Mode::AllTracks)
         .unwrap()
         .active

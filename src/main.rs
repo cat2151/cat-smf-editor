@@ -73,6 +73,7 @@ fn run() -> eframe::Result<()> {
     let settings_error = settings.as_ref().err().cloned();
     let settings = settings.unwrap_or_default();
     drop(_settings_span);
+    app.voicevox.port = settings.voicevox_port;
     #[cfg_attr(not(windows), allow(unused_mut))]
     let mut options = eframe::NativeOptions {
         viewport: settings.viewport(),

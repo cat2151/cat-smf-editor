@@ -59,7 +59,7 @@ fn fixture() -> (App, u64, u64) {
             edit::insert(&mut m.tracks[source], e);
         }
     }
-    Voice::write(&mut m.tracks[source], Some(&Voice::default())).unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut m.tracks[source], Some(&Voice::default())).unwrap();
     let scene = grid::create_scene(&mut m, "Verse", 2, 1).unwrap();
     let lane = cat_smf_editor::score::scene::read(&m).unwrap().scenes[0].lanes[0];
     grid::place(

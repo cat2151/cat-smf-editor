@@ -49,6 +49,6 @@ fn singing_lyrics_match_note_ticks_and_ignore_duplicates_and_orphans() {
         [(0, "きゃ".into()), (480, "り".into())]
     );
     let loaded = app.loaded.as_mut().unwrap();
-    cat_smf_editor::voicevox::Voice::write(&mut loaded.music.tracks[0], None).unwrap();
+    cat_smf_editor::voicevox::voice::write(&mut loaded.music.tracks[0], None).unwrap();
     assert!(read(&app).is_empty());
 }

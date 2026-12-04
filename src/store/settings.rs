@@ -1,3 +1,4 @@
+use cat_smf_editor::voicevox::engine::Port;
 use eframe::egui::ViewportBuilder;
 use serde::Deserialize;
 use std::{io::Write, path::Path};
@@ -8,12 +9,15 @@ const TEMPLATE: &str = include_str!("../../config/settings.toml");
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub window: [f32; 4],
+    #[serde(default)]
+    pub voicevox_port: Port,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
             window: [0.0, 0.0, 1800.0, 900.0],
+            voicevox_port: Port::default(),
         }
     }
 }

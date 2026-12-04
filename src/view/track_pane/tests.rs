@@ -130,7 +130,8 @@ fn singer_header_uses_character_and_style_without_hiding_effects() {
         }),
         None,
     ] {
-        Voice::write(&mut loaded.music.tracks[0], voice.as_ref()).unwrap();
+        cat_smf_editor::voicevox::voice::write(&mut loaded.music.tracks[0], voice.as_ref())
+            .unwrap();
         let output = ctx.run(Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 super::header::show(loaded, ui, 0);

@@ -2,3 +2,5 @@
 # Window position and client size in logical pixels: x, y, width, height.
 # Applied at startup; moving/resizing the window does not change these values.
 window = [0, 0, 1800, 900]
+# Port of the VOICEVOX engine. repl-plugin-player reads this value too.
+voicevox_port = 50021

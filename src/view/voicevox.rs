@@ -24,6 +24,8 @@ pub struct State {
     pub error: Option<String>,
     /// editor が繋いだ engine。editor が起動したものは editor の終了時に落ちる。
     pub engine: Option<Engine>,
+    /// `settings.toml` の `voicevox_port`。
+    pub port: engine::Port,
     pub(crate) prerender: crate::play::sung::prerender::State,
     /// パレットの「1小節の歌詞を差し替え」の入力欄。
     pub(crate) lyrics: Option<lyrics::Editing>,
@@ -74,7 +76,7 @@ fn open_page(app: &mut App, ctx: &egui::Context) {
 /// editor が起動していない engine も落とす。落とせなければ終了せず、GPU を握ったままにしない。
 fn kill_engine_and_quit(app: &mut App, ctx: &egui::Context) {
     crate::play::sung::prerender::shut_down(app);
-    match engine::kill_listener(engine::PORT) {
+    match engine::kill_listener(app.voicevox.port.0) {
         Ok(()) => app.request_close(ctx),
         Err(error) => app.voicevox.error = Some(error),
     }

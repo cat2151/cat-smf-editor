@@ -176,7 +176,7 @@ pub fn takes(app: &mut App, prepared: &Prepared) -> Option<Vec<(usize, Arc<Take>
 /// cache に無い譜面を裏の job で歌わせる。
 fn spawn(app: &mut App, missing: Vec<(String, Score)>, rate: u32) -> Result<(), String> {
     #[cfg(not(test))]
-    let port = engine::PORT;
+    let port = app.voicevox.port.0;
     #[cfg(test)]
     let port = app.voicevox.prerender.target.as_ref().map_or(0, |t| t.0);
     let directory = directory(app).ok_or("VOICEVOX: cacheフォルダがありません")?;

@@ -243,7 +243,7 @@ fn dispatch(app: &mut App) {
     };
     let score = score::demo(voice.clone());
     #[cfg(not(test))]
-    let port = engine::PORT;
+    let port = app.voicevox.port.0;
     #[cfg(test)]
     let port = app.voicevox.prerender.target.as_ref().map_or(0, |t| t.0);
     let request = prerender::Request {

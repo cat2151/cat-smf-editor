@@ -238,7 +238,7 @@ fn singer_header_click_opens_voice_picker_for_the_clicked_pane() {
     for split in [false, true] {
         let mut app = fixture();
         let target = usize::from(split);
-        Voice::write(
+        cat_smf_editor::voicevox::voice::write(
             &mut app.loaded.as_mut().unwrap().music.tracks[target],
             Some(&Voice::default()),
         )
@@ -281,7 +281,9 @@ fn singer_header_click_opens_voice_picker_for_the_clicked_pane() {
         press(&mut app, &ctx, egui::Key::Escape);
         assert!(app.voicevox.singer.is_none());
         assert_eq!(
-            Voice::read(&app.loaded.as_ref().unwrap().music.tracks[target]),
+            cat_smf_editor::voicevox::voice::read(
+                &app.loaded.as_ref().unwrap().music.tracks[target]
+            ),
             Some(Voice::default())
         );
     }

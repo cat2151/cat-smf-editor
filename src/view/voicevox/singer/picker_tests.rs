@@ -43,7 +43,7 @@ fn arrows_confirm_selected_character_and_style_without_renaming_and_escape_is_at
     press(&mut app, &ctx, Key::ArrowDown);
     press(&mut app, &ctx, Key::Enter);
     let track = &app.loaded.as_ref().unwrap().music.tracks[0];
-    let voice = Voice::read(track).unwrap();
+    let voice = cat_smf_editor::voicevox::voice::read(track).unwrap();
     assert_eq!(voice.name, "四国めたん");
     assert_eq!(voice.style_name, "あまあま");
     assert_eq!(track.name(), None);
@@ -51,7 +51,7 @@ fn arrows_confirm_selected_character_and_style_without_renaming_and_escape_is_at
     frame(&mut app, &ctx, vec![]);
     press(&mut app, &ctx, Key::Escape);
     assert_eq!(
-        Voice::read(&app.loaded.as_ref().unwrap().music.tracks[0]),
+        cat_smf_editor::voicevox::voice::read(&app.loaded.as_ref().unwrap().music.tracks[0]),
         Some(voice)
     );
 }
@@ -89,7 +89,7 @@ fn ime_enter_commits_search_only_then_enter_selects_and_escape_does_not_open_an_
     ));
     press(&mut app, &ctx, Key::Enter);
     assert_eq!(
-        Voice::read(&app.loaded.as_ref().unwrap().music.tracks[0])
+        cat_smf_editor::voicevox::voice::read(&app.loaded.as_ref().unwrap().music.tracks[0])
             .unwrap()
             .name,
         "四国めたん"
@@ -105,7 +105,7 @@ fn missing_voice_survives_cancel_and_track_metadata_survives_smf_roundtrip() {
         style_id: 99999,
         ..Voice::default()
     };
-    Voice::write(
+    cat_smf_editor::voicevox::voice::write(
         &mut app.loaded.as_mut().unwrap().music.tracks[0],
         Some(&missing),
     )
@@ -116,7 +116,10 @@ fn missing_voice_survives_cancel_and_track_metadata_survives_smf_roundtrip() {
     let path = _root.path().join("roundtrip.mid");
     std::fs::write(&path, bytes).unwrap();
     let restored = cat_smf_editor::smf_io::load(&path).unwrap();
-    assert_eq!(Voice::read(&restored.tracks[0]), Some(missing));
+    assert_eq!(
+        cat_smf_editor::voicevox::voice::read(&restored.tracks[0]),
+        Some(missing)
+    );
 }
 
 #[test]
@@ -129,7 +132,7 @@ fn migemo_filters_character_and_style_with_keyboard_confirmation() {
     }
     press(&mut app, &ctx, Key::Enter);
     assert_eq!(
-        Voice::read(&app.loaded.as_ref().unwrap().music.tracks[0])
+        cat_smf_editor::voicevox::voice::read(&app.loaded.as_ref().unwrap().music.tracks[0])
             .unwrap()
             .style_id,
         3000

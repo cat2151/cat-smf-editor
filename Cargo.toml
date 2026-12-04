@@ -3,6 +3,10 @@ name = "cat-smf-editor"
 version = "0.1.0"
 edition = "2024"
 
+[workspace]
+members = [".", "voicevox-voices"]
+default-members = [".", "voicevox-voices"]
+
 [dependencies]
 quick-xml = "0.41"
 mascot-render-client = { path = "../mascot-render-server/crates/mascot-render-client" }
@@ -33,6 +37,7 @@ dunce = "1.0.5"
 image = { version = "0.25", default-features = false, features = ["png"] }
 rfd = "0.17"
 ureq = "3"
+voicevox-voices = { path = "voicevox-voices" }
 tempfile = "3"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 

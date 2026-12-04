@@ -4,8 +4,18 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-/// VOICEVOX 本体と同じ port。本体の engine が起動中ならそれを使う。
-pub const PORT: u16 = 50021;
+/// engine の port（`settings.toml` の `voicevox_port`）。既定は VOICEVOX 本体と同じなので、
+/// 本体の engine が起動中ならそれを使う。
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(transparent)]
+pub struct Port(pub u16);
+
+impl Default for Port {
+    fn default() -> Self {
+        Self(voicevox_voices::DEFAULT_PORT)
+    }
+}
+
 pub const START_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// 繋がった engine。自分で起動した process だけを持ち、drop で落とす。

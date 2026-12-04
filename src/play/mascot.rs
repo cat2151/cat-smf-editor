@@ -137,7 +137,7 @@ fn state_at(
         music
             .tracks
             .get(*track)
-            .and_then(cat_smf_editor::voicevox::Voice::read)
+            .and_then(cat_smf_editor::voicevox::voice::read)
             .is_some_and(|voice| {
                 voice.speaker_uuid == cat_smf_editor::voicevox::Voice::default().speaker_uuid
             })

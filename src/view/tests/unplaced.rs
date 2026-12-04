@@ -70,7 +70,8 @@ fn build(sing: bool) -> (App, u64) {
         ids.push(id);
     }
     if sing {
-        Voice::write(&mut m.tracks[source], Some(&Voice::default())).unwrap();
+        cat_smf_editor::voicevox::voice::write(&mut m.tracks[source], Some(&Voice::default()))
+            .unwrap();
     }
     for t in &mut m.tracks {
         edit::refresh_deltas(t).unwrap();

@@ -15,10 +15,6 @@ mod voices_engine_tests;
 
 /// `/sing_frame_audio_query` が受け付ける speaker（波音リツ ノーマル）。
 pub const QUERY_SPEAKER: u32 = 6000;
-/// `/frame_synthesis` に渡す style（ずんだもん ハミング ノーマル）。
-pub const STYLE: u32 = 3003;
-/// 既定のキャラクター名。歌唱の指定は専用metaで判定する。
-pub const SINGER: &str = "ずんだもん";
 
 pub mod voice;
 pub use voice::{is_singer, make_singer, Voice};

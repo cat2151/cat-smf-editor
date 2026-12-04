@@ -114,7 +114,20 @@ fn a_folded_score_draws_nothing_beside_the_list() {
     a.note_mode = true;
     assert!(right_half(&shapes(&mut a)) > 0);
     crate::view::dock::collapse::toggle(&mut a, crate::view::dock::ViewKind::Score);
-    assert_eq!(right_half(&shapes(&mut a)), 0);
+    // Only the folded column's vertical pane name remains there.
+    let drawn = shapes(&mut a);
+    let beside: Vec<_> = drawn
+        .iter()
+        .map(|s| &s.shape)
+        .filter(|s| {
+            let r = s.visual_bounding_rect();
+            r.is_finite() && r.min.x > WIDTH / 2.0 + 10.0 && r.min.y > BELOW_HEADER
+        })
+        .collect();
+    assert!(
+        beside.iter().all(|s| matches!(s, egui::Shape::Text(_))),
+        "{beside:?}"
+    );
 }
 
 #[test]

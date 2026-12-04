@@ -141,14 +141,7 @@ mod tests {
             })
         );
         assert_eq!(
-            arguments(&[
-                "--render-wav",
-                "o.wav",
-                "--track",
-                "10",
-                "a.mid"
-            ])
-            .unwrap(),
+            arguments(&["--render-wav", "o.wav", "--track", "10", "a.mid"]).unwrap(),
             Arguments::Render(Render {
                 player: None,
                 mid: "a.mid".into(),

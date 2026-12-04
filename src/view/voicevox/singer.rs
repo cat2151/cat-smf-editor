@@ -124,7 +124,7 @@ pub fn poll(app: &mut App, ctx: &egui::Context) {
         let existing = app.voicevox.engine.take();
         let configured = app.config.voicevox_engine.clone();
         #[cfg(not(test))]
-        let port = engine::PORT;
+        let port = app.voicevox.port.0;
         #[cfg(test)]
         let port = app.voicevox.prerender.target.as_ref().map_or(0, |t| t.0);
         match std::thread::Builder::new()
@@ -198,14 +198,14 @@ fn apply(app: &mut App, voice: Option<Voice>) {
         .loaded
         .as_ref()
         .and_then(|l| l.music.tracks.get(track))
-        .and_then(Voice::read);
+        .and_then(cat_smf_editor::voicevox::voice::read);
     if current == voice {
         history::record(app, voice.as_ref());
         close(app);
         return;
     }
     match app.edit_music(|m| {
-        Voice::write(
+        cat_smf_editor::voicevox::voice::write(
             m.tracks.get_mut(track).ok_or(message::NO_SUCH_TRACK)?,
             voice.as_ref(),
         )
@@ -241,7 +241,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         .loaded
         .as_ref()
         .and_then(|l| l.music.tracks.get(p.track))
-        .and_then(Voice::read);
+        .and_then(cat_smf_editor::voicevox::voice::read);
     preview::inventory(app);
     crate::view::presentation::modal(ctx, egui::Id::new("voicevox-singer")).show(ctx, |ui| {
         ui.set_width(400.0);
