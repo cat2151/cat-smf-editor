@@ -116,7 +116,10 @@ fn kit_migemo_input_ime_no_key_leaks_and_note_identity_survive_filtering() {
         &mut a,
         &ctx,
         vec![
-            egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None }),
+            egui::Event::Ime(egui::ImeEvent::Preedit {
+                text: "あ".into(),
+                active_range_chars: None,
+            }),
             egui::Event::Key {
                 key: Key::Enter,
                 physical_key: None,
@@ -131,7 +134,10 @@ fn kit_migemo_input_ime_no_key_leaks_and_note_identity_survive_filtering() {
     frame(
         &mut a,
         &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
         1200.0,
     );
     key(&mut a, &ctx, Key::Escape, egui::Modifiers::NONE);
@@ -159,7 +165,10 @@ fn kit_128_rows_long_names_narrow_scroll_and_browser_owner() {
         d.get_temp::<egui::Rect>(egui::Id::unique(("kit-cell", 127u8, 0usize)))
             .unwrap()
     });
-    let clip = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("kit-clip")).unwrap());
+    let clip = ctx.data(|d| {
+        d.get_temp::<egui::Rect>(egui::Id::unique("kit-clip"))
+            .unwrap()
+    });
     assert!(
         rect.intersects(clip),
         "selected row {rect:?} outside {clip:?}"

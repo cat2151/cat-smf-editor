@@ -131,9 +131,10 @@ fn the_edited_pattern_is_headed_by_its_name_and_its_containers_layers() {
         .collect::<Vec<_>>()
         .join(" · ");
     assert!(!layers.is_empty());
-    let output = crate::egui_frame::headless(egui::Context::default().run_ui(Default::default(), |ui| {
-        egui::CentralPanel::default().show(ui, |ui| heading(&a, ui, source));
-    }));
+    let output =
+        crate::egui_frame::headless(egui::Context::default().run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| heading(&a, ui, source));
+        }));
     assert!(output
         .shapes
         .iter()

@@ -38,11 +38,21 @@ fn root_pattern_input_cancel_invalid_and_ime_keep_context_and_song() {
     frame(
         &mut a,
         &c,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "あ".into(),
+            active_range_chars: None,
+        })],
     );
     press(&mut a, &c, Key::Enter);
     assert!(a.mml_input.open);
-    frame(&mut a, &c, vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })]);
+    frame(
+        &mut a,
+        &c,
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
+    );
     text(&mut a, &c, "r1 r1"); // No sounding notes: still invalid for Insert MML.
     for _ in 0..3 {
         frame(&mut a, &c, vec![]);

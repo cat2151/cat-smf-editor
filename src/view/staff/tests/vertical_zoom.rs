@@ -59,7 +59,9 @@ fn scrolled_down(app: &mut crate::app::App, ctx: &egui::Context, time: f64) -> f
         app,
         ctx,
         time + 0.01,
-        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+        vec![egui::Event::MouseWheel {
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: egui::vec2(0.0, -200.0),
             modifiers: egui::Modifiers::NONE,

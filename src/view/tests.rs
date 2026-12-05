@@ -174,7 +174,9 @@ fn headless_render_virtualizes_large_track_and_handles_smpte() {
     assert!(!app.reset_scroll);
     app.loaded.as_mut().unwrap().music.division = 0xe728;
     app.loaded.as_mut().unwrap().time = MusicalTime::new(&app.loaded.as_ref().unwrap().music);
-    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+    );
 }
 
 #[test]
@@ -203,7 +205,9 @@ fn selecting_file_resets_track_and_failed_load_preserves_document() {
     app.open_mid(std::env::temp_dir().join(format!("missing-smf-{}.mid", std::process::id())));
     assert!(app.loaded.is_some() && app.load_error.is_some());
     let ctx = egui::Context::default();
-    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+    );
     std::fs::remove_file(source).unwrap();
     std::fs::remove_dir(root).unwrap();
 }
@@ -307,7 +311,8 @@ fn readable_events_start_at_note_column_and_raw_keeps_source_bytes() {
         ..Default::default()
     };
     let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
-    let output = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output =
+        crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let texts: Vec<_> = output
         .shapes
         .iter()
@@ -333,7 +338,8 @@ fn readable_events_start_at_note_column_and_raw_keeps_source_bytes() {
         .contains(&text.as_str())
     }));
     app.note_mode = false;
-    let output = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output =
+        crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let texts: Vec<_> = output
         .shapes
         .iter()
@@ -378,7 +384,8 @@ fn mbt_color_marks_beat_first_row_its_tick_and_later_rows() {
         ..Default::default()
     };
     let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
-    let output = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output =
+        crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let colors = |label: &str| {
         output
             .shapes
@@ -446,7 +453,9 @@ fn tab_does_not_take_focus_from_view_shortcuts() {
         tracks: vec![Track { events: Vec::new() }],
     });
     let ctx = egui::Context::default();
-    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+    );
     for _ in 0..3 {
         let mut input = egui::RawInput {
             events: vec![egui::Event::Key {
@@ -459,7 +468,8 @@ fn tab_does_not_take_focus_from_view_shortcuts() {
             ..Default::default()
         };
         crate::app::drop_tab(&mut input);
-        let _ = crate::egui_frame::headless(ctx.run_ui(input, |ui| crate::view::show(&mut app, ui)));
+        let _ =
+            crate::egui_frame::headless(ctx.run_ui(input, |ui| crate::view::show(&mut app, ui)));
         assert!(!ctx.egui_wants_keyboard_input());
     }
 }

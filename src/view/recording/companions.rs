@@ -154,7 +154,8 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
             |a, ui, class| {
                 let ctx = &ui.ctx().clone();
                 let _span = crate::frame_trace::span("piano/ui");
-                if class != egui::ViewportClass::EmbeddedWindow && crate::view::alt_f4::closes(ctx) {
+                if class != egui::ViewportClass::EmbeddedWindow && crate::view::alt_f4::closes(ctx)
+                {
                     s.piano_open = false;
                     return;
                 }

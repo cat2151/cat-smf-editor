@@ -72,7 +72,10 @@ pub(super) fn body(
     let horizontal_input = ui.input(|i| i.smooth_scroll_delta.x != 0.0 || i.pointer.any_down());
     let horizontal = ScrollArea::horizontal()
         .id_salt(("event-horizontal", track))
-        .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+        .scroll_source(
+            egui::scroll_area::ScrollSource::SCROLL_BAR
+                | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+        )
         .horizontal_scroll_offset(app.track_view.horizontal_offset)
         .show(ui, |ui| {
             ui.set_min_width(if app.note_mode {
@@ -114,7 +117,10 @@ pub(super) fn body(
                 .max(ui.spacing().interact_size.y);
             let mut scroll = ScrollArea::vertical()
                 .id_salt(("events", app.generation, track, app.note_mode))
-                .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+                .scroll_source(
+                    egui::scroll_area::ScrollSource::SCROLL_BAR
+                        | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+                )
                 .auto_shrink([false, false]);
             let stride = height + ui.spacing().item_spacing.y;
             let viewport = ui.available_height().max(height);
@@ -358,7 +364,8 @@ pub(super) fn body(
             );
             if row_count > 0 {
                 let first = (output.state.clamped_offset().y / stride) as usize;
-                let last = ((output.state.clamped_offset().y + output.inner_rect.height()) / stride) as usize;
+                let last = ((output.state.clamped_offset().y + output.inner_rect.height()) / stride)
+                    as usize;
                 let tick = |row: usize| {
                     crate::cursor::split::row_tick_loaded(loaded, app.note_mode, track, row)
                 };

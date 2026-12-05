@@ -323,7 +323,10 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut State, fresh: bool)
         }
         s.selected = s.selected.min(choices.len().saturating_sub(1));
         egui::ScrollArea::vertical()
-            .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+            .scroll_source(
+                egui::scroll_area::ScrollSource::SCROLL_BAR
+                    | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+            )
             .max_height(360.0)
             .show(ui, |ui| {
                 for (i, (id, label)) in choices

@@ -206,7 +206,10 @@ fn song_click_on_a_pattern_shows_it_in_the_event_list_and_keeps_the_song_window(
     assert_eq!(editing.pattern, second, "{:?}", a.patterns.workspace.error);
     assert!(editing.placement.is_some());
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Song.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+            "workspace-visible",
+            Pane::Song.viewport()
+        ))))
         .unwrap_or(false));
     assert_eq!(a.patterns.workspace.return_to, None);
 }
@@ -254,7 +257,10 @@ fn song_click_on_an_empty_cell_leaves_the_scene_window_closed() {
     assert!(!a.patterns.workspace.scene_window);
     assert_eq!(a.patterns.workspace.scene, None);
     assert!(!c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Scene.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+            "workspace-visible",
+            Pane::Scene.viewport()
+        ))))
         .unwrap_or(false));
 }
 fn visible(c: &egui::Context, p: Pane) -> bool {

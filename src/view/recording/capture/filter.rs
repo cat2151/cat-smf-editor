@@ -59,7 +59,10 @@ pub(super) fn dropdown(ui: &mut egui::Ui, s: &Session) -> Option<rows::Click> {
                 let _option = ui.selectable_value(&mut selected, Some(id), label(id));
                 #[cfg(test)]
                 ui.ctx().data_mut(|d| {
-                    d.insert_temp(egui::Id::unique(("capture-filter-option", id)), _option.rect)
+                    d.insert_temp(
+                        egui::Id::unique(("capture-filter-option", id)),
+                        _option.rect,
+                    )
                 });
             }
         });

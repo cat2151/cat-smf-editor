@@ -10,7 +10,9 @@ pub(super) fn wheel(app: &mut crate::app::App, ctx: &egui::Context, time: f64) {
         time,
         vec![
             egui::Event::PointerMoved(center),
-            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+            egui::Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, -40.0),
                 modifiers: egui::Modifiers::NONE,
@@ -169,7 +171,9 @@ fn wheel_over_a_bar_uses_its_operation_then_content_wheel_scrolls_time() {
             11.0,
             vec![
                 egui::Event::PointerMoved(pos),
-                egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+                egui::Event::MouseWheel {
+                    phase: egui::TouchPhase::Move,
+                    source: egui::MouseWheelSource::Wheel,
                     unit: egui::MouseWheelUnit::Point,
                     delta: egui::vec2(0.0, -40.0),
                     modifiers: egui::Modifiers::NONE,
@@ -260,7 +264,9 @@ fn wheel_on_the_time_zoom_bar_zooms_only_while_no_repeat_drag_is_held() {
             &mut app,
             vec![
                 egui::Event::PointerMoved(bar.center()),
-                egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+                egui::Event::MouseWheel {
+                    phase: egui::TouchPhase::Move,
+                    source: egui::MouseWheelSource::Wheel,
                     unit: egui::MouseWheelUnit::Point,
                     delta: egui::vec2(0.0, -40.0),
                     modifiers: egui::Modifiers::NONE,

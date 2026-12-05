@@ -71,7 +71,9 @@ fn pattern_song_starts_before_ui_and_keeps_playing_after_editor_restore() {
                     assert!(app.note_mode);
                     let ctx = egui::Context::default();
                     // The keyboard waits for the main window's first frame.
-                    let _ = crate::egui_frame::headless(ctx.run_pass(egui::RawInput::default(), |_| {}));
+                    let _ = crate::egui_frame::headless(
+                        ctx.run_pass(egui::RawInput::default(), |_| {}),
+                    );
                     let mut input = egui::RawInput {
                         viewport_id: crate::view::patterns::workspace::Pane::Song.viewport(),
                         ..Default::default()

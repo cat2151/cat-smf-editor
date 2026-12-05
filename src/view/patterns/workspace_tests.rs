@@ -298,7 +298,10 @@ fn workspace_vertical_two_patterns_empty_scene_song_play_stop_and_explicit_place
         assert!(a.playback.pending.is_none() && a.playback.active.is_none());
     }
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", Pane::Scene.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+            "workspace-focus",
+            Pane::Scene.viewport()
+        ))))
         .unwrap_or(false));
     assert_eq!(body(&a, first), first_body);
     assert_eq!(choices(&a, Pane::Scene).len(), 2);

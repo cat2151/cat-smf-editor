@@ -18,12 +18,16 @@ fn title_marks_unsaved_edits_and_clears_after_save_or_restoring_gain() {
     let clean = "cat-smf-editor · first.mid · 1tracks";
     let dirty = "cat-smf-editor · first.mid(更新) · 1tracks";
     assert_eq!(
-        title(crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)))),
+        title(crate::egui_frame::headless(
+            ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui))
+        )),
         clean
     );
     edit(&mut f.app);
     assert_eq!(
-        title(crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)))),
+        title(crate::egui_frame::headless(
+            ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui))
+        )),
         dirty
     );
     assert_eq!(title(save(&mut f.app, &ctx)), clean);
@@ -31,7 +35,9 @@ fn title_marks_unsaved_edits_and_clears_after_save_or_restoring_gain() {
         crate::play::mixer::volume::set(&mut f.app, 0, gain).unwrap();
         f.app.remember_loaded().unwrap();
         assert_eq!(
-            title(crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)))),
+            title(crate::egui_frame::headless(
+                ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui))
+            )),
             expected
         );
     }
@@ -107,7 +113,9 @@ fn exit_confirmation_answers_while_the_keyboard_window_is_open() {
             }],
             ..Default::default()
         };
-        let _ = crate::egui_frame::headless(ctx.run_ui(shift_r, |ui| crate::view::show(&mut f.app, ui)));
+        let _ = crate::egui_frame::headless(
+            ctx.run_ui(shift_r, |ui| crate::view::show(&mut f.app, ui)),
+        );
         assert!(f.app.patterns.recording.is_open(), "{:?}", f.app.load_error);
         close_request(&mut f.app, &ctx);
         assert!(matches!(

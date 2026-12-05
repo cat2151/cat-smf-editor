@@ -28,22 +28,24 @@ pub(crate) fn fixture() -> App {
     app
 }
 pub(super) fn press(app: &mut App, ctx: &egui::Context, key: Key) {
-    let _ = crate::egui_frame::headless(ctx.run_pass(
-        egui::RawInput {
-            events: [true, false]
-                .into_iter()
-                .map(|pressed| egui::Event::Key {
-                    key,
-                    physical_key: None,
-                    pressed,
-                    repeat: false,
-                    modifiers: egui::Modifiers::NONE,
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |c| commands::route(app, c),
-    ));
+    let _ = crate::egui_frame::headless(
+        ctx.run_pass(
+            egui::RawInput {
+                events: [true, false]
+                    .into_iter()
+                    .map(|pressed| egui::Event::Key {
+                        key,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers: egui::Modifiers::NONE,
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            |c| commands::route(app, c),
+        ),
+    );
 }
 #[test]
 fn keyboard_grid_page_numeric_cancel_confirm_undo_and_close() {
@@ -356,7 +358,9 @@ fn twelve_step_measures_bound_keyboard_and_wheel_changes_repeat_end() {
         egui::RawInput {
             events: vec![
                 egui::Event::PointerMoved(pos),
-                egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+                egui::Event::MouseWheel {
+                    phase: egui::TouchPhase::Move,
+                    source: egui::MouseWheelSource::Wheel,
                     unit: egui::MouseWheelUnit::Line,
                     delta: egui::vec2(0.0, 1.0),
                     modifiers: Default::default(),

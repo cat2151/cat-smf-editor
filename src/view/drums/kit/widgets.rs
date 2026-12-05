@@ -130,7 +130,10 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 .on_hover_text("Mute · M");
                             #[cfg(test)]
                             ctx.data_mut(|d| {
-                                d.insert_temp(egui::Id::unique(("kit-mute", row.slot)), response.rect)
+                                d.insert_temp(
+                                    egui::Id::unique(("kit-mute", row.slot)),
+                                    response.rect,
+                                )
                             });
                             if response.clicked() {
                                 state.kit.slot = row.slot;
@@ -154,7 +157,10 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 .on_hover_text(format!("{} · N", row.name));
                             #[cfg(test)]
                             ctx.data_mut(|d| {
-                                d.insert_temp(egui::Id::unique(("kit-name", row.slot)), response.rect)
+                                d.insert_temp(
+                                    egui::Id::unique(("kit-name", row.slot)),
+                                    response.rect,
+                                )
                             });
                             surface.selection(ui, response.rect, selected && state.field == 0);
                             if selected {
@@ -242,7 +248,11 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 #[cfg(test)]
                                 ctx.data_mut(|d| {
                                     d.insert_temp(
-                                        egui::Id::unique(("kit-cell", row.note.unwrap_or(255), step)),
+                                        egui::Id::unique((
+                                            "kit-cell",
+                                            row.note.unwrap_or(255),
+                                            step,
+                                        )),
                                         response.rect,
                                     )
                                 });

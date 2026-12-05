@@ -9,7 +9,10 @@ fn offset(c: &egui::Context) -> f32 {
     let id = c
         .data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), "matrix-scroll"))))
         .unwrap();
-    egui::scroll_area::State::load(c, id).unwrap().clamped_offset().x
+    egui::scroll_area::State::load(c, id)
+        .unwrap()
+        .clamped_offset()
+        .x
 }
 
 /// The playhead lines across the first row of cells; the minimap line sits above them.
@@ -99,7 +102,9 @@ fn the_view_turns_a_page_when_the_playhead_runs_off_it() {
     assert!(offset(&c) > home);
     let x = lines(&mut a, &c, Pane::Song);
     let area = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "matrix-viewport"))))
+        .data(|d| {
+            d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "matrix-viewport")))
+        })
         .unwrap();
     assert_eq!(x.len(), 1);
     assert!(area.x_range().contains(x[0]), "{x:?} {area:?}");

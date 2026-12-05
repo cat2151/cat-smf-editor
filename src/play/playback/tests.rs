@@ -32,25 +32,27 @@ fn fixture() -> crate::app::App {
 }
 fn press(app: &mut crate::app::App, keys: &[(egui::Key, egui::Modifiers)]) {
     let ctx = egui::Context::default();
-    let _ = crate::egui_frame::headless(ctx.run_pass(
-        egui::RawInput {
-            events: keys
-                .iter()
-                .map(|&(key, modifiers)| egui::Event::Key {
-                    key,
-                    physical_key: None,
-                    pressed: true,
-                    repeat: false,
-                    modifiers,
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |ctx| {
-            playback::shortcuts(app, ctx);
-            crate::cursor::moves::shortcuts(app, ctx);
-        },
-    ));
+    let _ = crate::egui_frame::headless(
+        ctx.run_pass(
+            egui::RawInput {
+                events: keys
+                    .iter()
+                    .map(|&(key, modifiers)| egui::Event::Key {
+                        key,
+                        physical_key: None,
+                        pressed: true,
+                        repeat: false,
+                        modifiers,
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            |ctx| {
+                playback::shortcuts(app, ctx);
+                crate::cursor::moves::shortcuts(app, ctx);
+            },
+        ),
+    );
 }
 #[test]
 fn overlay_closes_on_play_and_space_reuses_each_method() {

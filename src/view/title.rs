@@ -73,7 +73,9 @@ mod tests {
             "cat-smf-editor · song-2.mid · Song title · 2tracks"
         );
         let ctx = egui::Context::default();
-        let output = crate::egui_frame::headless(ctx.run_pass(egui::RawInput::default(), |ctx| update(&app, ctx)));
+        let output = crate::egui_frame::headless(
+            ctx.run_pass(egui::RawInput::default(), |ctx| update(&app, ctx)),
+        );
         assert!(output
             .viewport_output
             .values()

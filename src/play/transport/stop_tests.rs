@@ -7,26 +7,28 @@ pub(super) fn press(
     key: egui::Key,
     modifiers: egui::Modifiers,
 ) {
-    let _ = crate::egui_frame::headless(ctx.run_ui(
-        egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1500.0, 900.0),
-            )),
-            events: vec![false, true]
-                .into_iter()
-                .map(|pressed| egui::Event::Key {
-                    key,
-                    physical_key: None,
-                    pressed,
-                    repeat: false,
-                    modifiers,
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |ui| crate::view::show(app, ui),
-    ));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1500.0, 900.0),
+                )),
+                events: vec![false, true]
+                    .into_iter()
+                    .map(|pressed| egui::Event::Key {
+                        key,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers,
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            |ui| crate::view::show(app, ui),
+        ),
+    );
 }
 
 pub(super) fn stop_with_shift_space(app: &mut App, ctx: &egui::Context) {

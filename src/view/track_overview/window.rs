@@ -163,7 +163,10 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
                 .auto_shrink([false, false])
                 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
                 .scroll_bar_rect(scrollbar)
-                .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL);
+                .scroll_source(
+                    egui::scroll_area::ScrollSource::SCROLL_BAR
+                        | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+                );
             let pending = state.viewport.pending.take();
             let current = pending.unwrap_or(state.viewport.scroll);
             let scale = layouts[0].scale;
@@ -317,7 +320,9 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
             let panel = output
                 .inner_rect
                 .with_min_y(output.inner_rect.top() + repeat::HEIGHT);
-            state.viewport.finish(ui, area, panel, output.state.clamped_offset());
+            state
+                .viewport
+                .finish(ui, area, panel, output.state.clamped_offset());
         });
     };
     if let Some(ui) = pane {

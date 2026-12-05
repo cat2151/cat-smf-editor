@@ -150,22 +150,24 @@ fn settings_key_toggles_and_closes_without_leaking_to_main() {
     let mut app = crate::view::tests::app(music);
     let ctx = egui::Context::default();
     fn press(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) {
-        let _ = crate::egui_frame::headless(ctx.run_pass(
-            egui::RawInput {
-                events: [true, false]
-                    .into_iter()
-                    .map(|pressed| egui::Event::Key {
-                        key,
-                        physical_key: None,
-                        pressed,
-                        repeat: false,
-                        modifiers,
-                    })
-                    .collect(),
-                ..Default::default()
-            },
-            |ctx| crate::view::commands::route(app, ctx),
-        ));
+        let _ = crate::egui_frame::headless(
+            ctx.run_pass(
+                egui::RawInput {
+                    events: [true, false]
+                        .into_iter()
+                        .map(|pressed| egui::Event::Key {
+                            key,
+                            physical_key: None,
+                            pressed,
+                            repeat: false,
+                            modifiers,
+                        })
+                        .collect(),
+                    ..Default::default()
+                },
+                |ctx| crate::view::commands::route(app, ctx),
+            ),
+        );
     }
     press(&mut app, &ctx, Key::Comma, Modifiers::CTRL);
     assert!(app.comma_menu.open);

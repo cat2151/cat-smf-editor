@@ -12,28 +12,30 @@ fn new_song() -> App {
 }
 
 fn frame(app: &mut App, ctx: &egui::Context, keys: &[Key]) -> egui::FullOutput {
-    crate::egui_frame::headless(ctx.run_ui(
-        egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1500.0, 900.0),
-            )),
-            events: keys
-                .iter()
-                .flat_map(|&key| {
-                    [true, false].map(|pressed| egui::Event::Key {
-                        key,
-                        physical_key: None,
-                        pressed,
-                        repeat: false,
-                        modifiers: egui::Modifiers::NONE,
+    crate::egui_frame::headless(
+        ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1500.0, 900.0),
+                )),
+                events: keys
+                    .iter()
+                    .flat_map(|&key| {
+                        [true, false].map(|pressed| egui::Event::Key {
+                            key,
+                            physical_key: None,
+                            pressed,
+                            repeat: false,
+                            modifiers: egui::Modifiers::NONE,
+                        })
                     })
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |ui| crate::view::show(app, ui),
-    ))
+                    .collect(),
+                ..Default::default()
+            },
+            |ui| crate::view::show(app, ui),
+        ),
+    )
 }
 
 #[test]

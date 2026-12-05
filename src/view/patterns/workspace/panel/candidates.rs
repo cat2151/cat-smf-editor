@@ -49,7 +49,10 @@ pub(super) fn show(
     let plus = ui.spacing().interact_size.y + ui.spacing().item_spacing.y;
     let height = (ui.available_height() - plus).max(60.0);
     let list = egui::ScrollArea::vertical()
-        .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+        .scroll_source(
+            egui::scroll_area::ScrollSource::SCROLL_BAR
+                | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+        )
         .id_salt((p.title(), "parts"))
         .max_height(height)
         .min_scrolled_height(height)

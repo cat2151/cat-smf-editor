@@ -9,7 +9,10 @@ fn offset(c: &egui::Context) -> f32 {
     let id = c
         .data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), "matrix-scroll"))))
         .unwrap();
-    egui::scroll_area::State::load(c, id).unwrap().clamped_offset().x
+    egui::scroll_area::State::load(c, id)
+        .unwrap()
+        .clamped_offset()
+        .x
 }
 
 #[test]
@@ -30,7 +33,9 @@ fn song_manual_scroll_returns_to_measure_one_without_moving_selection() {
         song,
         vec![
             egui::Event::PointerMoved(area.center()),
-            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+            egui::Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(100_000.0, 0.0),
                 modifiers: Modifiers::NONE,
@@ -101,7 +106,12 @@ fn song_manual_scroll_returns_to_measure_one_without_moving_selection() {
 
 fn cursor_center(c: &egui::Context, measure: u64) -> f32 {
     c.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "cell", 0usize, measure)))
+        d.get_temp::<egui::Rect>(egui::Id::unique((
+            Pane::Song.title(),
+            "cell",
+            0usize,
+            measure,
+        )))
     })
     .expect("rendered cursor cell")
     .center()

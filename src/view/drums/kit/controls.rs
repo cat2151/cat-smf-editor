@@ -50,8 +50,12 @@ pub(super) fn swing_controls(
     )
     .on_hover_text("Swing · Enter");
     #[cfg(test)]
-    ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::unique(("kit-swing-toggle", row.slot)), response.rect));
+    ui.ctx().data_mut(|d| {
+        d.insert_temp(
+            egui::Id::unique(("kit-swing-toggle", row.slot)),
+            response.rect,
+        )
+    });
     if reveal && selected && state.field == steps + 3 {
         response.scroll_to_me(None);
     }

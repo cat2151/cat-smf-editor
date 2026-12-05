@@ -101,7 +101,9 @@ fn escape_from_a_prerender_request_gives_up_with_one_error() {
     press(&mut app, &ctx, egui::Key::Escape);
     assert!(!app.voicevox.wizard);
     let error = app.voicevox.error.clone().unwrap();
-    let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+    let output = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+    );
     let shown = output
         .shapes
         .iter()

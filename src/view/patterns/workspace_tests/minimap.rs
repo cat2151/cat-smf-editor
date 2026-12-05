@@ -101,7 +101,10 @@ fn minimap_notes_use_the_other_minimaps_colors() {
         .unwrap();
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
+                "workspace-shapes",
+                id,
+            )))
         })
         .unwrap();
     let mut fills = shapes

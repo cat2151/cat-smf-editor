@@ -281,7 +281,9 @@ fn page_change_cancels_drawing_and_wheel_still_scrolls() {
         &ctx,
         vec![
             Event::PointerMoved(from),
-            Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+            Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, -100.0),
                 modifiers: egui::Modifiers::NONE,

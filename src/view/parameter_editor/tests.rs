@@ -76,30 +76,32 @@ pub(crate) fn app() -> App {
     a
 }
 fn press(a: &mut App, c: &egui::Context, key: Key) {
-    let _ = crate::egui_frame::headless(c.run_ui(
-        egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1200.0, 800.0),
-            )),
-            events: [true, false]
-                .into_iter()
-                .map(|pressed| egui::Event::Key {
-                    key,
-                    physical_key: None,
-                    pressed,
-                    repeat: false,
-                    modifiers: if key == Key::Comma {
-                        Modifiers::CTRL | Modifiers::COMMAND
-                    } else {
-                        Modifiers::NONE
-                    },
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |ui| crate::view::show(a, ui),
-    ));
+    let _ = crate::egui_frame::headless(
+        c.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1200.0, 800.0),
+                )),
+                events: [true, false]
+                    .into_iter()
+                    .map(|pressed| egui::Event::Key {
+                        key,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers: if key == Key::Comma {
+                            Modifiers::CTRL | Modifiers::COMMAND
+                        } else {
+                            Modifiers::NONE
+                        },
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            |ui| crate::view::show(a, ui),
+        ),
+    );
 }
 #[test]
 fn keyboard_point_control_input_cancel_delete_and_undo_are_isolated() {

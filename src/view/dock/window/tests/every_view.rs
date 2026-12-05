@@ -63,7 +63,10 @@ pub(super) fn showing(view: ViewKind) -> (App, egui::Context) {
 /// The dock window's shapes, without the focus frame, which an empty pane gets, too.
 fn shapes(c: &egui::Context) -> usize {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", dock())))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
+            "workspace-shapes",
+            dock(),
+        )))
     })
     .unwrap_or_default()
     .iter()

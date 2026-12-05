@@ -189,8 +189,9 @@ pub(super) fn controls(
                 egui::vec2(40.0, 24.0),
             ) {
                 #[cfg(test)]
-                ui.ctx()
-                    .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-swing", row)), response.rect));
+                ui.ctx().data_mut(|d| {
+                    d.insert_temp(egui::Id::unique(("drum-swing", row)), response.rect)
+                });
                 wheel(ui, &response, row, Field::Swing, r.swing, action);
                 if response.clicked() {
                     state.row = row;
@@ -226,8 +227,9 @@ pub(super) fn controls(
                 ),
             );
             #[cfg(test)]
-            ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-velocity", row)), response.rect));
+            ui.ctx().data_mut(|d| {
+                d.insert_temp(egui::Id::unique(("drum-velocity", row)), response.rect)
+            });
             wheel(ui, &response, row, Field::Velocity, r.velocity, action);
             if response.clicked() {
                 state.row = row;

@@ -129,7 +129,9 @@ fn before_the_song_is_sung_the_instrument_sounds_and_one_job_sings_it() {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     while prerender::running(&app) {
         assert!(std::time::Instant::now() < deadline);
-        let _ = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| prerender::poll(&mut app, ctx)));
+        let _ = crate::egui_frame::headless(
+            ctx.run_pass(Default::default(), |ctx| prerender::poll(&mut app, ctx)),
+        );
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     assert_eq!(SUNG.load(Ordering::SeqCst), 1);

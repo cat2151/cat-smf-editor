@@ -4,13 +4,16 @@ use eframe::egui::{Key, Modifiers};
 fn press(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) -> egui::FullOutput {
     crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
-                key,
-                modifiers,
-                pressed: true,
-                repeat: false,
-                physical_key: None,
-            }],
+            events: vec![
+                egui::Event::ModifiersChanged(modifiers),
+                egui::Event::Key {
+                    key,
+                    modifiers,
+                    pressed: true,
+                    repeat: false,
+                    physical_key: None,
+                },
+            ],
             ..Default::default()
         },
         |ui| {

@@ -144,7 +144,10 @@ fn ime_and_empty_results_do_not_open_descriptions_or_leak_f1_to_help() {
         &mut a,
         &ctx,
         vec![
-            egui::Event::Ime(egui::ImeEvent::Preedit { text: "し".into(), active_range_chars: None }),
+            egui::Event::Ime(egui::ImeEvent::Preedit {
+                text: "し".into(),
+                active_range_chars: None,
+            }),
             key(Key::F1, Modifiers::NONE),
         ],
     );
@@ -153,7 +156,10 @@ fn ime_and_empty_results_do_not_open_descriptions_or_leak_f1_to_help() {
     frame(
         &mut a,
         &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
     );
     query(&mut a, &ctx, "no-such-description-result");
     press(&mut a, &ctx, Key::F1);

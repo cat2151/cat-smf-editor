@@ -231,7 +231,9 @@ fn wheel_over_numeric_cell_steps_like_keys_and_selects_it() {
             |ctx| show(app, ctx),
         ))
     };
-    let wheel = |y: f32| egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+    let wheel = |y: f32| egui::Event::MouseWheel {
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
         unit: egui::MouseWheelUnit::Line,
         delta: egui::vec2(0.0, y),
         modifiers: egui::Modifiers::NONE,

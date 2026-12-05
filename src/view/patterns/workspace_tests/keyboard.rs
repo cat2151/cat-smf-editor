@@ -114,7 +114,10 @@ fn workspace_edit_body_returns_to_original_cell_and_rebuilds_shared_occurrences(
     assert_eq!(a.patterns.workspace.scene_cell.measure, 1);
     assert_eq!(a.patterns.workspace.return_to, None);
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", Pane::Scene.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+            "workspace-focus",
+            Pane::Scene.viewport()
+        ))))
         .unwrap_or(false));
     // Shared transport boundary: edits while Song is prepared keep Song scope,
     // sound, global tempo and all occurrences, independent of the root cursor.

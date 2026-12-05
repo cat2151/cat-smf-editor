@@ -119,7 +119,10 @@ fn song_starts_at_candidates_and_filter_keeps_f_and_ime_input() {
         &mut a,
         &c,
         Pane::Song.viewport(),
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "あ".into(),
+            active_range_chars: None,
+        })],
     );
     press(&mut a, &c, Key::Enter);
     assert!(!a.patterns.workspace.song_cell.placing);
@@ -128,7 +131,10 @@ fn song_starts_at_candidates_and_filter_keeps_f_and_ime_input() {
         &mut a,
         &c,
         Pane::Song.viewport(),
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
     );
     press(&mut a, &c, Key::Escape);
     assert!(mode::workspace_open(&a));

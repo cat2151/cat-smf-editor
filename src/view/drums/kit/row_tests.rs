@@ -179,7 +179,10 @@ fn name_click_and_keyboard_picker_preview_ime_cancel_confirm() {
     frame(
         &mut a,
         &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "あ".into(),
+            active_range_chars: None,
+        })],
         1200.0,
     );
     key(&mut a, &ctx, Key::Enter, egui::Modifiers::NONE);
@@ -188,8 +191,14 @@ fn name_click_and_keyboard_picker_preview_ime_cancel_confirm() {
         &mut a,
         &ctx,
         vec![
-            egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None }),
-            egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None }),
+            egui::Event::Ime(egui::ImeEvent::Preedit {
+                text: String::new(),
+                active_range_chars: None,
+            }),
+            egui::Event::Ime(egui::ImeEvent::Preedit {
+                text: String::new(),
+                active_range_chars: None,
+            }),
         ],
         1200.0,
     );

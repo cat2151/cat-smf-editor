@@ -134,7 +134,9 @@ fn first_drum_pattern_keeps_song_visible_while_the_grid_owns_keys() {
         ..Default::default()
     };
     library::initialize_with(&mut a, true, patch).unwrap();
-    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |ctx| library::input(&mut a, ctx)));
+    let _ = crate::egui_frame::headless(
+        c.run_pass(Default::default(), |ctx| library::input(&mut a, ctx)),
+    );
     frame(&mut a, &c, vec![]);
     assert!(crate::view::drums::is_open(&a));
     assert_eq!(crate::view::commands::owner(&a, &c), Screen::Drums);

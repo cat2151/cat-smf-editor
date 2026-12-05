@@ -23,7 +23,10 @@ fn workspace_form_invalid_ime_click_cancel_and_stale_target_are_atomic() {
         &mut a,
         &c,
         scene,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "あ".into(),
+            active_range_chars: None,
+        })],
     );
     key(&mut a, &c, scene, Key::Enter, Modifiers::NONE);
     assert_eq!(bytes(&a), before);
@@ -31,7 +34,10 @@ fn workspace_form_invalid_ime_click_cancel_and_stale_target_are_atomic() {
         &mut a,
         &c,
         scene,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
     );
     click(
         &mut a,
@@ -92,7 +98,10 @@ fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "あ".into(),
+            active_range_chars: None,
+        })],
     );
     key(&mut a, &c, song, Key::Enter, Modifiers::NONE);
     assert_eq!(bytes(&a), before);
@@ -100,7 +109,10 @@ fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
     );
     key(&mut a, &c, song, Key::A, Modifiers::CTRL);
     text(&mut a, &c, song, "nihongo 日本語");

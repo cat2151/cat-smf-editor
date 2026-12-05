@@ -258,7 +258,10 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui) {
             .auto_shrink([false, false])
             .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
             .scroll_bar_rect(scrollbar)
-            .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL);
+            .scroll_source(
+                egui::scroll_area::ScrollSource::SCROLL_BAR
+                    | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+            );
         let pending = state.viewport.pending.take();
         let center = |tick: u64| (spacing.x(tick) - (area.width() - bar) / 2.0).max(0.0);
         if let Some(tick) = following.tick() {
@@ -339,7 +342,9 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui) {
         panel = output
             .inner_rect
             .with_min_y(output.inner_rect.top() + repeat::HEIGHT);
-        state.viewport.finish(ui, area, panel, output.state.clamped_offset());
+        state
+            .viewport
+            .finish(ui, area, panel, output.state.clamped_offset());
     });
     clefs(
         &ui.painter()

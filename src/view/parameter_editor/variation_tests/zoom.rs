@@ -58,7 +58,9 @@ fn left_bar_restores_reduced_variation_zoom_and_caps_click_wheel_and_drag_at_fit
                     frame(
                         &mut app,
                         &ctx,
-                        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+                        vec![egui::Event::MouseWheel {
+                            phase: egui::TouchPhase::Move,
+                            source: egui::MouseWheelSource::Wheel,
                             unit: egui::MouseWheelUnit::Point,
                             delta: egui::vec2(0.0, 100.0),
                             modifiers: egui::Modifiers::NONE,

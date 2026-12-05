@@ -39,7 +39,9 @@ pub(super) fn wheel(
         time,
         vec![
             egui::Event::PointerMoved(pos),
-            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+            egui::Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, delta),
                 modifiers: egui::Modifiers::NONE,

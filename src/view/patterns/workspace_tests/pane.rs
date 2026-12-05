@@ -73,7 +73,10 @@ fn taking_the_song_out_of_the_layout_brings_its_window_back() {
     assert!(opened(&c, Pane::Song.viewport()));
     assert!(drawn(&c));
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Song.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+            "workspace-visible",
+            Pane::Song.viewport()
+        ))))
         .unwrap_or(false));
 }
 
@@ -261,7 +264,10 @@ fn play_opened_from_the_pane_shows_in_its_dock_window_over_disabled_panes() {
     frame(&mut a, &c, ROOT, vec![]);
     frame(&mut a, &c, ROOT, vec![]);
     let shapes = c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", dock())))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
+            "workspace-shapes",
+            dock(),
+        )))
     });
     assert!(format!("{shapes:?}").contains("Song start"));
     // As in the main window, the pane beside the Song takes no press under the Play window.

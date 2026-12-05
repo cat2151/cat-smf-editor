@@ -129,9 +129,7 @@ pub(crate) fn end(a: &mut App, ctx: &egui::Context, input: Option<egui::InputSta
             if let egui::Event::Ime(ime) = event {
                 match ime {
                     egui::ImeEvent::Preedit { text, .. } => palette.composing = !text.is_empty(),
-                    egui::ImeEvent::Commit(_) => {
-                        palette.composing = false
-                    }
+                    egui::ImeEvent::Commit(_) => palette.composing = false,
                     _ => {}
                 }
             }

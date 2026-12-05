@@ -10,26 +10,28 @@ fn app() -> App {
 }
 
 fn press(a: &mut App, c: &egui::Context, key: Key, modifiers: Modifiers) {
-    let _ = crate::egui_frame::headless(c.run_ui(
-        egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1500.0, 900.0),
-            )),
-            events: [true, false]
-                .into_iter()
-                .map(|pressed| egui::Event::Key {
-                    key,
-                    physical_key: None,
-                    pressed,
-                    repeat: false,
-                    modifiers,
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |ui| crate::view::show(a, ui),
-    ));
+    let _ = crate::egui_frame::headless(
+        c.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1500.0, 900.0),
+                )),
+                events: [true, false]
+                    .into_iter()
+                    .map(|pressed| egui::Event::Key {
+                        key,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers,
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            |ui| crate::view::show(a, ui),
+        ),
+    );
 }
 
 #[test]

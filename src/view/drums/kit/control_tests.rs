@@ -19,7 +19,9 @@ fn wheel(a: &mut App, ctx: &egui::Context, id: egui::Id, up: bool) {
     frame(
         a,
         ctx,
-        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+        vec![egui::Event::MouseWheel {
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: egui::vec2(0.0, if up { 20.0 } else { -20.0 }),
             modifiers: egui::Modifiers::NONE,
@@ -33,7 +35,12 @@ fn kit_velocity_wheel_uses_drum_decades_preserves_hits_and_is_undoable() {
     let mut a = app();
     let ctx = egui::Context::default();
     commands::apply(&mut a, commands::Action::Toggle);
-    wheel(&mut a, &ctx, egui::Id::unique(("kit-velocity", 0usize)), false);
+    wheel(
+        &mut a,
+        &ctx,
+        egui::Id::unique(("kit-velocity", 0usize)),
+        false,
+    );
     assert_eq!(
         a.loaded.as_ref().unwrap().patches[1]
             .kit
@@ -70,7 +77,12 @@ fn kit_boundaries_have_drum_keys_wheel_and_input_ownership() {
     assert_eq!((a.drum_editor.first, a.drum_editor.last), (1, 2));
     key(&mut a, &ctx, Key::CloseBracket, egui::Modifiers::NONE);
     assert_eq!((a.drum_editor.first, a.drum_editor.last), (2, 2));
-    wheel(&mut a, &ctx, egui::Id::unique(("kit-boundary", false)), false);
+    wheel(
+        &mut a,
+        &ctx,
+        egui::Id::unique(("kit-boundary", false)),
+        false,
+    );
     assert_eq!((a.drum_editor.first, a.drum_editor.last), (1, 2));
     key(&mut a, &ctx, Key::Slash, egui::Modifiers::NONE);
     key(&mut a, &ctx, Key::CloseBracket, egui::Modifiers::SHIFT);

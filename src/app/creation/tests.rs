@@ -13,26 +13,32 @@ fn empty() -> App {
 fn key(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) {
     let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
-                key,
-                modifiers,
-                pressed: true,
-                repeat: false,
-                physical_key: None,
-            }],
+            events: vec![
+                egui::Event::ModifiersChanged(modifiers),
+                egui::Event::Key {
+                    key,
+                    modifiers,
+                    pressed: true,
+                    repeat: false,
+                    physical_key: None,
+                },
+            ],
             ..Default::default()
         },
         |ui| crate::view::show(app, ui),
     ));
     let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
-                key,
-                modifiers,
-                pressed: false,
-                repeat: false,
-                physical_key: None,
-            }],
+            events: vec![
+                egui::Event::ModifiersChanged(modifiers),
+                egui::Event::Key {
+                    key,
+                    modifiers,
+                    pressed: false,
+                    repeat: false,
+                    physical_key: None,
+                },
+            ],
             ..Default::default()
         },
         // A release pass also runs work deferred behind the busy modal.

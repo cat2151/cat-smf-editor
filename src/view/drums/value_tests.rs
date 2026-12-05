@@ -227,7 +227,9 @@ fn wheel_snaps_velocity_and_respects_numeric_bounds_and_disabled_swing() {
             egui::RawInput {
                 events: vec![
                     egui::Event::PointerMoved(pos),
-                    egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+                    egui::Event::MouseWheel {
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Wheel,
                         unit: egui::MouseWheelUnit::Line,
                         delta: egui::vec2(0.0, delta),
                         modifiers: Default::default(),

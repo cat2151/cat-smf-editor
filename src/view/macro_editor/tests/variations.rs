@@ -78,7 +78,8 @@ fn cancel_discards_all_variation_edits_and_footer_is_always_visible() {
     let ctx = egui::Context::default();
     key(&mut app, &ctx, egui::Key::D);
     key(&mut app, &ctx, egui::Key::End);
-    let output = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| show(&mut app, ctx)));
+    let output =
+        crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| show(&mut app, ctx)));
     let text = output
         .shapes
         .iter()

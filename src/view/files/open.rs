@@ -50,7 +50,9 @@ mod tests {
         assert_eq!(app.loaded.as_ref().unwrap().name, "untitled.mid");
         assert!(app.load_error.is_none());
         assert!(app.edit_style.is_none());
-        let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+        let _ = crate::egui_frame::headless(
+            ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+        );
         let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events: vec![egui::Event::Key {
@@ -96,8 +98,12 @@ mod tests {
             assert!(!app.file_open_requested);
             assert_eq!(app.missing_last_mid, Some(path));
             // A modal's first pass is invisible.
-            let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
-            let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+            let _ = crate::egui_frame::headless(
+                ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+            );
+            let output = crate::egui_frame::headless(
+                ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+            );
             assert!(output.shapes.iter().any(|shape| {
                 matches!(&shape.shape, egui::epaint::Shape::Text(text)
                     if text.galley.text().contains("song.mid"))

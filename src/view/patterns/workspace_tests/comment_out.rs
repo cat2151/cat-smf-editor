@@ -192,7 +192,10 @@ fn query_ime_and_dialog_keep_ctrl_slash() {
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "あ".into(),
+            active_range_chars: None,
+        })],
     );
     comment_out(&mut a, &c, Pane::Song);
     assert_eq!(bytes(&a), before);
@@ -200,7 +203,10 @@ fn query_ime_and_dialog_keep_ctrl_slash() {
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
     );
     key(&mut a, &c, song, Key::Escape, Modifiers::NONE);
     command(&mut a, &c, song, "scene.edit");

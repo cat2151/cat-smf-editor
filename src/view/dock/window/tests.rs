@@ -242,7 +242,10 @@ fn the_close_button_quits_and_leaves_the_dock_window_open() {
     let c = context();
     let commands = |c: &egui::Context| {
         c.data(|d| {
-            d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::unique(("workspace-commands", dock())))
+            d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::unique((
+                "workspace-commands",
+                dock(),
+            )))
         })
         .unwrap()
     };

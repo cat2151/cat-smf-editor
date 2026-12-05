@@ -99,7 +99,10 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, prepared: &Arc<Music>) -> O
             .id_salt("tempo-curve")
             .scroll_bar_rect(scrollbar.shrink2(egui::vec2(crate::view::timeline_zoom::BUTTON, 0.0)))
             .auto_shrink([false, false])
-            .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+            .scroll_source(
+                egui::scroll_area::ScrollSource::SCROLL_BAR
+                    | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+            )
             .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible);
         if let Some(tick) = following.tick() {
             state.viewport.pending_scroll = None;

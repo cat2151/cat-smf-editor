@@ -151,26 +151,28 @@ fn step_toast_shows_latest_value_for_500ms_after_last_change() {
     let mut app = setup();
     let ctx = egui::Context::default();
     let mut frame = |time, key: Option<Key>| {
-        crate::egui_frame::headless(ctx.run_pass(
-            egui::RawInput {
-                time: Some(time),
-                events: key
-                    .into_iter()
-                    .map(|key| egui::Event::Key {
-                        key,
-                        physical_key: None,
-                        pressed: true,
-                        repeat: false,
-                        modifiers: egui::Modifiers::NONE,
-                    })
-                    .collect(),
-                ..Default::default()
-            },
-            |ctx| {
-                crate::view::commands::route(&mut app, ctx);
-                show(&mut app, ctx);
-            },
-        ))
+        crate::egui_frame::headless(
+            ctx.run_pass(
+                egui::RawInput {
+                    time: Some(time),
+                    events: key
+                        .into_iter()
+                        .map(|key| egui::Event::Key {
+                            key,
+                            physical_key: None,
+                            pressed: true,
+                            repeat: false,
+                            modifiers: egui::Modifiers::NONE,
+                        })
+                        .collect(),
+                    ..Default::default()
+                },
+                |ctx| {
+                    crate::view::commands::route(&mut app, ctx);
+                    show(&mut app, ctx);
+                },
+            ),
+        )
     };
     let contains = |output: &egui::FullOutput, label: &str| {
         output

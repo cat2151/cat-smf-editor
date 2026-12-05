@@ -61,7 +61,12 @@ fn edit_button(a: &mut App, c: &egui::Context) -> Option<egui::Rect> {
     )
 }
 fn drum_beat(a: &mut App, c: &egui::Context) -> Option<egui::Rect> {
-    shown(a, c, egui::ViewportId::ROOT, egui::Id::unique("drum-beacon"))
+    shown(
+        a,
+        c,
+        egui::ViewportId::ROOT,
+        egui::Id::unique("drum-beacon"),
+    )
 }
 fn place(a: &mut App, c: &egui::Context) -> Option<(egui::Rect, egui::Rect)> {
     let song = Pane::Song.viewport();
@@ -105,7 +110,9 @@ fn first_drum() -> (App, egui::Context) {
     let mut a = crate::view::tests::app(cat_smf_editor::edit::tracks::new_song());
     let c = super::workspace_tests::context();
     library::initialize_with(&mut a, true, drum_patch()).unwrap();
-    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |ctx| library::input(&mut a, ctx)));
+    let _ = crate::egui_frame::headless(
+        c.run_pass(Default::default(), |ctx| library::input(&mut a, ctx)),
+    );
     frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
     assert!(crate::view::drums::is_open(&a));
     (a, c)

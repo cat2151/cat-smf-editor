@@ -174,13 +174,16 @@ fn first_frame_shortcut_sees_completed_display_indexes() {
     };
     let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
-                key: egui::Key::P,
-                physical_key: None,
-                pressed: true,
-                repeat: false,
-                modifiers,
-            }],
+            events: vec![
+                egui::Event::ModifiersChanged(modifiers),
+                egui::Event::Key {
+                    key: egui::Key::P,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers,
+                },
+            ],
             ..Default::default()
         },
         |ui| crate::view::show(&mut app, ui),
@@ -214,7 +217,9 @@ fn singer_wait_restores_ui_without_audio_timeout_and_paints_first_frame_progress
     assert_eq!(app.config.voicevox_engine, Some(configured));
     app.startup.started = Some(Instant::now() - Duration::from_secs(61));
     let ctx = egui::Context::default();
-    let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+    let output = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)),
+    );
     assert!(!app.startup.pending);
     assert!(app.playback.pending.is_some());
     assert!(app.load_error.is_none());

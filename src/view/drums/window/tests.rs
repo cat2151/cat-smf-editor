@@ -196,7 +196,10 @@ fn default_kit_has_only_a_small_margin_after_step_sixteen() {
         d.get_temp::<egui::Rect>(egui::Id::unique(("kit-cell", 0u8, 15usize)))
             .unwrap()
     });
-    let clip = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("kit-clip")).unwrap());
+    let clip = ctx.data(|d| {
+        d.get_temp::<egui::Rect>(egui::Id::unique("kit-clip"))
+            .unwrap()
+    });
     let gap = clip.right() - last.right();
     assert!(
         (0.0..=24.0).contains(&gap),

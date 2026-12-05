@@ -104,7 +104,11 @@ pub(super) fn list(
                 row.min,
                 egui::pos2(take.rect.left() - ui.spacing().item_spacing.x, row.max.y),
             );
-            let response = ui.interact(listen, ui.scope_id().with(("capture", i)), egui::Sense::click());
+            let response = ui.interact(
+                listen,
+                ui.scope_id().with(("capture", i)),
+                egui::Sense::click(),
+            );
             #[cfg(test)]
             ui.ctx().data_mut(|d| {
                 d.insert_temp(egui::Id::unique(("capture-row", i)), (listen, take.rect))

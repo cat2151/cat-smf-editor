@@ -146,7 +146,8 @@ fn frames_without_song_changes_do_not_expand_again() {
         ..Default::default()
     };
     for _ in 0..2 {
-        let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut a, ui)));
+        let _ =
+            crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut a, ui)));
     }
     assert_eq!(EXPANSIONS_BUILT.with(|n| n.get()), 1);
 }

@@ -35,7 +35,8 @@ pub(super) fn context() -> egui::Context {
                 ..Default::default()
             },
         );
-        let out = crate::egui_frame::headless(ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui)));
+        let out =
+            crate::egui_frame::headless(ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui)));
         let texts: Vec<String> = out
             .shapes
             .iter()
@@ -126,7 +127,8 @@ fn dragging_help_is_never_pulled_back_to_the_previous_frame() {
         let shift = step as f32 * 7.0;
         let rect = [100.0 + shift, 50.0 + shift, 600.0 + shift, 500.0 + shift];
         c.data_mut(|d| d.insert_temp(egui::Id::unique("help-geometry"), rect));
-        let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| super::show(&mut a, c)));
+        let _ =
+            crate::egui_frame::headless(c.run_pass(Default::default(), |c| super::show(&mut a, c)));
         let now: egui::ViewportBuilder = c
             .data(|d| d.get_temp(egui::Id::unique("help-builder")))
             .unwrap();

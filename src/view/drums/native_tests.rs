@@ -27,22 +27,24 @@ fn installed_drums_save_restart_and_render_each_row() {
         crate::view::commands::owner(&app, &ctx),
         crate::view::commands::Screen::DrumCreate
     );
-    let _ = crate::egui_frame::headless(ctx.run_pass(
-        egui::RawInput {
-            events: [true, false]
-                .into_iter()
-                .map(|pressed| egui::Event::Key {
-                    key: Key::Enter,
-                    physical_key: None,
-                    pressed,
-                    repeat: false,
-                    modifiers: egui::Modifiers::NONE,
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |c| crate::view::commands::route(&mut app, c),
-    ));
+    let _ = crate::egui_frame::headless(
+        ctx.run_pass(
+            egui::RawInput {
+                events: [true, false]
+                    .into_iter()
+                    .map(|pressed| egui::Event::Key {
+                        key: Key::Enter,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers: egui::Modifiers::NONE,
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            |c| crate::view::commands::route(&mut app, c),
+        ),
+    );
     assert!(app.drum_editor.error.is_none());
     assert_eq!(app.track, 1);
     assert!(!app.drum_editor.confirm_create);

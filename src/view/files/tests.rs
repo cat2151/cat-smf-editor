@@ -389,7 +389,9 @@ fn untitled_first_save_shows_no_backup_tip() {
     let ctx = egui::Context::default();
     f.app.new_smf_unchecked();
     assert!(!f.app.allow_departure(Action::Close));
-    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)),
+    );
     assert!(!f.app.config.navigation.backup_tip_visible);
     assert!(f.app.config.navigation.backup_tip_date.is_none());
     press(&mut f.app, &ctx, Key::Escape);

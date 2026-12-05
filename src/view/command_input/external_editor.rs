@@ -79,23 +79,26 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
     if !fresh {
         super::clear(ctx);
     }
-    crate::view::presentation::modal(ctx, egui::Id::unique("external-editor-input")).show(ctx, |ui| {
-        ui.heading("外部テキストエディタ");
-        let id = egui::Id::unique("external-editor-path");
-        ctx.memory_mut(|m| m.request_focus(id));
-        let response = ui.add(
-            egui::TextEdit::singleline(&mut state.query)
-                .id(id)
-                .desired_width(600.0),
-        );
-        response.request_focus();
-        if response.changed() {
-            state.error = None;
-        }
-        if let Some(error) = &state.error {
-            ui.colored_label(egui::Color32::LIGHT_RED, error);
-        }
-    });
+    crate::view::presentation::modal(ctx, egui::Id::unique("external-editor-input")).show(
+        ctx,
+        |ui| {
+            ui.heading("外部テキストエディタ");
+            let id = egui::Id::unique("external-editor-path");
+            ctx.memory_mut(|m| m.request_focus(id));
+            let response = ui.add(
+                egui::TextEdit::singleline(&mut state.query)
+                    .id(id)
+                    .desired_width(600.0),
+            );
+            response.request_focus();
+            if response.changed() {
+                state.error = None;
+            }
+            if let Some(error) = &state.error {
+                ui.colored_label(egui::Color32::LIGHT_RED, error);
+            }
+        },
+    );
     false
 }
 

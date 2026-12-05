@@ -283,7 +283,10 @@ fn ime_enter_does_not_execute_and_repeat_or_layout_repass_does_not_duplicate() {
         &mut a,
         &c,
         vec![
-            egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None }),
+            egui::Event::Ime(egui::ImeEvent::Preedit {
+                text: "あ".into(),
+                active_range_chars: None,
+            }),
             key(Key::Enter, Modifiers::NONE),
         ],
     );

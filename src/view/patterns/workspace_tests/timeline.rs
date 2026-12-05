@@ -7,8 +7,15 @@ fn rect(c: &egui::Context, name: &str) -> egui::Rect {
 }
 
 fn cell_rect(c: &egui::Context, measure: u64) -> egui::Rect {
-    c.data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), "cell", 0usize, measure))))
-        .expect("rendered measure")
+    c.data(|d| {
+        d.get_temp(egui::Id::unique((
+            Pane::Song.title(),
+            "cell",
+            0usize,
+            measure,
+        )))
+    })
+    .expect("rendered measure")
 }
 
 #[test]
@@ -20,7 +27,12 @@ fn song_zoom_out_shrinks_cells_and_reveals_more_measures_without_changing_scene(
     let before = cell_rect(&c, 1);
     let scene_before = c
         .data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Scene.title(), "cell", 0usize, 1u64)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((
+                Pane::Scene.title(),
+                "cell",
+                0usize,
+                1u64,
+            )))
         })
         .unwrap();
     let saved = bytes(&a);
@@ -38,7 +50,12 @@ fn song_zoom_out_shrinks_cells_and_reveals_more_measures_without_changing_scene(
     assert!(distant.right() < rect(&c, "zoom").right());
     let scene_after = c
         .data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Scene.title(), "cell", 0usize, 1u64)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((
+                Pane::Scene.title(),
+                "cell",
+                0usize,
+                1u64,
+            )))
         })
         .unwrap();
     assert_eq!(scene_before.size(), scene_after.size());
@@ -226,7 +243,10 @@ fn song_timeline_keyboard_zoom_and_repeat_commands_preserve_cell_navigation() {
     let row = rect(&c, "repeat");
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
+                "workspace-shapes",
+                id,
+            )))
         })
         .unwrap();
     assert!(
@@ -347,7 +367,9 @@ fn song_wheel_zoom_keeps_the_measure_under_the_pointer_through_full_zoom_out() {
                 id,
                 vec![
                     egui::Event::PointerMoved(pos),
-                    egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+                    egui::Event::MouseWheel {
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Wheel,
                         unit: egui::MouseWheelUnit::Point,
                         delta: egui::vec2(0.0, delta),
                         modifiers: Default::default(),

@@ -36,7 +36,10 @@ fn settle(c: &egui::Context, context: &str) -> (usize, usize) {
         .iter()
         .map(|id| {
             c.data(|d| {
-                d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::unique(("workspace-commands", *id)))
+                d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::unique((
+                    "workspace-commands",
+                    *id,
+                )))
             })
             .map_or(0, |v| v.len())
         })

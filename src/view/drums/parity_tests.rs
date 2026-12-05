@@ -178,7 +178,9 @@ fn muted_rows_have_identical_hit_empty_step_and_name_colors() {
     let mut kit = super::kit_edit_tests::fixture(4);
     super::open(&mut kit);
     let initial = egui::Context::default();
-    let _ = crate::egui_frame::headless(initial.run_pass(Default::default(), |ctx| super::show(&mut kit, ctx)));
+    let _ = crate::egui_frame::headless(
+        initial.run_pass(Default::default(), |ctx| super::show(&mut kit, ctx)),
+    );
     super::tests::press(&mut kit, &initial, Key::F);
     let mut colors = Vec::new();
     for mut app in [drums, kit] {
@@ -212,9 +214,9 @@ fn muted_rows_have_identical_hit_empty_step_and_name_colors() {
                         })
                     } else {
                         ctx.data(|d| {
-                            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
-                                "drum-grid-bounds",
-                            ))
+                            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(
+                                egui::Id::unique("drum-grid-bounds"),
+                            )
                             .unwrap()
                             .2[3 * 18 + 2 + step]
                         })

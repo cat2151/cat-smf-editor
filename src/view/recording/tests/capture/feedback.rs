@@ -153,13 +153,19 @@ fn capture_scroll_stays_where_the_user_put_it_and_clear_button_works() {
     for _ in 0..20 {
         frame(&mut a, &ctx, vec![], true);
     }
-    let scrolled = egui::scroll_area::State::load(&ctx, id).unwrap().clamped_offset().y;
+    let scrolled = egui::scroll_area::State::load(&ctx, id)
+        .unwrap()
+        .clamped_offset()
+        .y;
     assert!(scrolled > 0.0);
     for _ in 0..20 {
         render(&mut a, &ctx);
     }
     assert_eq!(
-        egui::scroll_area::State::load(&ctx, id).unwrap().clamped_offset().y,
+        egui::scroll_area::State::load(&ctx, id)
+            .unwrap()
+            .clamped_offset()
+            .y,
         scrolled
     );
     let clear: egui::Rect = ctx

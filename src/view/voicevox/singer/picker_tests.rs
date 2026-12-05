@@ -59,15 +59,14 @@ fn arrows_confirm_selected_character_and_style_without_renaming_and_escape_is_at
 #[test]
 fn ime_enter_commits_search_only_then_enter_selects_and_escape_does_not_open_an_editor() {
     let (mut app, ctx, _root) = fixture();
+    frame(&mut app, &ctx, vec![]);
     frame(
         &mut app,
         &ctx,
-        vec![],
-    );
-    frame(
-        &mut app,
-        &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "めたん".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "めたん".into(),
+            active_range_chars: None,
+        })],
     );
     frame(
         &mut app,

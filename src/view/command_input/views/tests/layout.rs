@@ -1,7 +1,10 @@
 use super::*;
 
 fn rect(ctx: &egui::Context, depth: usize) -> egui::Rect {
-    ctx.memory(|m| m.area_rect(egui::Id::unique(("views-list", depth))).unwrap())
+    ctx.memory(|m| {
+        m.area_rect(egui::Id::unique(("views-list", depth)))
+            .unwrap()
+    })
 }
 
 #[test]
@@ -20,7 +23,10 @@ fn track_children_appear_without_right_and_lists_fit_their_contents() {
     assert!(children.left() >= root.right());
     assert!(children.height() > 80.0 && children.height() < 200.0);
     assert!(root.height() > children.height());
-    let preview = c.memory(|m| m.area_rect(egui::Id::unique("views-preview-window")).unwrap());
+    let preview = c.memory(|m| {
+        m.area_rect(egui::Id::unique("views-preview-window"))
+            .unwrap()
+    });
     assert!(
         (preview.center() - egui::pos2(750.0, 450.0)).length() < 3.0,
         "{preview:?}"
@@ -88,7 +94,10 @@ fn piano_and_tempo_preview_ignore_maximize_and_preserve_editors_on_cancel() {
     for _ in 0..3 {
         frame(&mut a, &c, vec![]);
     }
-    let preview = c.memory(|m| m.area_rect(egui::Id::unique("views-preview-window")).unwrap());
+    let preview = c.memory(|m| {
+        m.area_rect(egui::Id::unique("views-preview-window"))
+            .unwrap()
+    });
     assert!(
         (preview.center() - egui::pos2(750.0, 450.0)).length() < 3.0,
         "{preview:?}"

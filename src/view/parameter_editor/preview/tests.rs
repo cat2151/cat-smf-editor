@@ -283,7 +283,10 @@ fn focused_search_and_help_keep_navigation_and_ime_keys_isolated() {
     );
     frame(
         &mut app,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "音".into(), active_range_chars: None })],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: "音".into(),
+            active_range_chars: None,
+        })],
     );
     let selected = app.parameter_editor.picker.as_ref().unwrap().selected;
     frame(&mut app, press(egui::Key::ArrowDown));
@@ -291,7 +294,13 @@ fn focused_search_and_help_keep_navigation_and_ime_keys_isolated() {
         app.parameter_editor.picker.as_ref().unwrap().selected,
         selected
     );
-    frame(&mut app, vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })]);
+    frame(
+        &mut app,
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        })],
+    );
     frame(&mut app, press(egui::Key::Escape));
     assert!(app.parameter_editor.picker.is_none());
     assert!(app.playback.parameter_preview.is_none());

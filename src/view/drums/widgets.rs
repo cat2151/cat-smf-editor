@@ -12,8 +12,9 @@ pub(super) fn show(
     action: &mut Option<Op>,
 ) {
     if app.drum_editor.confirm_create {
-        let response =
-            crate::view::presentation::modal(ctx, egui::Id::unique("drum-create")).show(ctx, |ui| {
+        let response = crate::view::presentation::modal(ctx, egui::Id::unique("drum-create")).show(
+            ctx,
+            |ui| {
                 ui.label("Create a new drum track?");
                 ui.horizontal(|ui| {
                     if ui.button("Yes · Enter").clicked() {
@@ -26,7 +27,8 @@ pub(super) fn show(
                 if let Some(error) = &app.drum_editor.error {
                     ui.colored_label(Color32::LIGHT_RED, error);
                 }
-            });
+            },
+        );
         if response.should_close() && action.is_none() {
             *action = Some(Op::Cancel);
         }

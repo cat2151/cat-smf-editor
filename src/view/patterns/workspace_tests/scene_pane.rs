@@ -83,7 +83,10 @@ fn taking_the_scene_out_of_the_layout_brings_its_window_back() {
     assert!(opened(&c, Pane::Scene.viewport()));
     assert!(drawn(&c, Pane::Scene));
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Scene.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+            "workspace-visible",
+            Pane::Scene.viewport()
+        ))))
         .unwrap_or(false));
 }
 

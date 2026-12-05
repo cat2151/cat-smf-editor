@@ -67,7 +67,11 @@ pub(super) fn show(
         ctx.data_mut(|d| {
             d.insert_temp(
                 egui::Id::unique("effect-chain-scroll"),
-                (scroll.content_size, scroll.inner_rect, scroll.state.clamped_offset()),
+                (
+                    scroll.content_size,
+                    scroll.inner_rect,
+                    scroll.state.clamped_offset(),
+                ),
             );
         });
         #[cfg(not(test))]

@@ -51,7 +51,9 @@ impl Document {
             dropped_files: vec![crate::view::files::dropped(self.second.clone())],
             ..Default::default()
         };
-        let _ = crate::egui_frame::headless(ctx.run_ui(input, |ui| crate::view::show(&mut self.app, ui)));
+        let _ = crate::egui_frame::headless(
+            ctx.run_ui(input, |ui| crate::view::show(&mut self.app, ui)),
+        );
     }
 }
 impl Drop for Document {

@@ -200,7 +200,9 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
                 }
                 let r = ui.add(egui::TextEdit::singleline(value).id(egui::Id::unique(id)));
                 #[cfg(test)]
-                ctx.data_mut(|d| d.insert_temp(egui::Id::unique(("arrangement-field", id)), r.rect));
+                ctx.data_mut(|d| {
+                    d.insert_temp(egui::Id::unique(("arrangement-field", id)), r.rect)
+                });
                 if d.fresh && id == "arrangement-name" {
                     r.request_focus();
                 }
@@ -246,7 +248,10 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
             }
             d.selected = d.selected.min(candidates.len().saturating_sub(1));
             egui::ScrollArea::vertical()
-                .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+                .scroll_source(
+                    egui::scroll_area::ScrollSource::SCROLL_BAR
+                        | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+                )
                 .max_height((ctx.content_rect().height() - 130.0).clamp(40.0, 200.0))
                 .show(ui, |ui| {
                     for (i, (part, label)) in candidates.iter().enumerate() {

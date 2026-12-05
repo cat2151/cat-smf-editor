@@ -125,7 +125,9 @@ fn a_candidate_shows_the_short_name_and_is_found_by_it() {
     frame(&mut a, &c, p.viewport(), vec![]);
     let part = PatternOrScene::Pattern(second);
     let rect = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "part", format!("{part:?}")))))
+        .data(|d| {
+            d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "part", format!("{part:?}"))))
+        })
         .unwrap();
     let shapes = c
         .data(|d| {

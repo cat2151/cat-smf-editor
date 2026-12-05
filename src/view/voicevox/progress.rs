@@ -9,7 +9,10 @@ pub(crate) fn show(app: &App, ctx: &egui::Context) {
     let Some(title) = crate::play::sung::prerender::progress(app) else {
         return;
     };
-    let layer = egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("voicevox-progress"));
+    let layer = egui::LayerId::new(
+        egui::Order::Foreground,
+        egui::Id::unique("voicevox-progress"),
+    );
     let mut ui = egui::Ui::new(
         ctx.clone(),
         layer.id,

@@ -44,36 +44,38 @@ fn render(
     ctx: &egui::Context,
     key: Option<egui::Key>,
 ) -> egui::FullOutput {
-    crate::egui_frame::headless(ctx.run_ui(
-        egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1200.0, 400.0),
-            )),
-            events: key
-                .map(|key| {
-                    vec![
-                        egui::Event::Key {
-                            key,
-                            physical_key: None,
-                            pressed: false,
-                            repeat: false,
-                            modifiers: egui::Modifiers::NONE,
-                        },
-                        egui::Event::Key {
-                            key,
-                            physical_key: None,
-                            pressed: true,
-                            repeat: false,
-                            modifiers: egui::Modifiers::NONE,
-                        },
-                    ]
-                })
-                .unwrap_or_default(),
-            ..Default::default()
-        },
-        |ui| crate::view::show(app, ui),
-    ))
+    crate::egui_frame::headless(
+        ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1200.0, 400.0),
+                )),
+                events: key
+                    .map(|key| {
+                        vec![
+                            egui::Event::Key {
+                                key,
+                                physical_key: None,
+                                pressed: false,
+                                repeat: false,
+                                modifiers: egui::Modifiers::NONE,
+                            },
+                            egui::Event::Key {
+                                key,
+                                physical_key: None,
+                                pressed: true,
+                                repeat: false,
+                                modifiers: egui::Modifiers::NONE,
+                            },
+                        ]
+                    })
+                    .unwrap_or_default(),
+                ..Default::default()
+            },
+            |ui| crate::view::show(app, ui),
+        ),
+    )
 }
 
 #[test]

@@ -38,37 +38,39 @@ pub(crate) fn press(
     ctx: &egui::Context,
     keys: &[(egui::Key, egui::Modifiers)],
 ) {
-    let _ = crate::egui_frame::headless(ctx.run_ui(
-        egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1900.0, 700.0),
-            )),
-            events: keys
-                .iter()
-                .flat_map(|&(key, modifiers)| {
-                    [
-                        egui::Event::Key {
-                            key,
-                            physical_key: None,
-                            pressed: true,
-                            repeat: false,
-                            modifiers,
-                        },
-                        egui::Event::Key {
-                            key,
-                            physical_key: None,
-                            pressed: false,
-                            repeat: false,
-                            modifiers,
-                        },
-                    ]
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |ui| crate::view::show(app, ui),
-    ));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1900.0, 700.0),
+                )),
+                events: keys
+                    .iter()
+                    .flat_map(|&(key, modifiers)| {
+                        [
+                            egui::Event::Key {
+                                key,
+                                physical_key: None,
+                                pressed: true,
+                                repeat: false,
+                                modifiers,
+                            },
+                            egui::Event::Key {
+                                key,
+                                physical_key: None,
+                                pressed: false,
+                                repeat: false,
+                                modifiers,
+                            },
+                        ]
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            |ui| crate::view::show(app, ui),
+        ),
+    );
 }
 
 pub(super) fn w_then(app: &mut crate::app::App, ctx: &egui::Context, key: egui::Key) {
@@ -253,7 +255,9 @@ fn unequal_event_density_scrolls_from_either_pane_without_idle_drift() {
     );
     render(
         &mut app,
-        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+        vec![egui::Event::MouseWheel {
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: egui::vec2(0.0, -180.0),
             modifiers: egui::Modifiers::NONE,
@@ -325,7 +329,9 @@ fn horizontal_wheel_on_inactive_pane_moves_shared_offset() {
     );
     render(
         &mut app,
-        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+        vec![egui::Event::MouseWheel {
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: egui::vec2(-180.0, 0.0),
             modifiers: egui::Modifiers::NONE,

@@ -128,7 +128,10 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                     }
                     zoomed = super::controls::zoom_bar(ui, &mut state.melody, zoom);
                     let mut area = egui::ScrollArea::both()
-                        .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+                        .scroll_source(
+                            egui::scroll_area::ScrollSource::SCROLL_BAR
+                                | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+                        )
                         .animated(false)
                         .auto_shrink([false, false])
                         .max_height(ui.available_height());
@@ -231,7 +234,10 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 }
                                 #[cfg(test)]
                                 ctx.data_mut(|d| {
-                                    d.insert_temp(egui::Id::unique(("melody-cell", pitch, step)), r);
+                                    d.insert_temp(
+                                        egui::Id::unique(("melody-cell", pitch, step)),
+                                        r,
+                                    );
                                     d.insert_temp(
                                         egui::Id::unique(("melody-outside", pitch, step)),
                                         outside,

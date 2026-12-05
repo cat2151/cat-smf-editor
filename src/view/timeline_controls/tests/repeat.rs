@@ -180,7 +180,9 @@ fn every_repeat_adapter_uses_drawn_markers_after_zoom_and_scroll() {
         let row = f.rect("repeat");
         f.frame(vec![
             egui::Event::PointerMoved(row.center() + egui::vec2(0.0, 60.0)),
-            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+            egui::Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(-20.0, 0.0),
                 modifiers: Default::default(),

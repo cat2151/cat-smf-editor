@@ -35,7 +35,8 @@ fn input(id: egui::ViewportId, events: Vec<egui::Event>) -> egui::RawInput {
 fn at(a: &App, id: egui::ViewportId) -> Option<ViewKind> {
     let c = egui::Context::default();
     let mut view = None;
-    let _ = crate::egui_frame::headless(c.run_pass(input(id, vec![]), |ctx| view = view_at(a, ctx)));
+    let _ =
+        crate::egui_frame::headless(c.run_pass(input(id, vec![]), |ctx| view = view_at(a, ctx)));
     view
 }
 
@@ -86,10 +87,13 @@ fn windows_of_their_own_answer_with_their_view() {
 fn suspended(a: &App, id: egui::ViewportId) -> bool {
     let c = egui::Context::default();
     let mut suspended = false;
-    let _ = crate::egui_frame::headless(c.run_pass(input(id, vec![egui::Event::Text("x".into())]), |ctx| {
-        crate::view::patterns::workspace::suspend_background(a, ctx);
-        suspended = ctx.input(|i| i.events.is_empty());
-    }));
+    let _ = crate::egui_frame::headless(c.run_pass(
+        input(id, vec![egui::Event::Text("x".into())]),
+        |ctx| {
+            crate::view::patterns::workspace::suspend_background(a, ctx);
+            suspended = ctx.input(|i| i.events.is_empty());
+        },
+    ));
     suspended
 }
 

@@ -165,9 +165,8 @@ fn show_setup(app: &mut App, ctx: &egui::Context) -> bool {
     if let Some(error) = setup.error.clone() {
         let mut retry = false;
         let mut close = false;
-        let modal = crate::view::presentation::modal(ctx, egui::Id::unique("dependency-error")).show(
-            ctx,
-            |ui| {
+        let modal = crate::view::presentation::modal(ctx, egui::Id::unique("dependency-error"))
+            .show(ctx, |ui| {
                 ui.heading("Setup");
                 ui.colored_label(egui::Color32::LIGHT_RED, error);
                 ui.hyperlink_to("Download cat-plugin-player", super::selection::DOWNLOAD);
@@ -175,8 +174,7 @@ fn show_setup(app: &mut App, ctx: &egui::Context) -> bool {
                     retry = ui.button("Retry").clicked();
                     close = ui.button("Later").clicked();
                 });
-            },
-        );
+            });
         if retry {
             setup.begin(setup.explicit.clone(), ctx);
         }

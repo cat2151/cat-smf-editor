@@ -169,7 +169,10 @@ impl Matrix {
         self.state.offset = output.state.clamped_offset().x;
         self.state.width = output.inner_rect.width();
         ui.ctx().data_mut(|d| {
-            d.insert_temp(ui.scope_id().with((pane.title(), "matrix-position")), self.state)
+            d.insert_temp(
+                ui.scope_id().with((pane.title(), "matrix-position")),
+                self.state,
+            )
         });
         #[cfg(test)]
         ui.ctx().data_mut(|d| {

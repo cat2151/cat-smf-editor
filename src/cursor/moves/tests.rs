@@ -176,25 +176,27 @@ fn clicking_a_note_then_pressing_j_moves_from_the_clicked_row() {
 }
 
 fn press(app: &mut crate::app::App, ctx: &egui::Context, keys: &[egui::Key]) {
-    let _ = crate::egui_frame::headless(ctx.run_ui(
-        egui::RawInput {
-            // Released in the same frame, so pressing the key again is not a repeat.
-            events: [true, false]
-                .into_iter()
-                .flat_map(|pressed| {
-                    keys.iter().map(move |&key| egui::Event::Key {
-                        key,
-                        physical_key: None,
-                        pressed,
-                        repeat: false,
-                        modifiers: egui::Modifiers::NONE,
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(
+            egui::RawInput {
+                // Released in the same frame, so pressing the key again is not a repeat.
+                events: [true, false]
+                    .into_iter()
+                    .flat_map(|pressed| {
+                        keys.iter().map(move |&key| egui::Event::Key {
+                            key,
+                            physical_key: None,
+                            pressed,
+                            repeat: false,
+                            modifiers: egui::Modifiers::NONE,
+                        })
                     })
-                })
-                .collect(),
-            ..Default::default()
-        },
-        |ui| crate::view::show(app, ui),
-    ));
+                    .collect(),
+                ..Default::default()
+            },
+            |ui| crate::view::show(app, ui),
+        ),
+    );
 }
 
 /// Track 0: chord C4+E4 at tick 0, G4 in measure 2, C5 in measure 3; track 1: A3 in measure 2.

@@ -115,7 +115,9 @@ fn all_registered_bar_adapters_share_click_range_and_wheel_zoom() {
         let prior = snapshot(&f).end_x;
         f.frame(vec![
             egui::Event::PointerMoved(pos),
-            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
+            egui::Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, 40.0),
                 modifiers: Default::default(),

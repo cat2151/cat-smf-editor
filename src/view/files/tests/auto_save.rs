@@ -37,7 +37,9 @@ fn auto_save_activation_saves_then_timer_preserves_exact_backups() {
     assert_eq!(f.app.saved.auto_save_deadline(), Some(deadline));
     frame(&mut f.app, &ctx, deadline - Duration::from_millis(1));
     assert_eq!(std::fs::read(&f.first).unwrap(), opted_in);
-    let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)));
+    let output = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)),
+    );
     assert!(output.viewport_output.values().any(|v| v.commands.iter().any(|c| {
         matches!(c, egui::ViewportCommand::Title(t) if t.contains("first.mid(更新)(1分後にauto save)"))
     })));
@@ -213,8 +215,12 @@ fn auto_save_menu_click_and_keyboard_share_file_setting_and_do_not_leak_keys() {
     // The roll retains its own open state when opening/closing the settings menu.
     f.app.piano_roll.open = true;
     press(&mut f.app, &ctx, Key::Comma);
-    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)));
-    let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)),
+    );
+    let output = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)),
+    );
     let pos = output
         .shapes
         .iter()
@@ -264,7 +270,9 @@ fn auto_save_menu_click_and_keyboard_share_file_setting_and_do_not_leak_keys() {
         egui::Rect::from_min_size(egui::pos2(300.0, 200.0), egui::vec2(80.0, 20.0)),
         "480",
     );
-    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)));
+    let _ = crate::egui_frame::headless(
+        ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)),
+    );
     press(&mut f.app, &ctx, Key::Comma);
     press(&mut f.app, &ctx, Key::S);
     assert!(!f.app.comma_menu.open);

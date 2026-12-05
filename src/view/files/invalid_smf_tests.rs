@@ -19,7 +19,9 @@ fn invalid_drop_shows_filename_and_japanese_dialog_and_owns_keyboard() {
         crate::view::opening::tests::finish(&mut f.app, &ctx);
         assert_eq!(f.app.invalid_smf_name.as_deref(), Some("誤ったファイル.md"));
         // egui measures a newly opened modal before painting it on the next frame.
-        let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)));
+        let output = crate::egui_frame::headless(
+            ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)),
+        );
         let text: Vec<_> = output
             .shapes
             .iter()

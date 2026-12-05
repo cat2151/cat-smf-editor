@@ -78,7 +78,10 @@ fn ime_enter_and_stale_document_cannot_commit() {
     render(
         &mut app,
         &ctx,
-        vec![Event::Ime(ImeEvent::Preedit { text: "なまえ".into(), active_range_chars: None })],
+        vec![Event::Ime(ImeEvent::Preedit {
+            text: "なまえ".into(),
+            active_range_chars: None,
+        })],
     );
     render(
         &mut app,

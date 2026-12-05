@@ -109,7 +109,9 @@ fn an_unchanged_app_frame_sends_no_visible_command_to_any_window() {
     assert!(windows.contains(&crate::view::recording::window::viewport()));
     for id in windows.into_iter().chain([ViewportId::ROOT]) {
         let commands = c
-            .data(|d| d.get_temp::<Vec<ViewportCommand>>(egui::Id::unique(("workspace-commands", id))))
+            .data(|d| {
+                d.get_temp::<Vec<ViewportCommand>>(egui::Id::unique(("workspace-commands", id)))
+            })
             .unwrap_or_default();
         assert!(
             !commands
