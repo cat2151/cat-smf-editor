@@ -2,10 +2,9 @@ use super::*;
 use eframe::egui::{Key, Modifiers};
 
 fn press(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            modifiers,
-            events: vec![egui::Event::Key {
+            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
                 key,
                 modifiers,
                 pressed: true,
@@ -14,18 +13,18 @@ fn press(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) -> 
             }],
             ..Default::default()
         },
-        |ctx| {
-            crate::view::show(app, ctx);
+        |ui| {
+            crate::view::show(app, ui);
             show(app, ctx);
         },
-    )
+    ))
 }
 
 fn idle(app: &mut App, ctx: &egui::Context) -> egui::FullOutput {
-    ctx.run(Default::default(), |ctx| {
-        crate::view::show(app, ctx);
+    crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| {
+        crate::view::show(app, ui);
         app.close(ctx);
-    })
+    }))
 }
 
 #[test]
@@ -89,10 +88,10 @@ fn approved_close_is_sent_one_pass_after_the_modal() {
         .unwrap()
         .events
         .push(egui::ViewportEvent::Close);
-    let output = ctx.run(input, |ctx| {
-        crate::view::show(&mut app, ctx);
-        app.close(ctx);
-    });
+    let output = crate::egui_frame::headless(ctx.run_ui(input, |ui| {
+        crate::view::show(&mut app, ui);
+        app.close(&ctx);
+    }));
     assert!(commands(output).contains(&egui::ViewportCommand::CancelClose));
     assert!(app.config.navigation.close_approved);
     assert!(commands(idle(&mut app, &ctx)).contains(&egui::ViewportCommand::Close));
@@ -163,7 +162,7 @@ fn mml_confirmation_waits_for_a_presented_frame_despite_layout_retry() {
     let mut app = crate::view::tests::app(cat_smf_editor::edit::tracks::new_song());
     let ctx = egui::Context::default();
     let mut passes = 0;
-    let output = ctx.run(Default::default(), |ctx| {
+    let output = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         passes += 1;
         if passes == 1 {
             request(&mut app, ctx, Task::MmlConfirm);
@@ -171,7 +170,7 @@ fn mml_confirmation_waits_for_a_presented_frame_despite_layout_retry() {
         }
         run(&mut app, ctx);
         show(&app, ctx);
-    });
+    }));
     assert!(passes > 1);
     assert!(pending(&app));
     assert!(waiting(&output));

@@ -46,7 +46,7 @@ fn two_measures() -> (Music, Definition) {
 fn painted(area: egui::Rect, measure: usize) -> Vec<(egui::Rect, egui::Color32)> {
     let (music, p) = two_measures();
     let c = egui::Context::default();
-    c.run(Default::default(), |ctx| {
+    crate::egui_frame::headless(c.run_pass(Default::default(), |ctx| {
         let painter = ctx.layer_painter(egui::LayerId::background());
         super::super::cards::paint_container_notes(
             &painter,
@@ -56,7 +56,7 @@ fn painted(area: egui::Rect, measure: usize) -> Vec<(egui::Rect, egui::Color32)>
             Some((measure, measure + 1)),
             COLOR,
         );
-    })
+    }))
     .shapes
     .iter()
     .filter_map(|s| match &s.shape {
@@ -98,11 +98,11 @@ fn a_placed_pattern_is_named_by_its_short_container_and_serial() {
     let p = Pane::Song;
     frame(&mut a, &c, p.viewport(), vec![]);
     let rect = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((p.title(), "cell", 0usize, 3u64))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "cell", 0usize, 3u64))))
         .unwrap();
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                 "workspace-shapes",
                 p.viewport(),
             )))
@@ -125,11 +125,11 @@ fn a_candidate_shows_the_short_name_and_is_found_by_it() {
     frame(&mut a, &c, p.viewport(), vec![]);
     let part = PatternOrScene::Pattern(second);
     let rect = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((p.title(), "part", format!("{part:?}")))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "part", format!("{part:?}")))))
         .unwrap();
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                 "workspace-shapes",
                 p.viewport(),
             )))
@@ -163,7 +163,7 @@ fn a_loop_stays_loop_and_takes_no_serial() {
     frame(&mut a, &c, p.viewport(), vec![]);
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                 "workspace-shapes",
                 p.viewport(),
             )))
@@ -172,7 +172,7 @@ fn a_loop_stays_loop_and_takes_no_serial() {
     let text = |part: PatternOrScene| {
         let rect = c
             .data(|d| {
-                d.get_temp::<egui::Rect>(egui::Id::new((p.title(), "part", format!("{part:?}"))))
+                d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "part", format!("{part:?}"))))
             })
             .unwrap();
         shapes

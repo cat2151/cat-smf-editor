@@ -18,7 +18,7 @@ pub fn frame(a: &App, track: usize) -> egui::Frame {
     }
 }
 pub fn modal_frame(a: &App, ctx: &egui::Context, track: usize) -> egui::Frame {
-    let mut frame = egui::Frame::popup(&ctx.style());
+    let mut frame = egui::Frame::popup(&ctx.global_style());
     if super::mode::source(a, track) {
         frame.stroke = egui::Stroke::new(2.0_f32, ACCENT);
     }

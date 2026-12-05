@@ -119,7 +119,7 @@ fn paint(
         let response = ui
             .interact(
                 label.intersect(clip),
-                ui.id()
+                ui.scope_id()
                     .with(("meta-text", track, index, rect.top().to_bits())),
                 if editable {
                     egui::Sense::click()

@@ -124,7 +124,7 @@ fn stop_during_first_callback_wait_finishes_restore_and_stops_playback() {
     let (root, _) = fixture();
     let mut app = boot(root.path(), None);
     let ctx = egui::Context::default();
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key: egui::Key::Space,
@@ -138,7 +138,7 @@ fn stop_during_first_callback_wait_finishes_restore_and_stops_playback() {
         |ctx| {
             assert!(!app.startup_pending(ctx));
         },
-    );
+    ));
     assert!(!app.startup.pending);
     assert!(app.playback.active.is_none());
     assert!(!app.saved.dirty());
@@ -172,10 +172,9 @@ fn first_frame_shortcut_sees_completed_display_indexes() {
         command: true,
         ..Default::default()
     };
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            modifiers,
-            events: vec![egui::Event::Key {
+            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
                 key: egui::Key::P,
                 physical_key: None,
                 pressed: true,
@@ -184,8 +183,8 @@ fn first_frame_shortcut_sees_completed_display_indexes() {
             }],
             ..Default::default()
         },
-        |ctx| crate::view::show(&mut app, ctx),
-    );
+        |ui| crate::view::show(&mut app, ui),
+    ));
     assert!(!app.startup.pending);
     assert!(crate::view::modal::is_open(&app));
     assert!(!app.loaded.as_ref().unwrap().display_rows.is_empty());
@@ -215,7 +214,7 @@ fn singer_wait_restores_ui_without_audio_timeout_and_paints_first_frame_progress
     assert_eq!(app.config.voicevox_engine, Some(configured));
     app.startup.started = Some(Instant::now() - Duration::from_secs(61));
     let ctx = egui::Context::default();
-    let output = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
+    let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
     assert!(!app.startup.pending);
     assert!(app.playback.pending.is_some());
     assert!(app.load_error.is_none());

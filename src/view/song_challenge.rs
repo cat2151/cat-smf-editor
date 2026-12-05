@@ -73,14 +73,14 @@ pub(super) fn advance(app: &mut App, ctx: &egui::Context) {
 fn countdown(ctx: &egui::Context, text: &str) {
     let painter = ctx.layer_painter(egui::LayerId::new(
         egui::Order::Foreground,
-        egui::Id::new("song-challenge-countdown"),
+        egui::Id::unique("song-challenge-countdown"),
     ));
     let galley = painter.layout_no_wrap(
         text.into(),
         egui::FontId::proportional(48.0),
         Color32::WHITE,
     );
-    let position = ctx.screen_rect().right_bottom() - galley.size() - egui::vec2(16.0, 16.0);
+    let position = ctx.content_rect().right_bottom() - galley.size() - egui::vec2(16.0, 16.0);
     for offset in [
         (-2.0, -2.0),
         (0.0, -2.0),
@@ -103,7 +103,7 @@ fn countdown(ctx: &egui::Context, text: &str) {
 const CLOSED: &str = "song-challenge-closed-frame";
 
 pub(crate) fn closed_this_frame(ctx: &egui::Context) -> bool {
-    ctx.data(|data| data.get_temp(egui::Id::new(CLOSED))) == Some(super::modal::frame_token(ctx))
+    ctx.data(|data| data.get_temp(egui::Id::unique(CLOSED))) == Some(super::modal::frame_token(ctx))
 }
 
 pub(super) fn dialog(app: &mut App, ctx: &egui::Context) {
@@ -115,7 +115,7 @@ pub(super) fn dialog(app: &mut App, ctx: &egui::Context) {
     if let Some(next) = next {
         app.song_challenge = next;
         let frame = super::modal::frame_token(ctx);
-        ctx.data_mut(|data| data.insert_temp(egui::Id::new(CLOSED), frame));
+        ctx.data_mut(|data| data.insert_temp(egui::Id::unique(CLOSED), frame));
         ctx.request_repaint();
     }
 }
@@ -130,10 +130,10 @@ fn duration(minutes: &str) -> Option<Duration> {
 }
 
 fn duration_dialog(ctx: &egui::Context, input: &mut DurationInput) -> Option<State> {
-    let field = egui::Id::new("song-challenge-minutes");
+    let field = egui::Id::unique("song-challenge-minutes");
     let mut confirm = take_key(ctx, Key::Enter);
     let mut cancel = take_key(ctx, Key::Escape);
-    super::presentation::modal(ctx, egui::Id::new("song-challenge-duration")).show(ctx, |ui| {
+    super::presentation::modal(ctx, egui::Id::unique("song-challenge-duration")).show(ctx, |ui| {
         ui.heading("15-Minute Song Challenge");
         ui.label("制限時間（分）");
         let mut output = egui::TextEdit::singleline(&mut input.minutes)
@@ -192,7 +192,7 @@ fn finished_dialog(
         .saturating_sub(shown.as_ref().map_or(Duration::ZERO, Instant::elapsed));
     let ready = wait.is_zero();
     let mut confirm = take_key(ctx, Key::Enter) && ready;
-    let id = egui::Id::new("song-challenge-finished");
+    let id = egui::Id::unique("song-challenge-finished");
     super::presentation::modal(ctx, id)
         .area(egui::Modal::default_area(id).fade_in(false))
         .show(ctx, |ui| {

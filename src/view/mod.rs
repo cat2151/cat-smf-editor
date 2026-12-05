@@ -65,6 +65,13 @@ use eframe::egui::{self, Color32, ScrollArea};
 /// Outline of the focused pane in two-column view (Monokai orange).
 pub const ACTIVE_PANE: Color32 = Color32::from_rgb(0xfd, 0x97, 0x1f);
 
+/// The app's changes to egui's default style.
+pub(crate) fn style(ctx: &egui::Context) {
+    // A zoom sets the scroll offset in the same pass that grows the content. Egui still bounds
+    // that offset by the previous pass's content, so a rubber band would pull the view back.
+    ctx.all_styles_mut(|style| style.spacing.scroll.kinetic.rubber_band = false);
+}
+
 /// One Monokai accent per track, independent of the displayed measure and row order.
 pub(crate) fn track_color(track: usize) -> Color32 {
     const COLORS: [Color32; 6] = [
@@ -78,7 +85,8 @@ pub(crate) fn track_color(track: usize) -> Color32 {
     COLORS[track % COLORS.len()]
 }
 
-pub fn show(app: &mut App, ctx: &egui::Context) {
+pub fn show(app: &mut App, ui: &mut egui::Ui) {
+    let ctx = &ui.ctx().clone();
     song_challenge::advance(app, ctx);
     if ctx.viewport_id() == egui::ViewportId::ROOT
         && ctx.output(|o| o.num_completed_passes == 0)
@@ -140,7 +148,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     presentation::prepare(app, ctx);
     let event_list_drawn = {
         let _span = crate::frame_trace::span("contents");
-        show_contents(app, ctx)
+        show_contents(app, ui)
     };
     {
         let _span = crate::frame_trace::span("patterns");
@@ -177,7 +185,8 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     }
 }
 
-fn show_contents(app: &mut App, ctx: &egui::Context) -> bool {
+fn show_contents(app: &mut App, ui: &mut egui::Ui) -> bool {
+    let ctx = &ui.ctx().clone();
     if files::missing_last_dialog(app, ctx) {
         return false;
     }
@@ -247,7 +256,7 @@ fn show_contents(app: &mut App, ctx: &egui::Context) -> bool {
     }
     app.audition.pump();
     if app.loaded.is_some() {
-        egui::TopBottomPanel::top("transport").show(ctx, |ui| {
+        egui::Panel::top("transport").show(ui, |ui| {
             if !presentation::background_enabled(app) {
                 ui.disable();
             }
@@ -262,10 +271,10 @@ fn show_contents(app: &mut App, ctx: &egui::Context) -> bool {
             commands::owner(app, ctx),
             commands::Screen::Main | commands::Screen::Timeline
         );
-        egui::SidePanel::left("tracks")
+        egui::Panel::left("tracks")
             .resizable(true)
-            .default_width(260.0)
-            .show(ctx, |ui| {
+            .default_size(260.0)
+            .show(ui, |ui| {
                 if !presentation::background_enabled(app) {
                     ui.disable();
                 }
@@ -287,13 +296,16 @@ fn show_contents(app: &mut App, ctx: &egui::Context) -> bool {
                             track_clicked |= response.clicked();
                             #[cfg(test)]
                             ctx.data_mut(|d| {
-                                d.insert_temp(egui::Id::new(("actual-track", index)), response.rect)
+                                d.insert_temp(
+                                    egui::Id::unique(("actual-track", index)),
+                                    response.rect,
+                                )
                             });
                             if can_rename {
                                 crate::view::presentation::context_menu(&response, |ui| {
                                     if ui.button("Rename…").clicked() {
                                         rename_track = Some(index);
-                                        ui.close_menu();
+                                        ui.close();
                                     }
                                 });
                             }
@@ -325,7 +337,7 @@ fn show_contents(app: &mut App, ctx: &egui::Context) -> bool {
     let mut browse_patch = false;
     let mut replace_effect = None;
     let mut map_click = None;
-    egui::CentralPanel::default().show(ctx, |ui| {
+    egui::CentralPanel::default().show(ui, |ui| {
         if !presentation::panes_enabled(app, ctx, dock::Host::Root) {
             ui.disable();
         }

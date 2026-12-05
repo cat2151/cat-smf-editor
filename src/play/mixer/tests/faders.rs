@@ -6,7 +6,7 @@ fn draw(
     ctx: &egui::Context,
     events: Vec<egui::Event>,
 ) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -15,8 +15,8 @@ fn draw(
             events,
             ..Default::default()
         },
-        |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 let outcome = super::super::body::show(app, ui);
                 if let Some((track, gain, dragging)) = outcome.volume_change {
                     super::super::volume::change(app, track, gain, dragging).unwrap();
@@ -26,7 +26,7 @@ fn draw(
                 }
             });
         },
-    )
+    ))
 }
 
 fn handles(output: &egui::FullOutput) -> Vec<egui::Pos2> {
@@ -54,7 +54,7 @@ fn labels(output: &egui::FullOutput, label: &str) -> Vec<egui::Pos2> {
 }
 
 fn hover(app: &mut crate::app::App, ctx: &egui::Context, pos: egui::Pos2) -> egui::FullOutput {
-    ctx.style_mut(|style| style.interaction.tooltip_delay = 0.0);
+    ctx.global_style_mut(|style| style.interaction.tooltip_delay = 0.0);
     draw(app, ctx, vec![egui::Event::PointerGone]);
     draw(app, ctx, vec![egui::Event::PointerMoved(pos)]);
     draw(app, ctx, vec![])

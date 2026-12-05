@@ -99,11 +99,11 @@ fn press(app: &mut App, ctx: &egui::Context, key: Key) -> egui::FullOutput {
         }],
         ..Default::default()
     };
-    ctx.run(input, |ctx| crate::view::show(app, ctx))
+    crate::egui_frame::headless(ctx.run_ui(input, |ui| crate::view::show(app, ui)))
 }
 
 fn save(app: &mut App, ctx: &egui::Context) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key: Key::S,
@@ -114,8 +114,8 @@ fn save(app: &mut App, ctx: &egui::Context) -> egui::FullOutput {
             }],
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 fn set_note(app: &mut App, note: u8) {
@@ -194,16 +194,13 @@ fn dropping_a_file_confirms_dirty_switch_and_escape_keeps_current_edits() {
     let ctx = egui::Context::default();
     edit(&mut f.app);
     let first = f.app.loaded.as_ref().unwrap().original.clone();
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            dropped_files: vec![egui::DroppedFile {
-                path: Some(f.second.clone()),
-                ..Default::default()
-            }],
+            dropped_files: vec![super::dropped(f.second.clone())],
             ..Default::default()
         },
-        |ctx| crate::view::show(&mut f.app, ctx),
-    );
+        |ui| crate::view::show(&mut f.app, ui),
+    ));
     assert!(matches!(
         f.app.config.navigation.departure,
         Some(Action::LoadWithProgress(_))
@@ -325,10 +322,10 @@ fn native_close_request_opens_confirmation_and_cancel_keeps_the_app_open() {
         .unwrap()
         .events
         .push(egui::ViewportEvent::Close);
-    let output = ctx.run(input, |ctx| {
-        crate::view::show(&mut f.app, ctx);
-        f.app.close(ctx);
-    });
+    let output = crate::egui_frame::headless(ctx.run_ui(input, |ui| {
+        crate::view::show(&mut f.app, ui);
+        f.app.close(&ctx);
+    }));
     assert!(matches!(
         f.app.config.navigation.departure,
         Some(Action::Close)
@@ -392,7 +389,7 @@ fn untitled_first_save_shows_no_backup_tip() {
     let ctx = egui::Context::default();
     f.app.new_smf_unchecked();
     assert!(!f.app.allow_departure(Action::Close));
-    let _ = ctx.run(Default::default(), |ctx| crate::view::show(&mut f.app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)));
     assert!(!f.app.config.navigation.backup_tip_visible);
     assert!(f.app.config.navigation.backup_tip_date.is_none());
     press(&mut f.app, &ctx, Key::Escape);

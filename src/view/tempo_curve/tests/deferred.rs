@@ -48,13 +48,10 @@ impl Document {
     }
     fn drop_second(&mut self, ctx: &egui::Context) {
         let input = egui::RawInput {
-            dropped_files: vec![egui::DroppedFile {
-                path: Some(self.second.clone()),
-                ..Default::default()
-            }],
+            dropped_files: vec![crate::view::files::dropped(self.second.clone())],
             ..Default::default()
         };
-        let _ = ctx.run(input, |ctx| crate::view::show(&mut self.app, ctx));
+        let _ = crate::egui_frame::headless(ctx.run_ui(input, |ui| crate::view::show(&mut self.app, ui)));
     }
 }
 impl Drop for Document {

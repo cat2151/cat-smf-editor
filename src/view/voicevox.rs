@@ -216,7 +216,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Voicevox,
-        egui::Id::new("VOICEVOX engine"),
+        egui::Id::unique("VOICEVOX engine"),
         "VOICEVOX engine",
     )
     .collapsible(false)

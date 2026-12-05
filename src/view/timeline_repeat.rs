@@ -144,7 +144,7 @@ fn row(
     }
     let response = ui.interact(
         rect,
-        ui.id().with("timeline-repeat"),
+        ui.scope_id().with("timeline-repeat"),
         egui::Sense::click_and_drag(),
     );
     let tick = |pos: egui::Pos2| axis.tick(pos.x.clamp(rect.left(), rect.right()) - rect.left());
@@ -240,7 +240,7 @@ impl super::timeline_controls::Binding<'_> {
         #[cfg(test)]
         ui.ctx().data_mut(|d| {
             d.insert_temp(
-                egui::Id::new((self.screen, "repeat")),
+                egui::Id::unique((self.screen, "repeat")),
                 row.intersect(ui.clip_rect()),
             )
         });

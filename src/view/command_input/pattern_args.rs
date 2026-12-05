@@ -227,8 +227,8 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut State, fresh: bool)
         for e in &events {
             if let egui::Event::Ime(e) = e {
                 match e {
-                    egui::ImeEvent::Preedit(t) => s.composing = !t.is_empty(),
-                    egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => s.composing = false,
+                    egui::ImeEvent::Preedit { text: t, .. } => s.composing = !t.is_empty(),
+                    egui::ImeEvent::Commit(_) => s.composing = false,
                     _ => {}
                 }
             }
@@ -296,7 +296,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut State, fresh: bool)
         super::clear(ctx);
     }
     let mut clicked = None;
-    crate::view::presentation::modal(ctx, egui::Id::new("pattern-argument")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("pattern-argument")).show(ctx, |ui| {
         ui.set_width(380.0);
         ui.heading(s.action.label());
         ui.label(if s.midi {
@@ -308,7 +308,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut State, fresh: bool)
         } else {
             "Pattern"
         });
-        let id = egui::Id::new("pattern-argument-query");
+        let id = egui::Id::unique("pattern-argument-query");
         ctx.memory_mut(|m| m.request_focus(id));
         let r = ui.add(egui::TextEdit::singleline(&mut s.query).id(id));
         r.request_focus();
@@ -323,7 +323,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut State, fresh: bool)
         }
         s.selected = s.selected.min(choices.len().saturating_sub(1));
         egui::ScrollArea::vertical()
-            .drag_to_scroll(false)
+            .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
             .max_height(360.0)
             .show(ui, |ui| {
                 for (i, (id, label)) in choices

@@ -21,18 +21,18 @@ fn a_disabled_row_rejects_coalesced_pointer_input_and_releases_its_gesture() {
             button(to, false),
         ],
     ] {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     ui.disable();
                     assert!(row(ui, rect, &1.0_f32, None, &mut drag).is_none());
                 });
             },
-        );
+        ));
     }
     assert!(drag.is_none());
 }

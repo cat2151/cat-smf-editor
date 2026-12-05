@@ -241,7 +241,8 @@ fn upper_right_click_and_drag_adjust_nearest_view_end_without_playing() {
         let left = (500.0 + if right { 0.0 } else { width * fraction }) / 0.2;
         let end = (500.0 + if right { width * fraction } else { width }) / 0.2;
         assert!(((end - left) * scale - width * 0.9).abs() < 0.1);
-        assert!((dots[0].0.x + left * scale - (panel.left() + width * 0.05)).abs() < 0.1);
+        // Egui's scroll area moves its contents by whole pixels.
+        assert!((dots[0].0.x + left * scale - (panel.left() + width * 0.05)).abs() <= 0.5);
         assert_eq!(app.generation, generation);
         assert!(app.playback.active.is_none() && app.playback.pending.is_none());
         super::wheel::wheel(&mut app, &ctx, 14.0);

@@ -7,7 +7,7 @@ pub(super) fn press(
     key: egui::Key,
     modifiers: egui::Modifiers,
 ) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -25,8 +25,8 @@ pub(super) fn press(
                 .collect(),
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    );
+        |ui| crate::view::show(app, ui),
+    ));
 }
 
 pub(super) fn stop_with_shift_space(app: &mut App, ctx: &egui::Context) {

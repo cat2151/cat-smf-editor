@@ -270,7 +270,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::ChordTiming,
-        egui::Id::new("Chord timing"),
+        egui::Id::unique("Chord timing"),
         "Chord timing",
     )
     .collapsible(false)

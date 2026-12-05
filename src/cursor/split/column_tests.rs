@@ -102,7 +102,7 @@ fn clicking_the_right_side_of_a_row_in_either_column_selects_it() {
     });
     let ctx = egui::Context::default();
     let render = |app: &mut crate::app::App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -111,8 +111,8 @@ fn clicking_the_right_side_of_a_row_in_either_column_selects_it() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     w_then(&mut app, &ctx, egui::Key::H);
     for (slot, x) in [(1, 1600.0), (0, 800.0)] {

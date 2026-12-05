@@ -15,7 +15,7 @@ pub(super) fn zoom_bar(ui: &mut egui::Ui, melody: &mut State, from: f32) -> Opti
     );
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new("melody-zoom-bar"), zone));
+        .data_mut(|d| d.insert_temp(egui::Id::unique("melody-zoom-bar"), zone));
     let hovered = response.hovered();
     ui.painter().rect_filled(
         zone.shrink(2.0),

@@ -32,7 +32,7 @@ fn song() -> (App, u64) {
 }
 
 fn draw(a: &mut App, ctx: &egui::Context, roll: bool) -> Vec<f32> {
-    let output = ctx.run(
+    let output = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -40,8 +40,8 @@ fn draw(a: &mut App, ctx: &egui::Context, roll: bool) -> Vec<f32> {
             )),
             ..Default::default()
         },
-        |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 if roll {
                     crate::view::piano_roll::pane(a, ui);
                 } else {
@@ -49,7 +49,7 @@ fn draw(a: &mut App, ctx: &egui::Context, roll: bool) -> Vec<f32> {
                 }
             });
         },
-    );
+    ));
     output
         .shapes
         .iter()

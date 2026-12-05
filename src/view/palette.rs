@@ -85,7 +85,7 @@ pub(crate) fn begin(a: &mut App, ctx: &egui::Context) -> Option<egui::InputState
 }
 
 pub(crate) fn end(a: &mut App, ctx: &egui::Context, input: Option<egui::InputState>) {
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("modal-suspended"), false));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("modal-suspended"), false));
     let Some(input) = input else {
         return;
     };
@@ -128,8 +128,8 @@ pub(crate) fn end(a: &mut App, ctx: &egui::Context, input: Option<egui::InputSta
         for event in &events {
             if let egui::Event::Ime(ime) = event {
                 match ime {
-                    egui::ImeEvent::Preedit(text) => palette.composing = !text.is_empty(),
-                    egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => {
+                    egui::ImeEvent::Preedit { text, .. } => palette.composing = !text.is_empty(),
+                    egui::ImeEvent::Commit(_) => {
                         palette.composing = false
                     }
                     _ => {}
@@ -234,9 +234,9 @@ pub(crate) fn end(a: &mut App, ctx: &egui::Context, input: Option<egui::InputSta
             &palette.history,
         );
     }
-    let id = egui::Id::new("command-palette");
+    let id = egui::Id::unique("command-palette");
     let (width, left) = *palette.geometry.get_or_insert_with(|| {
-        let style = ctx.style();
+        let style = ctx.global_style();
         let text_width = palette
             .commands
             .iter()
@@ -247,26 +247,26 @@ pub(crate) fn end(a: &mut App, ctx: &egui::Context, input: Option<egui::InputSta
             + 2.0 * style.spacing.button_padding.x
             + style.spacing.scroll.allocated_width())
         .ceil()
-        .min((ctx.screen_rect().width() - 40.0 - margins).max(1.0));
+        .min((ctx.content_rect().width() - 40.0 - margins).max(1.0));
         (
             width,
-            ctx.screen_rect().center().x - (width + margins) / 2.0,
+            ctx.content_rect().center().x - (width + margins) / 2.0,
         )
     });
     let area = egui::Modal::default_area(id).anchor(
         egui::Align2::LEFT_TOP,
-        egui::vec2(left - ctx.screen_rect().left(), 8.0),
+        egui::vec2(left - ctx.content_rect().left(), 8.0),
     );
     crate::view::presentation::modal(ctx, id)
         .area(area)
         .show(ctx, |ui| {
             ui.set_width(width);
             // Keep room to grow again after clearing a filter, without reserving it.
-            ui.set_max_height((ctx.screen_rect().bottom() - ui.min_rect().top() - 24.0).max(1.0));
-            ctx.memory_mut(|m| m.request_focus(egui::Id::new("command-palette-query")));
+            ui.set_max_height((ctx.content_rect().bottom() - ui.min_rect().top() - 24.0).max(1.0));
+            ctx.memory_mut(|m| m.request_focus(egui::Id::unique("command-palette-query")));
             let response = ui.add(
                 egui::TextEdit::singleline(&mut palette.query)
-                    .id(egui::Id::new("command-palette-query"))
+                    .id(egui::Id::unique("command-palette-query"))
                     .desired_width(f32::INFINITY),
             );
             response.request_focus();
@@ -284,7 +284,7 @@ pub(crate) fn end(a: &mut App, ctx: &egui::Context, input: Option<egui::InputSta
             super::list_navigation::position(ui, palette.selected, filtered.len());
             egui::ScrollArea::vertical()
                 .id_salt("palette-results")
-                .max_height((ctx.screen_rect().bottom() - ui.cursor().top() - 24.0).max(1.0))
+                .max_height((ctx.content_rect().bottom() - ui.cursor().top() - 24.0).max(1.0))
                 .auto_shrink([false, true])
                 .show(ui, |ui| {
                     for (row, &index) in filtered.iter().enumerate() {

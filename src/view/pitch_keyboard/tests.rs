@@ -59,8 +59,10 @@ fn key_fills_follow_conductor_changes_and_selection_preserves_pitch_color() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
-    let render = |app: &mut crate::app::App| ctx.run(input(), |ctx| crate::view::show(app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let render = |app: &mut crate::app::App| {
+        crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(app, ui)))
+    };
     let before = render(&mut app);
     app.selected_event = Some(0);
     let after = render(&mut app);
@@ -140,8 +142,9 @@ fn simultaneous_chord_is_drawn_once_on_trailing_cc_row_with_selection() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
-    let output = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output =
+        crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let gray = egui::Color32::from_gray(150).gamma_multiply(crate::view::pitch_keyboard::LIT);
     let keys: Vec<_> = output
         .shapes
@@ -218,8 +221,9 @@ fn keyboard_columns_stay_aligned_with_varying_note_duration_and_velocity_widths(
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
-    let output = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output =
+        crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let mut keyboard_extents = std::collections::BTreeMap::<i32, (f32, f32)>::new();
     for shape in &output.shapes {
         if let egui::epaint::Shape::Rect(key) = &shape.shape
@@ -278,8 +282,9 @@ fn keyboard_is_drawn_behind_the_note_cells_with_solid_black_keys() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
-    let output = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output =
+        crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let lit = egui::Color32::from_gray(150).gamma_multiply(crate::view::pitch_keyboard::LIT);
     let keys = |fill| -> Vec<_> {
         output
@@ -325,8 +330,8 @@ fn keyboard_is_drawn_behind_the_note_cells_with_solid_black_keys() {
 fn only_the_playing_row_lights_keys_in_full_color() {
     let fills = |playing| {
         let ctx = egui::Context::default();
-        let output = ctx.run(egui::RawInput::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let output = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 crate::view::pitch_keyboard::backdrop(
                     ui,
                     egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(500.0, 20.0)),
@@ -336,7 +341,7 @@ fn only_the_playing_row_lights_keys_in_full_color() {
                     playing,
                 );
             });
-        });
+        }));
         output
             .shapes
             .iter()

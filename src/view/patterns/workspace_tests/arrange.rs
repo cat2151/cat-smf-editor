@@ -23,14 +23,14 @@ pub(super) fn drag(a: &mut App, c: &egui::Context, p: Pane, from: egui::Id, to: 
     }
 }
 pub(super) fn part(p: Pane, part: PatternOrScene) -> egui::Id {
-    egui::Id::new((p.title(), "part", format!("{part:?}")))
+    egui::Id::unique((p.title(), "part", format!("{part:?}")))
 }
 fn at(p: Pane, row: usize, measure: u64) -> egui::Id {
-    egui::Id::new((p.title(), "cell", row, measure))
+    egui::Id::unique((p.title(), "cell", row, measure))
 }
 fn clear_scene_query(a: &mut App, c: &egui::Context) {
     let p = Pane::Scene;
-    click(a, c, p.viewport(), egui::Id::new((p.title(), "query")));
+    click(a, c, p.viewport(), egui::Id::unique((p.title(), "query")));
     key(a, c, p.viewport(), Key::A, Modifiers::CTRL);
     key(a, c, p.viewport(), Key::Backspace, Modifiers::NONE);
     key(a, c, p.viewport(), Key::Escape, Modifiers::NONE);
@@ -176,7 +176,7 @@ fn song_drag_moves_a_placement_and_the_trash_removes_it() {
         &c,
         Pane::Song,
         at(Pane::Song, 0, 7),
-        egui::Id::new((Pane::Song.title(), "trash")),
+        egui::Id::unique((Pane::Song.title(), "trash")),
     );
     let c2 = collection(&a);
     assert_eq!(c2.song.len(), 1);
@@ -206,7 +206,7 @@ fn song_click_on_a_pattern_shows_it_in_the_event_list_and_keeps_the_song_window(
     assert_eq!(editing.pattern, second, "{:?}", a.patterns.workspace.error);
     assert!(editing.placement.is_some());
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", Pane::Song.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Song.viewport()))))
         .unwrap_or(false));
     assert_eq!(a.patterns.workspace.return_to, None);
 }
@@ -214,7 +214,7 @@ fn song_click_on_a_pattern_shows_it_in_the_event_list_and_keeps_the_song_window(
 fn song_click_on_a_scene_block_opens_it_in_the_scene_window_and_plays() {
     use crate::play::playback::Mode;
     let visible = |c: &egui::Context, p: Pane| {
-        c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", p.viewport()))))
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", p.viewport()))))
             .unwrap_or(false)
     };
     // The block spans measures 1 and 2; either measure opens the same scene.
@@ -254,11 +254,11 @@ fn song_click_on_an_empty_cell_leaves_the_scene_window_closed() {
     assert!(!a.patterns.workspace.scene_window);
     assert_eq!(a.patterns.workspace.scene, None);
     assert!(!c
-        .data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", Pane::Scene.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Scene.viewport()))))
         .unwrap_or(false));
 }
 fn visible(c: &egui::Context, p: Pane) -> bool {
-    c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", p.viewport()))))
+    c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", p.viewport()))))
         .unwrap_or(false)
 }
 #[test]

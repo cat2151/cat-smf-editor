@@ -272,8 +272,7 @@ fn the_enter_that_converts_the_ime_text_leaves_the_lyrics_open() {
         &mut app,
         &ctx,
         vec![
-            Ime(ImeEvent::Enabled),
-            Ime(ImeEvent::Preedit("どん".into())),
+            Ime(ImeEvent::Preedit { text: "どん".into(), active_range_chars: None }),
         ],
     );
     // Windows sends the key before the conversion, sometimes one frame earlier.
@@ -284,7 +283,7 @@ fn the_enter_that_converts_the_ime_text_leaves_the_lyrics_open() {
         vec![
             enter(),
             Ime(ImeEvent::Commit("どん".into())),
-            Ime(ImeEvent::Disabled),
+            Ime(ImeEvent::Preedit { text: String::new(), active_range_chars: None }),
         ],
     );
     let editing = app.voicevox.lyrics.as_ref().unwrap();

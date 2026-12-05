@@ -28,7 +28,7 @@ pub fn show(a: &mut App, ui: &mut egui::Ui, p: Pane) {
     );
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new((p.title(), "minimap")), rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique((p.title(), "minimap")), rect));
     let playing = a
         .playback
         .active

@@ -6,7 +6,7 @@ const ROOT: ViewportId = ViewportId::ROOT;
 
 /// Floating windows registered so far in the last frame of window `id`.
 pub(crate) fn registered(c: &egui::Context, id: ViewportId) -> usize {
-    c.data(|d| d.get_temp::<Layers>(egui::Id::new(("presentation-layers", id))))
+    c.data(|d| d.get_temp::<Layers>(egui::Id::unique(("presentation-layers", id))))
         .map_or(0, |l| l.registered.len())
 }
 const FAMILIES: [Native; 5] = [
@@ -39,11 +39,12 @@ fn every_root_owner_controls_all_native_families() {
         for native in FAMILIES {
             let id = ViewportId::from_hash_of(format!("{native:?}"));
             let mut ran = false;
-            let _ = c.run(Default::default(), |c| {
+            let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
                 native.show(&mut a, c, id, Default::default(), |_, _, _| ran = true);
-            });
+            }));
             assert_eq!(ran, expected, "{screen:?} / {native:?}");
-            let visible = c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))));
+            let visible =
+                c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))));
             assert_eq!(visible, Some(expected), "{screen:?} / {native:?}");
         }
     }
@@ -58,7 +59,7 @@ fn native_transition_skips_hidden_input_and_restores_existing_geometry() {
     let mut calls = 0;
     for blocked in [false, true, true, false] {
         a.edit_menu.open = blocked;
-        let _ = c.run(Default::default(), |c| {
+        let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
             Native::Analysis.show(
                 &mut a,
                 c,
@@ -66,9 +67,9 @@ fn native_transition_skips_hidden_input_and_restores_existing_geometry() {
                 egui::ViewportBuilder::default().with_position(at),
                 |_, _, _| calls += 1,
             );
-        });
+        }));
         let builder = c
-            .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+            .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
             .unwrap();
         assert_eq!(builder.visible, Some(!blocked));
         assert_eq!(builder.position, Some(at));
@@ -87,7 +88,7 @@ fn selection_menu_hides_keyboard_family_ignores_stale_escape_and_restores() {
     crate::view::event_selection::tests::open_menu(&mut a);
     frame(&mut a, &c, ROOT, vec![]);
     let visible = |id| {
-        c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
             .unwrap()
     };
     assert!(!visible(keyboard));
@@ -111,10 +112,10 @@ fn floating_input_is_above_workspace_and_owns_pointer() {
     let mut a = crate::view::palette::tests::app();
     let c = egui::Context::default();
     a.edit_menu.open = true;
-    let operation = egui::Id::new("operation");
-    let background = egui::Id::new("workspace");
+    let operation = egui::Id::unique("operation");
+    let background = egui::Id::unique("workspace");
     for _ in 0..3 {
-        let _ = c.run(Default::default(), |c| {
+        let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
             prepare(&a, c);
             window(c, Screen::Edit, operation, "operation")
                 .fixed_pos([30.0, 30.0])
@@ -129,7 +130,7 @@ fn floating_input_is_above_workspace_and_owns_pointer() {
                     assert!(!ui.is_enabled());
                 });
             finish(&a, c);
-        });
+        }));
     }
     assert_eq!(
         c.layer_id_at(egui::pos2(50.0, 50.0)),
@@ -162,18 +163,18 @@ fn later_child_modal_hides_earlier_native_windows_and_restores_on_close() {
     // Visible goes out on the first frame of each state only: hiding, then restoring.
     let expected = [Some(false), None, Some(true), None, None];
     for (blocked, expected) in [true, true, false, false, false].into_iter().zip(expected) {
-        let out = c.run(Default::default(), |c| {
+        let out = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
             Native::Analysis.show(&mut a, c, analysis, Default::default(), |_, _, _| {});
             Native::Workspace.show(&mut a, c, host, Default::default(), |_, c, _| {
                 if blocked {
-                    super::modal(c, egui::Id::new("child-modal")).show(c, |ui| {
+                    super::modal(c, egui::Id::unique("child-modal")).show(c, |ui| {
                         ui.label("input");
                     });
                 }
             });
             Native::Keyboard.show(&mut a, c, keyboard, Default::default(), |_, _, _| {});
             finish(&a, c);
-        });
+        }));
         for id in [analysis, keyboard] {
             let visible = out.viewport_output[&id]
                 .commands
@@ -221,7 +222,7 @@ fn menu_prevents_background_track_clicks() {
     crate::view::event_selection::tests::open_menu(&mut a);
     frame(&mut a, &c, ROOT, vec![]);
     let rect = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("actual-track", 1))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("actual-track", 1))))
         .unwrap();
     let track = a.track;
     for pressed in [true, false] {
@@ -306,16 +307,15 @@ fn production_surfaces_use_the_shared_gateway() {
 fn root_context_menu_registers_its_host_before_native_windows_draw() {
     let mut a = crate::view::palette::tests::app();
     let c = context();
-    let popup = egui::Id::new("test-popup");
+    let popup = egui::Id::unique("test-popup");
     let id = ViewportId::from_hash_of("native-popup-test");
     for _ in 0..2 {
-        let _ = c.run(Default::default(), |c| {
-            prepare(&a, c);
-            egui::CentralPanel::default().show(c, |ui| {
+        let _ = crate::egui_frame::headless(c.run_ui(Default::default(), |ui| {
+            prepare(&a, &c);
+            egui::CentralPanel::default().show(ui, |ui| {
                 let response = ui.button("menu");
-                ui.memory_mut(|m| m.open_popup(popup));
+                egui::Popup::open_id(ui.ctx(), popup);
                 super::popup_below_widget(
-                    ui,
                     popup,
                     &response,
                     egui::PopupCloseBehavior::CloseOnClickOutside,
@@ -324,18 +324,18 @@ fn root_context_menu_registers_its_host_before_native_windows_draw() {
                     },
                 );
             });
-            assert!(!Native::Keyboard.visible(&a, c, id));
-            Native::Keyboard.show(&mut a, c, id, Default::default(), |_, _, _| {
+            assert!(!Native::Keyboard.visible(&a, &c, id));
+            Native::Keyboard.show(&mut a, &c, id, Default::default(), |_, _, _| {
                 panic!("covered popup received input")
             });
-            finish(&a, c);
-        });
+            finish(&a, &c);
+        }));
     }
-    let _ = c.run(Default::default(), |c| {
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
         prepare(&a, c);
-        c.memory_mut(|m| m.close_popup());
+        egui::Popup::close_all(c);
         finish(&a, c);
-    });
+    }));
     assert!(Native::Keyboard.visible(&a, &c, id));
 }
 
@@ -346,12 +346,16 @@ fn restoration_finishes_at_the_previous_operation_host() {
     let id = ViewportId::from_hash_of("restored-native");
     for blocked in [true, false] {
         a.edit_menu.open = blocked;
-        let output = c.run(Default::default(), |c| {
+        let output = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
             Native::Analysis.show(&mut a, c, id, Default::default(), |_, _, _| {});
             finish(&a, c);
-        });
+        }));
+        // Egui appends its own theme command to every viewport.
         assert_eq!(
-            output.viewport_output[&ROOT].commands.last(),
+            output.viewport_output[&ROOT]
+                .commands
+                .iter()
+                .rfind(|c| !matches!(c, egui::ViewportCommand::SetTheme(_))),
             Some(&egui::ViewportCommand::Focus)
         );
     }
@@ -362,8 +366,8 @@ fn popup_owns_escape_instead_of_the_underlying_menu() {
     let mut a = crate::view::palette::tests::app();
     let c = egui::Context::default();
     a.edit_menu.open = true;
-    c.memory_mut(|m| m.open_popup(egui::Id::new("menu-popup")));
-    let _ = c.run(
+    egui::Popup::open_id(&c, egui::Id::unique("menu-popup"));
+    let _ = crate::egui_frame::headless(c.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key: Key::Escape,
@@ -375,7 +379,7 @@ fn popup_owns_escape_instead_of_the_underlying_menu() {
             ..Default::default()
         },
         |c| commands::route(&mut a, c),
-    );
+    ));
     assert!(a.edit_menu.open);
 }
 
@@ -385,9 +389,9 @@ fn menu_registration_owns_keys_before_next_frames_widgets_run() {
     let c = context();
     let host = ViewportId::from_hash_of("menu-owner-test");
     for frame in 0..3 {
-        let _ = c.run(Default::default(), |c| {
+        let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
             Native::Keyboard.show(&mut a, c, host, Default::default(), |_, c, _| {
-                assert!(!c.memory(|m| m.any_popup_open()));
+                assert!(!egui::Popup::is_any_open(c));
                 if frame == 0 {
                     super::claim(c, true);
                 } else {
@@ -395,7 +399,7 @@ fn menu_registration_owns_keys_before_next_frames_widgets_run() {
                 }
             });
             finish(&a, c);
-        });
+        }));
     }
 }
 mod panes;

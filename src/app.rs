@@ -339,7 +339,8 @@ impl Loaded {
     }
 }
 impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let ctx = &ui.ctx().clone();
         self.lifecycle.observe_input(ctx);
         crate::frame_trace::begin(frame);
         cat_smf_editor::startup_trace::publish();
@@ -354,7 +355,7 @@ impl eframe::App for App {
             let _span = crate::frame_trace::span("prefetch");
             crate::view::recent::prefetch(self, ctx);
         }
-        crate::view::show(self, ctx);
+        crate::view::show(self, ui);
         if !self.player_selection.setup.is_active()
             && !self.patterns.workspace.input_open()
             && !self.song_challenge.modal_open()

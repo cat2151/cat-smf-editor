@@ -110,7 +110,7 @@ pub(super) fn show(loaded: &Loaded, parent: &mut egui::Ui, track: usize) -> (boo
     {
         warnings(
             ui,
-            parent.id().with(("track-warnings", track)),
+            parent.scope_id().with(("track-warnings", track)),
             &map.warnings,
         );
     }
@@ -136,10 +136,9 @@ fn warnings(ui: &mut egui::Ui, popup: egui::Id, warnings: &[String]) {
         )
         .on_hover_text(&text);
     if response.clicked() {
-        ui.memory_mut(|m| m.toggle_popup(popup));
+        egui::Popup::toggle_id(ui.ctx(), popup);
     }
     let shown = crate::view::presentation::popup_below_widget(
-        ui,
         popup,
         &response,
         egui::PopupCloseBehavior::CloseOnClickOutside,
@@ -151,17 +150,17 @@ fn warnings(ui: &mut egui::Ui, popup: egui::Id, warnings: &[String]) {
         },
     );
     if shown.is_some() {
-        ui.data_mut(|d| d.insert_temp(egui::Id::new(OPEN_WARNINGS), popup));
+        ui.data_mut(|d| d.insert_temp(egui::Id::unique(OPEN_WARNINGS), popup));
     }
 }
 
 /// Esc closes an open warnings popup and is consumed, so the screen under it keeps its state.
 pub(crate) fn close_warnings_on_escape(app: &crate::app::App, ctx: &egui::Context) {
     use crate::view::commands::{owner, Screen};
-    let Some(popup) = ctx.data(|d| d.get_temp::<egui::Id>(egui::Id::new(OPEN_WARNINGS))) else {
+    let Some(popup) = ctx.data(|d| d.get_temp::<egui::Id>(egui::Id::unique(OPEN_WARNINGS))) else {
         return;
     };
-    if !ctx.memory(|m| m.is_popup_open(popup))
+    if !egui::Popup::is_id_open(ctx, popup)
         || !matches!(
             owner(app, ctx),
             Screen::Main | Screen::Selection | Screen::Timeline | Screen::Mixer
@@ -170,7 +169,7 @@ pub(crate) fn close_warnings_on_escape(app: &crate::app::App, ctx: &egui::Contex
         return;
     }
     if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
-        ctx.memory_mut(|m| m.close_popup());
+        egui::Popup::close_all(ctx);
     }
 }
 

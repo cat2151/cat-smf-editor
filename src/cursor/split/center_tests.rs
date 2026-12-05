@@ -32,7 +32,7 @@ fn split_panes_center_cursor_and_playhead_on_one_line() {
         press(&mut app, &ctx, &[(egui::Key::J, none)]);
     }
     let render = |app: &mut crate::app::App| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -40,8 +40,8 @@ fn split_panes_center_cursor_and_playhead_on_one_line() {
                 )),
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     let rows_at = |output: &egui::FullOutput, mbt: &str| -> Vec<f32> {
         output

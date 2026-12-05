@@ -39,7 +39,7 @@ fn noteless_track_minimap_shows_other_tracks() {
     let ctx = egui::Context::default();
     let mut output = None;
     for _ in 0..2 {
-        output = Some(ctx.run(
+        output = Some(crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -47,8 +47,8 @@ fn noteless_track_minimap_shows_other_tracks() {
                 )),
                 ..Default::default()
             },
-            |ctx| crate::view::show(&mut app, ctx),
-        ));
+            |ui| crate::view::show(&mut app, ui),
+        )));
     }
     let minimap = app.staff.viewport.minimap_state.rect.expect("minimap");
     let notes = output

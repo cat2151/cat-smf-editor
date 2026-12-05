@@ -28,7 +28,7 @@ fn key(key: Key, pressed: bool, modifiers: Modifiers) -> egui::Event {
     }
 }
 fn frame(a: &mut App, c: &egui::Context, events: Vec<egui::Event>, focused: bool) {
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_ui(
         egui::RawInput {
             events,
             focused,
@@ -38,17 +38,18 @@ fn frame(a: &mut App, c: &egui::Context, events: Vec<egui::Event>, focused: bool
             )),
             ..Default::default()
         },
-        |ctx| {
+        |ui| {
+            let ctx = &ui.ctx().clone();
             let input = modal::begin(a, ctx);
             // The embedded keyboard shares this input; native windows each get their own.
             if !a.patterns.recording.is_open() {
                 commands::route(a, ctx);
             }
-            egui::CentralPanel::default().show(ctx, |_| {});
+            egui::CentralPanel::default().show(ui, |_| {});
             modal::end(a, ctx, input);
             show(a, ctx);
         },
-    );
+    ));
 }
 /// Shift+R, leaving the window playing.
 fn open_key(a: &mut App, ctx: &egui::Context) {

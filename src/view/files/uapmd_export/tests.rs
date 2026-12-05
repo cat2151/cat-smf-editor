@@ -123,7 +123,8 @@ fn song_export_uses_arrangement_instead_of_stored_pattern_coordinates() {
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(archive)).unwrap();
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).unwrap();
-        if entry.name().starts_with("clips/") && entry.name() != "clips/master.mid" {
+        let name = entry.name().unwrap().into_owned();
+        if name.starts_with("clips/") && name != "clips/master.mid" {
             let mut data = vec![];
             entry.read_to_end(&mut data).unwrap();
             let m = cat_smf_editor::ffi::parse(&data).unwrap();

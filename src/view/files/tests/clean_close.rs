@@ -18,12 +18,12 @@ fn title_marks_unsaved_edits_and_clears_after_save_or_restoring_gain() {
     let clean = "cat-smf-editor · first.mid · 1tracks";
     let dirty = "cat-smf-editor · first.mid(更新) · 1tracks";
     assert_eq!(
-        title(ctx.run(Default::default(), |ctx| crate::view::show(&mut f.app, ctx))),
+        title(crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)))),
         clean
     );
     edit(&mut f.app);
     assert_eq!(
-        title(ctx.run(Default::default(), |ctx| crate::view::show(&mut f.app, ctx))),
+        title(crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)))),
         dirty
     );
     assert_eq!(title(save(&mut f.app, &ctx)), clean);
@@ -31,7 +31,7 @@ fn title_marks_unsaved_edits_and_clears_after_save_or_restoring_gain() {
         crate::play::mixer::volume::set(&mut f.app, 0, gain).unwrap();
         f.app.remember_loaded().unwrap();
         assert_eq!(
-            title(ctx.run(Default::default(), |ctx| crate::view::show(&mut f.app, ctx))),
+            title(crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)))),
             expected
         );
     }
@@ -45,10 +45,10 @@ pub(super) fn close_request(app: &mut App, ctx: &egui::Context) -> egui::FullOut
         .unwrap()
         .events
         .push(egui::ViewportEvent::Close);
-    ctx.run(input, |ctx| {
-        crate::view::show(app, ctx);
+    crate::egui_frame::headless(ctx.run_ui(input, |ui| {
+        crate::view::show(app, ui);
         app.close(ctx);
-    })
+    }))
 }
 
 #[test]
@@ -107,7 +107,7 @@ fn exit_confirmation_answers_while_the_keyboard_window_is_open() {
             }],
             ..Default::default()
         };
-        let _ = ctx.run(shift_r, |ctx| crate::view::show(&mut f.app, ctx));
+        let _ = crate::egui_frame::headless(ctx.run_ui(shift_r, |ui| crate::view::show(&mut f.app, ui)));
         assert!(f.app.patterns.recording.is_open(), "{:?}", f.app.load_error);
         close_request(&mut f.app, &ctx);
         assert!(matches!(

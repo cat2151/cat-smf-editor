@@ -21,7 +21,7 @@ pub(super) fn show(
         rect.intersect(clip),
         crate::view::command_input::preview_id(
             ui.ctx(),
-            egui::Id::new(("piano-roll-keyboard", slot)),
+            egui::Id::unique(("piano-roll-keyboard", slot)),
         ),
         egui::Sense::click_and_drag(),
     );

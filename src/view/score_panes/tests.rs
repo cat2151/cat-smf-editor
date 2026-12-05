@@ -38,34 +38,37 @@ fn shapes(app: &mut App) -> Vec<egui::epaint::ClippedShape> {
     let ctx = egui::Context::default();
     let mut out = Vec::new();
     for _ in 0..3 {
-        out = ctx
-            .run(
-                egui::RawInput {
-                    screen_rect: Some(egui::Rect::from_min_size(
-                        egui::Pos2::ZERO,
-                        egui::vec2(WIDTH, 900.0),
-                    )),
-                    ..Default::default()
-                },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
-                        super::show(app, ui, &mut false, &mut None);
-                    });
-                },
-            )
-            .shapes;
+        out = crate::egui_frame::headless(ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(WIDTH, 900.0),
+                )),
+                ..Default::default()
+            },
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    super::show(app, ui, &mut false, &mut None);
+                });
+            },
+        ))
+        .shapes;
     }
     out
 }
 
-/// Below the panes' header line, which every pane of a window holding several has.
-const BELOW_HEADER: f32 = 30.0;
+/// Below the panes' header line, which every pane of a window holding several has: the panel
+/// margin, the line, and the spacing after it.
+fn below_header() -> f32 {
+    let spacing = egui::Style::default().spacing;
+    8.0 + spacing.interact_size.y + spacing.item_spacing.y
+}
 
 fn right_half(shapes: &[egui::epaint::ClippedShape]) -> usize {
     shapes
         .iter()
         .map(|s| s.shape.visual_bounding_rect())
-        .filter(|r| r.is_finite() && r.min.x > WIDTH / 2.0 + 10.0 && r.min.y > BELOW_HEADER)
+        .filter(|r| r.is_finite() && r.min.x > WIDTH / 2.0 + 10.0 && r.min.y > below_header())
         .count()
 }
 
@@ -121,7 +124,7 @@ fn a_folded_score_draws_nothing_beside_the_list() {
         .map(|s| &s.shape)
         .filter(|s| {
             let r = s.visual_bounding_rect();
-            r.is_finite() && r.min.x > WIDTH / 2.0 + 10.0 && r.min.y > BELOW_HEADER
+            r.is_finite() && r.min.x > WIDTH / 2.0 + 10.0 && r.min.y > below_header()
         })
         .collect();
     assert!(

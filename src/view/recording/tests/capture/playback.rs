@@ -102,13 +102,13 @@ fn capture_can_start_at_the_middle_number_and_stop_during_the_gap() {
 
 fn choose_container(a: &mut App, ctx: &egui::Context, container: Option<u64>) {
     let rect: egui::Rect = ctx
-        .data(|d| d.get_temp(egui::Id::new("capture-filter")))
+        .data(|d| d.get_temp(egui::Id::unique("capture-filter")))
         .unwrap();
     click_at(a, ctx, rect.center());
     frame(a, ctx, vec![], true);
     let id = container.map_or_else(
-        || egui::Id::new("capture-filter-all"),
-        |id| egui::Id::new(("capture-filter-option", id)),
+        || egui::Id::unique("capture-filter-all"),
+        |id| egui::Id::unique(("capture-filter-option", id)),
     );
     let rect: egui::Rect = ctx.data(|d| d.get_temp(id)).unwrap();
     click_at(a, ctx, rect.center());
@@ -176,23 +176,23 @@ fn dropdown_keyboard_events_do_not_audition_take_or_close_capture() {
     let mut state = std::mem::take(&mut a.patterns.recording);
     let s = state.session.as_mut().unwrap();
     let mut step = |events: Vec<egui::Event>| {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                capture::test_ui(&mut a, s, ctx);
+            |ui| {
+                capture::test_ui(&mut a, s, ui);
             },
-        );
+        ));
     };
     step(vec![]);
     step(vec![key(Key::Tab, true, Modifiers::NONE)]);
-    assert!(ctx.wants_keyboard_input());
+    assert!(ctx.egui_wants_keyboard_input());
     step(vec![key(Key::Enter, true, Modifiers::NONE)]);
-    assert!(ctx.memory(|m| m.any_popup_open()));
+    assert!(egui::Popup::is_any_open(&ctx));
     step(vec![key(Key::Escape, true, Modifiers::NONE)]);
-    assert!(!ctx.memory(|m| m.any_popup_open()));
+    assert!(!egui::Popup::is_any_open(&ctx));
     assert!(s.capture.is_some());
     assert!(!crate::play::transport::timeline::running(&a));
     assert!(normal(&Catalog::read(&a.loaded.as_ref().unwrap().music).unwrap()).is_empty());

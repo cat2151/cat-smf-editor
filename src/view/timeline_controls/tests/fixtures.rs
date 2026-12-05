@@ -246,7 +246,7 @@ impl Fixture {
         if let Some(p) = self.workspace {
             self.ctx.data_mut(|d| {
                 for measure in 1u64..=128 {
-                    d.remove::<egui::Rect>(egui::Id::new((p.title(), "cell", 0usize, measure)));
+                    d.remove::<egui::Rect>(egui::Id::unique((p.title(), "cell", 0usize, measure)));
                 }
             });
         }
@@ -255,14 +255,14 @@ impl Fixture {
             self.shapes = self
                 .ctx
                 .data(|d| {
-                    d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+                    d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                         "workspace-shapes",
                         p.viewport(),
                     )))
                 })
                 .unwrap();
         } else {
-            let output = self.ctx.run(
+            let output = crate::egui_frame::headless(self.ctx.run_ui(
                 egui::RawInput {
                     time: Some(self.time),
                     screen_rect: Some(egui::Rect::from_min_size(
@@ -272,15 +272,15 @@ impl Fixture {
                     events,
                     ..Default::default()
                 },
-                |ctx| view::show(&mut self.app, ctx),
-            );
+                |ui| view::show(&mut self.app, ui),
+            ));
             self.shapes = output.shapes;
         }
     }
 
     pub fn rect(&self, key: &str) -> egui::Rect {
         self.ctx
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((self.screen, key))))
+            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((self.screen, key))))
             .expect(key)
     }
 

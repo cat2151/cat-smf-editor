@@ -28,7 +28,7 @@ pub struct State {
 }
 
 pub(super) fn available(app: &App, ctx: &egui::Context) -> bool {
-    !ctx.wants_keyboard_input()
+    !ctx.egui_wants_keyboard_input()
         && app.config.navigation.departure.is_none()
         && !app.player_selection.open
         && !app.layer_editor.open
@@ -197,7 +197,7 @@ fn draw(app: &mut App, ctx: &egui::Context) {
         .collect();
     let font = egui::FontId::proportional(14.0);
     let mut widths = [0.0_f32; 7];
-    ctx.fonts(|fonts| {
+    ctx.fonts_mut(|fonts| {
         for row in &rows {
             for (i, text) in row.iter().enumerate() {
                 widths[i] = widths[i].max(
@@ -210,14 +210,14 @@ fn draw(app: &mut App, ctx: &egui::Context) {
         }
     });
     let width = widths.iter().sum::<f32>() + 12.0 * 6.0 + 8.0 + 92.0;
-    let screen = ctx.screen_rect().shrink(16.0);
+    let screen = ctx.content_rect().shrink(16.0);
     let row_height = 26.0;
     let height = (rows.len() as f32 * row_height).max(row_height);
     let mut select = None;
-    let frame = egui::Frame::popup(&ctx.style());
+    let frame = egui::Frame::popup(&ctx.global_style());
     let margin = frame.total_margin();
     let max_width = (screen.width() - margin.left - margin.right).max(1.0);
-    crate::view::presentation::modal(ctx, egui::Id::new("recent-files"))
+    crate::view::presentation::modal(ctx, egui::Id::unique("recent-files"))
         .frame(frame)
         .show(ctx, |ui| {
             ui.set_max_width(max_width);

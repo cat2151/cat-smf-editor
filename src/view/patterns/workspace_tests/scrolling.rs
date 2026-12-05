@@ -1,21 +1,21 @@
 use super::*;
 
 fn viewport(c: &egui::Context) -> egui::Rect {
-    c.data(|d| d.get_temp(egui::Id::new((Pane::Song.title(), "matrix-viewport"))))
+    c.data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), "matrix-viewport"))))
         .unwrap()
 }
 
 fn offset(c: &egui::Context) -> f32 {
     let id = c
-        .data(|d| d.get_temp(egui::Id::new((Pane::Song.title(), "matrix-scroll"))))
+        .data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), "matrix-scroll"))))
         .unwrap();
-    egui::scroll_area::State::load(c, id).unwrap().offset.x
+    egui::scroll_area::State::load(c, id).unwrap().clamped_offset().x
 }
 
 #[test]
 fn song_manual_scroll_returns_to_measure_one_without_moving_selection() {
     let (mut a, c, _, _, _) = verification_song();
-    c.style_mut(|style| style.spacing.scroll.floating = false);
+    c.global_style_mut(|style| style.spacing.scroll.floating = false);
     let song = Pane::Song.viewport();
     a.patterns.workspace.song_cell.placing = true;
     a.patterns.workspace.song_cell.measure = 20;
@@ -30,7 +30,7 @@ fn song_manual_scroll_returns_to_measure_one_without_moving_selection() {
         song,
         vec![
             egui::Event::PointerMoved(area.center()),
-            egui::Event::MouseWheel {
+            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(100_000.0, 0.0),
                 modifiers: Modifiers::NONE,
@@ -44,7 +44,7 @@ fn song_manual_scroll_returns_to_measure_one_without_moving_selection() {
     assert_eq!(a.patterns.workspace.song_cell.measure, 20);
     let first = c
         .data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "cell", 0usize, 1u64)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "cell", 0usize, 1u64)))
         })
         .unwrap();
     assert!(viewport(&c).contains_rect(first));
@@ -101,7 +101,7 @@ fn song_manual_scroll_returns_to_measure_one_without_moving_selection() {
 
 fn cursor_center(c: &egui::Context, measure: u64) -> f32 {
     c.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "cell", 0usize, measure)))
+        d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "cell", 0usize, measure)))
     })
     .expect("rendered cursor cell")
     .center()
@@ -111,7 +111,7 @@ fn cursor_center(c: &egui::Context, measure: u64) -> f32 {
 #[test]
 fn song_keyboard_zoom_keeps_the_cursor_measure_in_place() {
     let (mut a, c, _, _, _) = verification_song();
-    c.style_mut(|style| style.spacing.scroll.floating = false);
+    c.global_style_mut(|style| style.spacing.scroll.floating = false);
     let song = Pane::Song.viewport();
     // Far enough right that zooming out never has to scroll before measure one.
     a.patterns.workspace.song_cell.measure = 20;

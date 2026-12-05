@@ -24,7 +24,7 @@ pub fn builder([x, y, width, height]: [f32; 4]) -> ViewportBuilder {
 }
 
 fn reset_guard(title: &str) -> egui::Id {
-    egui::Id::new(("pattern-window-reset", title))
+    egui::Id::unique(("pattern-window-reset", title))
 }
 
 pub fn remember(a: &mut App, ctx: &egui::Context, title: &str) {

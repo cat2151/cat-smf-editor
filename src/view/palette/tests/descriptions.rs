@@ -9,7 +9,7 @@ fn fixture_app() -> (App, tempfile::TempDir) {
 
 fn draw(a: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::FullOutput {
     let time = ctx.input(|i| i.time) + 1.0;
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -19,8 +19,8 @@ fn draw(a: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::Ful
             events,
             ..Default::default()
         },
-        |c| super::super::super::show(a, c),
-    )
+        |ui| super::super::super::show(a, ui),
+    ))
 }
 
 fn has_text(shapes: &[egui::epaint::ClippedShape], expected: &str) -> bool {
@@ -120,7 +120,7 @@ fn hover_shows_the_same_explanation_without_executing_or_selecting() {
     query(&mut a, &ctx, "preview pattern");
     draw(&mut a, &ctx, vec![]);
     let rect = ctx
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("palette-row", "pattern.preview"))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("palette-row", "pattern.preview"))))
         .unwrap();
     draw(&mut a, &ctx, vec![egui::Event::PointerMoved(rect.center())]);
     let mut found = false;
@@ -144,7 +144,7 @@ fn ime_and_empty_results_do_not_open_descriptions_or_leak_f1_to_help() {
         &mut a,
         &ctx,
         vec![
-            egui::Event::Ime(egui::ImeEvent::Preedit("し".into())),
+            egui::Event::Ime(egui::ImeEvent::Preedit { text: "し".into(), active_range_chars: None }),
             key(Key::F1, Modifiers::NONE),
         ],
     );
@@ -153,7 +153,7 @@ fn ime_and_empty_results_do_not_open_descriptions_or_leak_f1_to_help() {
     frame(
         &mut a,
         &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Disabled)],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
     );
     query(&mut a, &ctx, "no-such-description-result");
     press(&mut a, &ctx, Key::F1);

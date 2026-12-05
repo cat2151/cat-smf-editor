@@ -31,7 +31,7 @@ fn redraw(a: &mut App, c: &egui::Context) {
 
 fn shapes(c: &egui::Context, id: egui::ViewportId) -> Vec<egui::epaint::ClippedShape> {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
 }

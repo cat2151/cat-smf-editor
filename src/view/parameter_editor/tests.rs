@@ -76,7 +76,7 @@ pub(crate) fn app() -> App {
     a
 }
 fn press(a: &mut App, c: &egui::Context, key: Key) {
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -98,8 +98,8 @@ fn press(a: &mut App, c: &egui::Context, key: Key) {
                 .collect(),
             ..Default::default()
         },
-        |c| crate::view::show(a, c),
-    );
+        |ui| crate::view::show(a, ui),
+    ));
 }
 #[test]
 fn keyboard_point_control_input_cancel_delete_and_undo_are_isolated() {
@@ -273,7 +273,7 @@ fn minimap_navigation_cancels_follow_without_audition_or_edit() {
     let ctx = egui::Context::default();
     a.playback.follow = true;
     let frame = |a: &mut App, events| {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -282,8 +282,8 @@ fn minimap_navigation_cancels_follow_without_audition_or_edit() {
                 events,
                 ..Default::default()
             },
-            |c| crate::view::show(a, c),
-        );
+            |ui| crate::view::show(a, ui),
+        ));
     };
     frame(&mut a, vec![]);
     frame(&mut a, vec![]);
@@ -327,7 +327,7 @@ fn control_drag(coalesced: bool) {
     let ctx = egui::Context::default();
     let before = current(&a).unwrap();
     let frame = |a: &mut App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -336,8 +336,8 @@ fn control_drag(coalesced: bool) {
                 events,
                 ..Default::default()
             },
-            |c| crate::view::show(a, c),
-        )
+            |ui| crate::view::show(a, ui),
+        ))
     };
     frame(&mut a, vec![]);
     let output = frame(&mut a, vec![]);

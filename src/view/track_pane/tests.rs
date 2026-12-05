@@ -61,7 +61,7 @@ fn pieces(app: &mut App) -> Vec<(String, Color32)> {
     let ctx = egui::Context::default();
     let mut output = None;
     for _ in 0..2 {
-        output = Some(ctx.run(
+        output = Some(crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -69,8 +69,8 @@ fn pieces(app: &mut App) -> Vec<(String, Color32)> {
                 )),
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        ));
+            |ui| crate::view::show(app, ui),
+        )));
     }
     let mut pieces = Vec::new();
     for shape in output.unwrap().shapes {
@@ -78,7 +78,7 @@ fn pieces(app: &mut App) -> Vec<(String, Color32)> {
             let job = &text.galley.job;
             for section in &job.sections {
                 pieces.push((
-                    job.text[section.byte_range.clone()].to_owned(),
+                    job.text[section.byte_range.start.0..section.byte_range.end.0].to_owned(),
                     section.format.color,
                 ));
             }
@@ -132,11 +132,11 @@ fn singer_header_uses_character_and_style_without_hiding_effects() {
     ] {
         cat_smf_editor::voicevox::voice::write(&mut loaded.music.tracks[0], voice.as_ref())
             .unwrap();
-        let output = ctx.run(Default::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 super::header::show(loaded, ui, 0);
             });
-        });
+        }));
         let text: Vec<_> = output
             .shapes
             .iter()
@@ -183,7 +183,7 @@ fn frame(
     ctx: &egui::Context,
     events: Vec<egui::Event>,
 ) -> Vec<(String, egui::Pos2)> {
-    let output = ctx.run(
+    let output = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -192,8 +192,8 @@ fn frame(
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    );
+        |ui| crate::view::show(app, ui),
+    ));
     output
         .shapes
         .into_iter()
@@ -239,7 +239,7 @@ fn warnings_popup_opens_on_click_and_closes_without_touching_the_view() {
     let mut app = song(Some(&[0, 2, 24, 8]));
     let ctx = egui::Context::default();
     // Tooltips repeat the same text; keep them out so only the popup can draw it.
-    ctx.style_mut(|s| s.interaction.tooltip_delay = f32::INFINITY);
+    ctx.global_style_mut(|s| s.interaction.tooltip_delay = f32::INFINITY);
     frame(&mut app, &ctx, vec![]);
     let texts = frame(&mut app, &ctx, vec![]);
     assert!(!popup_shown(&texts));

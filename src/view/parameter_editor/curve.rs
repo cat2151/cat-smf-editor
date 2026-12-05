@@ -158,7 +158,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::U
                     ui.label("Tick");
                     let r = ui.add(
                         egui::TextEdit::singleline(&mut input.tick)
-                            .id(egui::Id::new("parameter-tick-input"))
+                            .id(egui::Id::unique("parameter-tick-input"))
                             .desired_width(110.0),
                     );
                     if input.focus {

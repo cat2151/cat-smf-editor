@@ -9,7 +9,7 @@ fn app() -> App {
     })
 }
 fn press(a: &mut App, c: &egui::Context, key: Key, m: Modifiers) {
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key,
@@ -21,7 +21,7 @@ fn press(a: &mut App, c: &egui::Context, key: Key, m: Modifiers) {
             ..Default::default()
         },
         |c| route(a, c),
-    );
+    ));
 }
 #[test]
 fn closed_mixer_enumeration_is_pure_and_execution_uses_current_track() {
@@ -166,7 +166,7 @@ fn in_window<R>(
         },
     );
     let mut out = None;
-    let _ = c.run(input, |c| out = Some(f(a, c)));
+    let _ = crate::egui_frame::headless(c.run_pass(input, |c| out = Some(f(a, c))));
     out.unwrap()
 }
 fn offered(a: &App, c: &egui::Context) -> Vec<(Screen, String)> {

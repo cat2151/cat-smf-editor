@@ -5,7 +5,7 @@ pub(super) fn show(response: &egui::Response, command: &Command, selected: bool,
     #[cfg(test)]
     response
         .ctx
-        .data_mut(|d| d.insert_temp(egui::Id::new(("palette-row", &command.id)), response.rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique(("palette-row", &command.id)), response.rect));
     let description = command.description();
     if description.is_empty() {
         return;

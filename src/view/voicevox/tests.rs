@@ -4,7 +4,7 @@ use eframe::egui;
 fn press(app: &mut crate::app::App, ctx: &egui::Context, key: egui::Key) -> egui::FullOutput {
     let mut output = None;
     for pressed in [true, false] {
-        output = Some(ctx.run(
+        output = Some(crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key,
@@ -19,8 +19,8 @@ fn press(app: &mut crate::app::App, ctx: &egui::Context, key: egui::Key) -> egui
                 }],
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        ));
+            |ui| crate::view::show(app, ui),
+        )));
     }
     output.unwrap()
 }
@@ -101,7 +101,7 @@ fn escape_from_a_prerender_request_gives_up_with_one_error() {
     press(&mut app, &ctx, egui::Key::Escape);
     assert!(!app.voicevox.wizard);
     let error = app.voicevox.error.clone().unwrap();
-    let output = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
+    let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
     let shown = output
         .shapes
         .iter()

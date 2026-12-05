@@ -13,7 +13,7 @@ fn app(rows: Vec<Option<u8>>) -> App {
 
 fn rect(ctx: &egui::Context, note: u8) -> egui::Rect {
     ctx.data(|d| {
-        d.get_temp(egui::Id::new(("kit-picker-note", note)))
+        d.get_temp(egui::Id::unique(("kit-picker-note", note)))
             .unwrap()
     })
 }
@@ -31,7 +31,7 @@ fn unassigned_row_opens_at_36_centered_and_lists_notes_descending() {
         a.drum_editor.kit.picker.as_ref().unwrap().selected,
         Some(36)
     );
-    let clip: egui::Rect = ctx.data(|d| d.get_temp(egui::Id::new("kit-picker-clip")).unwrap());
+    let clip: egui::Rect = ctx.data(|d| d.get_temp(egui::Id::unique("kit-picker-clip")).unwrap());
     assert!(clip.contains_rect(rect(&ctx, 36)));
     assert!(
         (rect(&ctx, 36).center().y - clip.center().y).abs() < 2.0,

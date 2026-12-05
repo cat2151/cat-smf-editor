@@ -25,7 +25,7 @@ fn parameter_navigation_repeats_and_ime_does_not_move_selection() {
         (Key::PageUp, Modifiers::NONE, 14),
         (Key::Home, Modifiers::CTRL, 0),
     ] {
-        let _ = c.run(
+        let _ = crate::egui_frame::headless(c.run_pass(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key,
@@ -37,14 +37,14 @@ fn parameter_navigation_repeats_and_ime_does_not_move_selection() {
                 ..Default::default()
             },
             |ctx| crate::view::commands::route(&mut a, ctx),
-        );
+        ));
         assert_eq!(
             a.parameter_editor.picker.as_ref().unwrap().selected,
             expected
         );
     }
     a.parameter_editor.picker.as_mut().unwrap().composing = true;
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key: Key::End,
@@ -56,7 +56,7 @@ fn parameter_navigation_repeats_and_ime_does_not_move_selection() {
             ..Default::default()
         },
         |ctx| crate::view::commands::route(&mut a, ctx),
-    );
+    ));
     assert_eq!(a.parameter_editor.picker.as_ref().unwrap().selected, 0);
 }
 
@@ -65,12 +65,12 @@ fn picker_draws_position_and_separate_enter_keycap() {
     let mut a = tests::app();
     a.parameter_editor.picker = Some(tests::picker());
     let c = egui::Context::default();
-    let _ = c.run(egui::RawInput::default(), |ctx| {
+    let _ = crate::egui_frame::headless(c.run_pass(egui::RawInput::default(), |ctx| {
         picker_ui::picker_ui(&mut a, ctx)
-    });
-    let output = c.run(egui::RawInput::default(), |ctx| {
+    }));
+    let output = crate::egui_frame::headless(c.run_pass(egui::RawInput::default(), |ctx| {
         picker_ui::picker_ui(&mut a, ctx)
-    });
+    }));
     let text: Vec<_> = output
         .shapes
         .iter()
@@ -83,9 +83,9 @@ fn picker_draws_position_and_separate_enter_keycap() {
     assert!(text.contains(&"Create automation track"));
     assert!(text.contains(&"Enter"));
     a.parameter_editor.picker.as_mut().unwrap().query = "no-match".into();
-    let output = c.run(egui::RawInput::default(), |ctx| {
+    let output = crate::egui_frame::headless(c.run_pass(egui::RawInput::default(), |ctx| {
         picker_ui::picker_ui(&mut a, ctx)
-    });
+    }));
     assert!(output.shapes.iter().any(|s| matches!(&s.shape,
         egui::epaint::Shape::Text(t) if t.galley.text() == "0 / 0")));
 }

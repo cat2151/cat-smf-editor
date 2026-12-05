@@ -11,7 +11,7 @@ pub(super) mod fixture;
 use fixture::{fixture, index_curve};
 
 fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -20,8 +20,8 @@ fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 fn key(app: &mut App, ctx: &egui::Context, key: egui::Key) {
     frame(

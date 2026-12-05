@@ -17,8 +17,8 @@ pub(super) fn show(
     }
     let contents = |ui: &mut egui::Ui| {
         ui.scope(|ui| {
-            ui.set_max_height((ctx.screen_rect().height() - 40.0).max(22.0));
-            ui.set_width((ctx.screen_rect().width() - 40.0).clamp(300.0, 600.0));
+            ui.set_max_height((ctx.content_rect().height() - 40.0).max(22.0));
+            ui.set_width((ctx.content_rect().width() - 40.0).clamp(300.0, 600.0));
             let patch_width = (ui.available_width() - 260.0).max(40.0);
             ui.horizontal(|ui| {
                 ui.heading("Instrument layers");
@@ -32,7 +32,7 @@ pub(super) fn show(
                 }
             });
             egui::ScrollArea::vertical()
-                .max_height((ctx.screen_rect().height() - 100.0).max(22.0))
+                .max_height((ctx.content_rect().height() - 100.0).max(22.0))
                 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
                 .show(ui, |ui| {
                     egui::Grid::new("layer-rows").striped(true).show(ui, |ui| {
@@ -63,7 +63,7 @@ pub(super) fn show(
                                 if ui.button("Automation…").clicked() {
                                     state.selected = Some(id);
                                     state.automation = Some(id);
-                                    ui.close_menu();
+                                    ui.close();
                                 }
                             });
                             if response.clicked() {
@@ -98,7 +98,7 @@ pub(super) fn show(
                                                 cancel |= output.response.lost_focus()
                                                     && !crate::view::modal::suspended(ctx);
                                             }
-                                            output.response
+                                            output.response.response
                                         } else {
                                             let text = if field == 1 {
                                                 layer.settings.octave.to_string()
@@ -115,7 +115,6 @@ pub(super) fn show(
                                 if state.editing.is_none() && response.hovered() {
                                     let steps: i32 = ui.input_mut(|i| {
                                         i.smooth_scroll_delta = egui::Vec2::ZERO;
-                                        i.raw_scroll_delta = egui::Vec2::ZERO;
                                         i.events
                                             .iter()
                                             .map(|e| match e {
@@ -178,7 +177,7 @@ pub(super) fn show(
     if crate::view::command_input::preview_active(ctx) {
         crate::view::command_input::preview_window(ctx, "Preview").show(ctx, contents);
     } else {
-        crate::view::presentation::modal(ctx, egui::Id::new("instrument-layers"))
+        crate::view::presentation::modal(ctx, egui::Id::unique("instrument-layers"))
             .show(ctx, contents);
     };
     if cancel {

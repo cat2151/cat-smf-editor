@@ -29,7 +29,7 @@ fn dock() -> egui::ViewportId {
 
 fn plots(c: &egui::Context, id: egui::ViewportId) -> usize {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
     .iter()
@@ -38,7 +38,7 @@ fn plots(c: &egui::Context, id: egui::ViewportId) -> usize {
 }
 
 fn opened(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+    c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
         .is_some()
 }
 

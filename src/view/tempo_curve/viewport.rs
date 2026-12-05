@@ -97,7 +97,7 @@ impl Viewport {
         for (edge, rect) in [0, 2].into_iter().zip(bars) {
             let response = ui.interact(
                 rect,
-                ui.id().with(("tempo-zoom", edge)),
+                ui.scope_id().with(("tempo-zoom", edge)),
                 egui::Sense::click_and_drag(),
             );
             let color = if response.hovered() { POINT } else { BAR_COLOR };
@@ -196,7 +196,7 @@ impl Viewport {
     pub fn notes(&mut self, ui: &mut egui::Ui, rect: egui::Rect, scale: f32) -> Option<u64> {
         let response = ui.interact(
             rect,
-            crate::view::command_input::preview_id(ui.ctx(), egui::Id::new("tempo-notes")),
+            crate::view::command_input::preview_id(ui.ctx(), egui::Id::unique("tempo-notes")),
             egui::Sense::click_and_drag(),
         );
         let local = |p: egui::Pos2| (p.x - rect.left()).max(0.0);
@@ -252,14 +252,14 @@ impl Viewport {
                 .id_salt("tempo-bpm-scroll")
                 .scroll_bar_rect(bar.shrink2(egui::vec2(0.0, timeline_zoom::BUTTON)))
                 .auto_shrink([false, false])
-                .drag_to_scroll(false)
+                .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
                 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
                 .vertical_scroll_offset(offset)
                 .show(ui, |ui| {
                     ui.set_min_height(content_height);
                 });
-            if (output.state.offset.y - offset).abs() > 0.01 {
-                let top = high - f64::from(output.state.offset.y / rect.height()) * span;
+            if (output.state.clamped_offset().y - offset).abs() > 0.01 {
+                let top = high - f64::from(output.state.clamped_offset().y / rect.height()) * span;
                 self.axis = Some(Axis {
                     low: top - span,
                     high: top,

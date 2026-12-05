@@ -58,7 +58,7 @@ fn click(
 }
 
 fn minimap(ctx: &egui::Context) -> egui::Rect {
-    ctx.data(|d| d.get_temp(egui::Id::new((Timeline::Tempo, "minimap"))))
+    ctx.data(|d| d.get_temp(egui::Id::unique((Timeline::Tempo, "minimap"))))
         .unwrap()
 }
 
@@ -81,7 +81,7 @@ struct Step {
 fn observe(app: &crate::app::App, ctx: &egui::Context) -> Step {
     let centre = ctx
         .data(|d| {
-            d.get_temp::<crate::view::timeline_controls::Snapshot>(egui::Id::new((
+            d.get_temp::<crate::view::timeline_controls::Snapshot>(egui::Id::unique((
                 Timeline::Tempo,
                 "snapshot",
             )))
@@ -271,7 +271,7 @@ fn leaving_the_layout_brings_the_window_back() {
     let window = |ctx: &egui::Context| {
         ["Tempo curve", "tempo-curve-maximized"]
             .iter()
-            .any(|id| ctx.memory(|m| m.area_rect(egui::Id::new(id)).is_some()))
+            .any(|id| ctx.memory(|m| m.area_rect(egui::Id::unique(id)).is_some()))
     };
     let mut app = app(music());
     app.layout.spec = beside_the_list();

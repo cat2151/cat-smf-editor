@@ -282,7 +282,7 @@ fn extract(path: &Path, root: &Path) -> Result<PathBuf, String> {
     let mut total = 0u64;
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(|e| e.to_string())?;
-        let name = entry.name().replace('\\', "/");
+        let name = entry.name().map_err(|e| e.to_string())?.replace('\\', "/");
         let relative = Path::new(&name);
         if relative
             .components()

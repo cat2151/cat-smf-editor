@@ -10,14 +10,14 @@ fn start(keyboard_focused: bool) -> (App, egui::Context) {
     resume(&mut a);
     c.data_mut(|d| {
         d.insert_temp(
-            egui::Id::new(("window-geometry", Pane::Song.viewport())),
+            egui::Id::unique(("window-geometry", Pane::Song.viewport())),
             [460.0_f32, 520.0, 760.0, 520.0],
         )
     });
     (a, c)
 }
 fn focus_sent(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data_mut(|d| d.remove_temp::<bool>(egui::Id::new(("workspace-focus", id))))
+    c.data_mut(|d| d.remove_temp::<bool>(egui::Id::unique(("workspace-focus", id))))
         .unwrap_or(false)
 }
 
@@ -49,7 +49,7 @@ fn the_resumed_keyboard_opens_after_the_first_frame_of_the_main_window() {
         let c = context();
         c.data_mut(|d| {
             d.insert_temp(
-                egui::Id::new(("window-geometry", Pane::Song.viewport())),
+                egui::Id::unique(("window-geometry", Pane::Song.viewport())),
                 [460.0_f32, 520.0, 760.0, 520.0],
             )
         });
@@ -121,10 +121,11 @@ fn the_keyboard_stays_closed_while_the_exit_confirmation_waits() {
         .or_default()
         .events
         .push(egui::ViewportEvent::Close);
-    let _ = c.run(close, |ctx| {
-        crate::view::show(&mut a, ctx);
+    let _ = crate::egui_frame::headless(c.run_ui(close, |ui| {
+        let ctx = &ui.ctx().clone();
+        crate::view::show(&mut a, ui);
         a.close(ctx);
-    });
+    }));
     assert!(a.config.navigation.departure.is_some());
     // A reopened keyboard would take the focus and the keys that answer the confirmation.
     for _ in 0..3 {

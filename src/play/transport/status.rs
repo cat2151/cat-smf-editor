@@ -63,7 +63,7 @@ fn stopped_timing(app: &App, ctx: &egui::Context) -> Option<Timing> {
             .and_then(|id| crate::view::patterns::timing::pattern_tick(app, id).ok())
             .unwrap_or(0),
     );
-    let id = egui::Id::new("transport-timing");
+    let id = egui::Id::unique("transport-timing");
     if let Some(cached) = ctx.data_mut(|d| d.get_temp::<Timing>(id))
         && cached.version == version
     {
@@ -89,7 +89,7 @@ fn stopped_timing(app: &App, ctx: &egui::Context) -> Option<Timing> {
 
 fn measure_width(app: &App, ctx: &egui::Context) -> usize {
     let version = (app.song_id, app.generation);
-    let id = egui::Id::new("transport-measure-width");
+    let id = egui::Id::unique("transport-measure-width");
     if let Some((cached, width)) = ctx.data_mut(|d| d.get_temp::<((u64, u64), usize)>(id))
         && cached == version
     {
@@ -185,7 +185,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 "Stopped"
             };
             let width = |text: &str| {
-                ui.fonts(|fonts| {
+                ui.fonts_mut(|fonts| {
                     fonts
                         .layout_no_wrap(text.into(), font.clone(), color)
                         .size()

@@ -2,7 +2,7 @@ use super::*;
 use crate::view::effects::{tests::effect, Target};
 
 fn chain_key(a: &mut App, ctx: &egui::Context, k: Key) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![
                 key(k, true, Modifiers::NONE),
@@ -15,7 +15,7 @@ fn chain_key(a: &mut App, ctx: &egui::Context, k: Key) {
             ..Default::default()
         },
         |ctx| crate::view::effects::show(a, ctx),
-    );
+    ));
 }
 
 #[test]
@@ -30,7 +30,7 @@ fn keyboard_effects_follow_the_playing_container_and_the_instrument_visibility()
             "same availability as instrument browse"
         );
         assert!(ctx
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::new("keyboard-effects")))
+            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("keyboard-effects")))
             .is_none());
         start_loop(&mut a, &ctx);
         // The synthetic effects have no player-generated preset files; create the Loop
@@ -80,7 +80,7 @@ fn keyboard_effects_button_sits_beside_the_sound_and_opens_its_chain() {
             frame(&mut a, &ctx, vec![], true);
         }
         let at = ctx
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::new("keyboard-effects")))
+            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("keyboard-effects")))
             .unwrap()
             .center();
         for pressed in [true, false] {

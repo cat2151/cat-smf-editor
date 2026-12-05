@@ -51,7 +51,7 @@ fn migrated_local_mid_reopens_with_patches_and_restores_after_restart() {
         );
     }
     let ctx = eframe::egui::Context::default();
-    let _ = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
     app.save_session();
     let saved_session = app.session();
     drop(app);

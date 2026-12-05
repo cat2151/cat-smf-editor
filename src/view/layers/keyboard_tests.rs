@@ -44,7 +44,7 @@ fn frame(app: &mut App, ctx: &egui::Context, mut events: Vec<egui::Event>) -> eg
         })
         .collect();
     events.extend(releases);
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -53,8 +53,8 @@ fn frame(app: &mut App, ctx: &egui::Context, mut events: Vec<egui::Event>) -> eg
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 fn press(app: &mut App, ctx: &egui::Context, k: egui::Key) {

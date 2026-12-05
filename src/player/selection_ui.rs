@@ -16,7 +16,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Browser,
-        egui::Id::new("Player selection"),
+        egui::Id::unique("Player selection"),
         "Player selection",
     )
     .open(&mut app.player_selection.open)
@@ -43,7 +43,7 @@ pub(crate) fn show_loading(app: &App, ctx: &egui::Context) {
     if !resident_link::loading(app) {
         return;
     }
-    let id = egui::Id::new("browser-loading");
+    let id = egui::Id::unique("browser-loading");
     let challenge_browser = resident_link::target(&app.player_selection)
         .is_some_and(|target| song_challenge::awaiting_browser(app, target));
     let modal = if challenge_browser {

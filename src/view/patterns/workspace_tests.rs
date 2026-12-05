@@ -55,7 +55,7 @@ fn click(a: &mut App, c: &egui::Context, id: egui::ViewportId, rect: egui::Id) {
     }
 }
 pub(crate) fn button(a: &mut App, c: &egui::Context, p: Pane, id: &'static str) {
-    click(a, c, p.viewport(), egui::Id::new((p.title(), id)));
+    click(a, c, p.viewport(), egui::Id::unique((p.title(), id)));
 }
 fn cell(a: &mut App, c: &egui::Context, p: Pane, lane: u64, measure: u64) {
     let collection = scene::read(&a.loaded.as_ref().unwrap().music).unwrap();
@@ -70,11 +70,11 @@ pub(super) fn row_cell(a: &mut App, c: &egui::Context, p: Pane, row: usize, meas
         a,
         c,
         p.viewport(),
-        egui::Id::new((p.title(), "cell", row, measure)),
+        egui::Id::unique((p.title(), "cell", row, measure)),
     );
 }
 pub(super) fn candidate(a: &mut App, c: &egui::Context, p: Pane, part: PatternOrScene) {
-    let rect = egui::Id::new((p.title(), "part", format!("{part:?}")));
+    let rect = egui::Id::unique((p.title(), "part", format!("{part:?}")));
     // A filtered-out candidate must not reuse its coordinates from an older frame.
     c.data_mut(|d| d.remove::<egui::Rect>(rect));
     click(a, c, p.viewport(), rect);
@@ -159,7 +159,7 @@ pub(crate) fn verification_song() -> (App, egui::Context, u64, u64, u64) {
     let root_track = a.track;
     let edit = a.patterns.editing.clone();
     let visible = |c: &egui::Context, id| {
-        c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
             .unwrap_or(false)
     };
     assert!(!visible(&c, Pane::Scene.viewport()));
@@ -169,7 +169,7 @@ pub(crate) fn verification_song() -> (App, egui::Context, u64, u64, u64) {
     assert_eq!(a.saved.auto_save_enabled(), auto_save);
     for id in [Pane::Scene.viewport(), Pane::Song.viewport()] {
         assert!(
-            c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+            c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
                 .unwrap_or(false),
             "viewport {id:?}; owner {:?}, mode {}, mml {}, dialog {}",
             crate::view::commands::owner(&a, &c),
@@ -213,7 +213,7 @@ pub(crate) fn verification_song() -> (App, egui::Context, u64, u64, u64) {
         &mut a,
         &c,
         Pane::Scene.viewport(),
-        egui::Id::new((Pane::Scene.title(), "query")),
+        egui::Id::unique((Pane::Scene.title(), "query")),
     );
     text(&mut a, &c, Pane::Scene.viewport(), "Pattern 2");
     key(
@@ -298,7 +298,7 @@ fn workspace_vertical_two_patterns_empty_scene_song_play_stop_and_explicit_place
         assert!(a.playback.pending.is_none() && a.playback.active.is_none());
     }
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-focus", Pane::Scene.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", Pane::Scene.viewport()))))
         .unwrap_or(false));
     assert_eq!(body(&a, first), first_body);
     assert_eq!(choices(&a, Pane::Scene).len(), 2);

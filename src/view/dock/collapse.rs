@@ -125,7 +125,7 @@ pub(crate) fn header(
         rect.max.y = rect.min.y + size;
     }
     // Register the background before its children so the toggle and tabs keep their clicks.
-    let background = ui.interact(rect, ui.id().with("pane-header"), egui::Sense::click());
+    let background = ui.interact(rect, ui.scope_id().with("pane-header"), egui::Sense::click());
     let clicked = if !open && side != Side::Top {
         let toggle = toggle_button(ui, open, side, size);
         paint_side_title(ui, rect, toggle.rect.bottom(), view.name());

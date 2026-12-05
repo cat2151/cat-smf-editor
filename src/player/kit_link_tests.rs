@@ -97,7 +97,7 @@ fn challenge_retargets_the_seed_kick_and_opens_each_container_browser_in_order()
     assert!(launched().is_empty(), "the duration dialog just closed");
     let focusing_root = || {
         ctx.data(|d| {
-            d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::new(("workspace-commands", root)))
+            d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::unique(("workspace-commands", root)))
                 .is_some_and(|commands| commands.contains(&egui::ViewportCommand::Focus))
         })
     };
@@ -303,9 +303,9 @@ fn kit_first_pattern_choice_confirm_and_cancel_are_atomic_over_resident_link() {
         1
     );
     assert!(crate::view::drums::is_open(&app));
-    let _ = ctx.run(Default::default(), |ctx| {
+    let _ = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         crate::view::drums::show(&mut app, ctx)
-    });
+    }));
     crate::view::palette::tests::press(&mut app, &ctx, egui::Key::Enter);
     assert!(app.loaded.as_ref().unwrap().visible().tracks[app.track]
         .events

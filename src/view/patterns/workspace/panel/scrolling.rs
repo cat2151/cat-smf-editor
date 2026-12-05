@@ -27,7 +27,7 @@ impl Matrix {
         columns: u64,
         cell_width: f32,
     ) -> Self {
-        let id = ui.id().with((pane.title(), "matrix-position"));
+        let id = ui.scope_id().with((pane.title(), "matrix-position"));
         let mut state = ui
             .ctx()
             .data(|d| d.get_temp::<State>(id))
@@ -138,7 +138,7 @@ impl Matrix {
         }
         #[cfg(test)]
         ui.ctx()
-            .data_mut(|d| d.insert_temp(egui::Id::new((Pane::Song.title(), "repeat")), rect));
+            .data_mut(|d| d.insert_temp(egui::Id::unique((Pane::Song.title(), "repeat")), rect));
         action
     }
     pub fn finish_timeline<R>(
@@ -147,7 +147,7 @@ impl Matrix {
         state: &mut super::super::timeline::State,
     ) {
         state.cells = Some((self.stride, self.label));
-        state.viewport.scroll = output.state.offset;
+        state.viewport.scroll = output.state.clamped_offset();
         state.viewport.panel = Some(output.inner_rect);
     }
     pub fn label(&self) -> f32 {
@@ -166,18 +166,18 @@ impl Matrix {
         pane: Pane,
         output: &egui::scroll_area::ScrollAreaOutput<R>,
     ) {
-        self.state.offset = output.state.offset.x;
+        self.state.offset = output.state.clamped_offset().x;
         self.state.width = output.inner_rect.width();
         ui.ctx().data_mut(|d| {
-            d.insert_temp(ui.id().with((pane.title(), "matrix-position")), self.state)
+            d.insert_temp(ui.scope_id().with((pane.title(), "matrix-position")), self.state)
         });
         #[cfg(test)]
         ui.ctx().data_mut(|d| {
             d.insert_temp(
-                egui::Id::new((pane.title(), "matrix-viewport")),
+                egui::Id::unique((pane.title(), "matrix-viewport")),
                 output.inner_rect,
             );
-            d.insert_temp(egui::Id::new((pane.title(), "matrix-scroll")), output.id);
+            d.insert_temp(egui::Id::unique((pane.title(), "matrix-scroll")), output.id);
         });
     }
 }

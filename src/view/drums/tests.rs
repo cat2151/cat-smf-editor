@@ -28,7 +28,7 @@ pub(crate) fn fixture() -> App {
     app
 }
 pub(super) fn press(app: &mut App, ctx: &egui::Context, key: Key) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: [true, false]
                 .into_iter()
@@ -43,7 +43,7 @@ pub(super) fn press(app: &mut App, ctx: &egui::Context, key: Key) {
             ..Default::default()
         },
         |c| commands::route(app, c),
-    );
+    ));
 }
 #[test]
 fn keyboard_grid_page_numeric_cancel_confirm_undo_and_close() {
@@ -195,8 +195,8 @@ fn confirmation_draws_simple_english_choices() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |c| show(&mut app, c));
-    let output = ctx.run(input(), |c| show(&mut app, c));
+    let _ = crate::egui_frame::headless(ctx.run_pass(input(), |c| show(&mut app, c)));
+    let output = crate::egui_frame::headless(ctx.run_pass(input(), |c| show(&mut app, c)));
     for label in ["Create a new drum track?", "Yes · Enter", "No · Esc"] {
         assert!(
             output
@@ -277,8 +277,8 @@ fn grid_renders_percussion_above_hat_snare_and_kick() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |c| show(&mut app, c));
-    let output = ctx.run(input(), |c| show(&mut app, c));
+    let _ = crate::egui_frame::headless(ctx.run_pass(input(), |c| show(&mut app, c)));
+    let output = crate::egui_frame::headless(ctx.run_pass(input(), |c| show(&mut app, c)));
     let y = |label: &str| {
         output
             .shapes
@@ -339,8 +339,8 @@ fn twelve_step_measures_bound_keyboard_and_wheel_changes_repeat_end() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |c| show(&mut app, c));
-    let output = ctx.run(input(), |c| show(&mut app, c));
+    let _ = crate::egui_frame::headless(ctx.run_pass(input(), |c| show(&mut app, c)));
+    let output = crate::egui_frame::headless(ctx.run_pass(input(), |c| show(&mut app, c)));
     let pos = output
         .shapes
         .iter()
@@ -352,11 +352,11 @@ fn twelve_step_measures_bound_keyboard_and_wheel_changes_repeat_end() {
         })
         .max_by(|a, b| a.x.total_cmp(&b.x))
         .unwrap();
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![
                 egui::Event::PointerMoved(pos),
-                egui::Event::MouseWheel {
+                egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
                     unit: egui::MouseWheelUnit::Line,
                     delta: egui::vec2(0.0, 1.0),
                     modifiers: Default::default(),
@@ -365,7 +365,7 @@ fn twelve_step_measures_bound_keyboard_and_wheel_changes_repeat_end() {
             ..input()
         },
         |c| show(&mut app, c),
-    );
+    ));
     assert_eq!(app.drum_editor.last, 2);
     assert_eq!(app.playback.repeat, Some((0, 2880)));
 }

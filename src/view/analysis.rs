@@ -100,7 +100,8 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         ctx,
         viewport(app.analysis.placement),
         builder,
-        |app, ctx, _class| {
+        |app, ui, _class| {
+            let ctx = &ui.ctx().clone();
             let _span = crate::frame_trace::span("analysis/ui");
             let palette_input = crate::view::modal::begin(app, ctx);
             crate::view::commands::route(app, ctx);
@@ -112,7 +113,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             if let (Some(outer), Some(inner)) = (outer, inner) {
                 app.analysis.seen = Some([outer.min.x, outer.min.y, inner.width(), inner.height()]);
             }
-            egui::CentralPanel::default().show(ctx, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 body(ui, spectrum.as_deref(), lissajous.as_deref());
             });
             crate::view::modal::end(app, ctx, palette_input);

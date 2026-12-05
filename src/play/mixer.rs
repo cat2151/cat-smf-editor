@@ -206,9 +206,9 @@ pub(crate) fn run(app: &mut App, ctx: &egui::Context) {
     }
     let mut open = true;
     let mut outcome = Outcome::default();
-    let mut frame = egui::Frame::window(&ctx.style());
+    let mut frame = egui::Frame::window(&ctx.global_style());
     if app.playback.mixer_focus {
-        frame.stroke = ctx.style().visuals.selection.stroke;
+        frame.stroke = ctx.global_style().visuals.selection.stroke;
     }
     let window = if preview {
         crate::view::command_input::preview_window(ctx, "Mixer (m)")
@@ -216,7 +216,7 @@ pub(crate) fn run(app: &mut App, ctx: &egui::Context) {
         crate::view::presentation::window(
             ctx,
             crate::view::commands::Screen::Mixer,
-            egui::Id::new("Mixer (m)"),
+            egui::Id::unique("Mixer (m)"),
             "Mixer (m)",
         )
         .frame(frame)

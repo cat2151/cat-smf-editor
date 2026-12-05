@@ -2,7 +2,7 @@ use super::*;
 use crate::view::recording::capture;
 
 fn two_phrases(a: &mut App, ctx: &egui::Context) {
-    ctx.style_mut(|style| style.animation_time = 0.0);
+    ctx.global_style_mut(|style| style.animation_time = 0.0);
     open_key(a, ctx);
     let ms = Duration::from_millis;
     tap(a, ctx, Key::Z, ms(500), ms(3000));
@@ -13,7 +13,7 @@ fn two_phrases(a: &mut App, ctx: &egui::Context) {
 }
 
 fn render(a: &mut App, ctx: &egui::Context) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -22,7 +22,7 @@ fn render(a: &mut App, ctx: &egui::Context) -> egui::FullOutput {
             ..Default::default()
         },
         |ctx| crate::view::recording::show(a, ctx),
-    )
+    ))
 }
 
 fn painted_row(a: &mut App, ctx: &egui::Context, index: usize) -> f32 {
@@ -132,20 +132,38 @@ fn capture_scroll_stays_where_the_user_put_it_and_clear_button_works() {
         render(&mut a, &ctx);
     }
     let id = ctx
-        .data(|d| d.get_temp(egui::Id::new("capture-scroll")))
+        .data(|d| d.get_temp(egui::Id::unique("capture-scroll")))
         .unwrap();
-    let mut state = egui::scroll_area::State::load(&ctx, id).unwrap();
-    state.offset.y = 200.0;
-    state.store(&ctx, id);
+    let over = row(&ctx, 0).0.center();
+    frame(
+        &mut a,
+        &ctx,
+        vec![
+            egui::Event::PointerMoved(over),
+            egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                delta: egui::vec2(0.0, -200.0),
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
+                modifiers: Modifiers::NONE,
+            },
+        ],
+        true,
+    );
+    for _ in 0..20 {
+        frame(&mut a, &ctx, vec![], true);
+    }
+    let scrolled = egui::scroll_area::State::load(&ctx, id).unwrap().clamped_offset().y;
+    assert!(scrolled > 0.0);
     for _ in 0..20 {
         render(&mut a, &ctx);
     }
     assert_eq!(
-        egui::scroll_area::State::load(&ctx, id).unwrap().offset.y,
-        200.0
+        egui::scroll_area::State::load(&ctx, id).unwrap().clamped_offset().y,
+        scrolled
     );
     let clear: egui::Rect = ctx
-        .data(|d| d.get_temp(egui::Id::new("capture-clear")))
+        .data(|d| d.get_temp(egui::Id::unique("capture-clear")))
         .unwrap();
     click_at(&mut a, &ctx, clear.center());
     assert!(listed(&a).is_empty(), "{:?}", session(&a).error);

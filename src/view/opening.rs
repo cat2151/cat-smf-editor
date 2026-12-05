@@ -311,7 +311,6 @@ pub fn suspend_input(app: &App, ctx: &egui::Context) -> Option<egui::InputState>
         i.modifiers = egui::Modifiers::NONE;
         i.raw.events.clear();
         i.raw.dropped_files.clear();
-        i.raw_scroll_delta = egui::Vec2::ZERO;
         i.smooth_scroll_delta = egui::Vec2::ZERO;
     });
     Some(saved)

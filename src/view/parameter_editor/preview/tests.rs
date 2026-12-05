@@ -46,7 +46,7 @@ fn fixture() -> App {
 
 fn key(app: &mut App, key: egui::Key) {
     let ctx = egui::Context::default();
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key,
@@ -58,7 +58,7 @@ fn key(app: &mut App, key: egui::Key) {
             ..Default::default()
         },
         |ctx| crate::view::commands::route(app, ctx),
-    );
+    ));
 }
 
 #[test]
@@ -223,7 +223,7 @@ fn focused_search_and_help_keep_navigation_and_ime_keys_isolated() {
     let mut app = fixture();
     let ctx = egui::Context::default();
     let frame = |app: &mut App, events| {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -236,7 +236,7 @@ fn focused_search_and_help_keep_navigation_and_ime_keys_isolated() {
                 crate::view::commands::route(app, ctx);
                 super::super::show(app, ctx);
             },
-        );
+        ));
     };
     let press = |key| {
         vec![
@@ -283,7 +283,7 @@ fn focused_search_and_help_keep_navigation_and_ime_keys_isolated() {
     );
     frame(
         &mut app,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit("音".into()))],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "音".into(), active_range_chars: None })],
     );
     let selected = app.parameter_editor.picker.as_ref().unwrap().selected;
     frame(&mut app, press(egui::Key::ArrowDown));
@@ -291,7 +291,7 @@ fn focused_search_and_help_keep_navigation_and_ime_keys_isolated() {
         app.parameter_editor.picker.as_ref().unwrap().selected,
         selected
     );
-    frame(&mut app, vec![egui::Event::Ime(egui::ImeEvent::Disabled)]);
+    frame(&mut app, vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })]);
     frame(&mut app, press(egui::Key::Escape));
     assert!(app.parameter_editor.picker.is_none());
     assert!(app.playback.parameter_preview.is_none());

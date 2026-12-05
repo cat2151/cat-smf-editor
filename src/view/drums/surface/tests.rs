@@ -24,17 +24,17 @@ fn frame(a: &mut App, c: &egui::Context, time: f64, focused: bool) -> egui::Full
         .get_mut(&egui::ViewportId::ROOT)
         .unwrap()
         .focused = Some(focused);
-    c.run(input, |ctx| super::super::show(a, ctx))
+    crate::egui_frame::headless(c.run_pass(input, |ctx| super::super::show(a, ctx)))
 }
 
 fn cell(c: &egui::Context, kit: bool, row: usize, step: usize) -> Rect {
     if kit {
         c.data(|d| {
-            d.get_temp(egui::Id::new(("kit-cell", row as u8, step)))
+            d.get_temp(egui::Id::unique(("kit-cell", row as u8, step)))
                 .unwrap()
         })
     } else {
-        c.data(|d| d.get_temp::<(Rect, Rect, Vec<Rect>)>(egui::Id::new("drum-grid-bounds")))
+        c.data(|d| d.get_temp::<(Rect, Rect, Vec<Rect>)>(egui::Id::unique("drum-grid-bounds")))
             .unwrap()
             .2[(3 - row) * 18 + step + 2]
     }
@@ -45,7 +45,7 @@ fn both_grids_follow_native_and_browser_focus_and_show_step_numbers() {
     for kit in [false, true] {
         let mut a = app(kit);
         let c = egui::Context::default();
-        c.style_mut(|s| s.animation_time = 0.0);
+        c.global_style_mut(|s| s.animation_time = 0.0);
         for (time, native, browser, color, width) in [
             (0.0, true, false, crate::view::ACTIVE_PANE, 3.0),
             (0.35, true, false, Color32::WHITE, 3.0),
@@ -80,7 +80,7 @@ fn both_grids_frame_playing_column_without_replacing_the_selection_border() {
     for kit in [false, true] {
         let mut a = app(kit);
         let c = egui::Context::default();
-        c.style_mut(|s| s.animation_time = 0.0);
+        c.global_style_mut(|s| s.animation_time = 0.0);
         frame(&mut a, &c, 0.0, true);
         super::super::tests::press(&mut a, &c, Key::F);
         a.drum_editor.loop_enabled = true;
@@ -88,7 +88,7 @@ fn both_grids_frame_playing_column_without_replacing_the_selection_border() {
         crate::play::transport::advance(&mut a);
         a.audition.set_test_seconds(0.01);
         let out = frame(&mut a, &c, 0.0, true);
-        let playing: Rect = c.data(|d| d.get_temp(egui::Id::new("drum-playing")).unwrap());
+        let playing: Rect = c.data(|d| d.get_temp(egui::Id::unique("drum-playing")).unwrap());
         assert!(playing.contains_rect(cell(&c, kit, 0, 0)));
         assert!(playing.contains_rect(cell(&c, kit, 3, 0)));
         assert!(!playing.intersects(cell(&c, kit, 0, 1)));
@@ -126,16 +126,16 @@ fn both_empty_patterns_highlight_first_beat_until_a_hit_is_entered() {
             frame(&mut a, &c, 0.0, true);
         }
         let beat: Rect = c
-            .data(|d| d.get_temp(egui::Id::new("drum-beacon")))
+            .data(|d| d.get_temp(egui::Id::unique("drum-beacon")))
             .expect("empty pattern beacon");
         assert!(beat.contains_rect(cell(&c, kit, 0, 0)));
         assert!(beat.contains_rect(cell(&c, kit, 0, 3)));
         assert!(!beat.intersects(cell(&c, kit, 0, 4)));
         super::super::tests::press(&mut a, &c, Key::F);
-        c.data_mut(|d| d.remove::<Rect>(egui::Id::new("drum-beacon")));
+        c.data_mut(|d| d.remove::<Rect>(egui::Id::unique("drum-beacon")));
         frame(&mut a, &c, 0.0, true);
         assert!(c
-            .data(|d| d.get_temp::<Rect>(egui::Id::new("drum-beacon")))
+            .data(|d| d.get_temp::<Rect>(egui::Id::unique("drum-beacon")))
             .is_none());
     }
 }

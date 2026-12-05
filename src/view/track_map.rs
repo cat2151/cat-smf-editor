@@ -152,7 +152,7 @@ pub(super) enum Action {
 }
 
 pub(super) fn visible_id(generation: u64, track: usize, note_mode: bool) -> egui::Id {
-    egui::Id::new(("track-map-visible", generation, track, note_mode))
+    egui::Id::unique(("track-map-visible", generation, track, note_mode))
 }
 
 #[cfg(test)]

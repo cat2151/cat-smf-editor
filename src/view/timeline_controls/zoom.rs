@@ -57,7 +57,7 @@ impl Zoom {
             ui.ctx()
                 .layer_painter(egui::LayerId::new(
                     ui.layer_id().order,
-                    ui.id().with("zoom-range"),
+                    ui.scope_id().with("zoom-range"),
                 ))
                 .with_clip_rect(ui.clip_rect().intersect(content))
                 .rect_filled(
@@ -101,7 +101,6 @@ impl Zoom {
                     i.smooth_scroll_delta.x
                 };
                 i.smooth_scroll_delta = egui::Vec2::ZERO;
-                i.raw_scroll_delta = egui::Vec2::ZERO;
                 d
             });
             if delta != 0.0

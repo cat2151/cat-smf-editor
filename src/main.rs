@@ -92,4 +92,7 @@ fn run() -> eframe::Result<()> {
 }
 
 #[cfg(test)]
+#[path = "../../cat-plugin-player/shared/egui_frame.rs"]
+mod egui_frame;
+#[cfg(test)]
 mod test_support;

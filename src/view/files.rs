@@ -29,6 +29,22 @@ mod local_migration_test;
 #[cfg(test)]
 mod tests;
 
+/// A file dropped onto the window, as the native integration reports it.
+#[cfg(test)]
+pub(crate) fn dropped(path: PathBuf) -> egui::DroppedFileHandle {
+    #[derive(Debug)]
+    struct Dropped(PathBuf);
+    impl egui::DroppedFile for Dropped {
+        fn path(&self) -> &std::path::Path {
+            &self.0
+        }
+        fn bytes(&self) -> Result<Vec<u8>, String> {
+            std::fs::read(&self.0).map_err(|e| e.to_string())
+        }
+    }
+    std::sync::Arc::new(Dropped(path))
+}
+
 #[derive(Clone)]
 pub enum Action {
     Save,
@@ -157,8 +173,8 @@ pub fn inputs(app: &mut App, ctx: &egui::Context) {
     let dropped = ctx.input(|i| {
         i.raw
             .dropped_files
-            .iter()
-            .find_map(|file| file.path.clone())
+            .first()
+            .map(|file| file.path().to_path_buf())
     });
     if let Some(path) = dropped {
         super::opening::request_drop(app, path);
@@ -200,7 +216,7 @@ pub fn confirmation(app: &mut App, ctx: &egui::Context) {
     let mut save = false;
     let mut discard = false;
     let mut resume = false;
-    crate::view::presentation::modal(ctx, egui::Id::new("file-confirmation")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("file-confirmation")).show(ctx, |ui| {
         ui.set_min_width(370.0);
         if let Some(loaded) = &app.loaded {
             ui.strong(&loaded.name);

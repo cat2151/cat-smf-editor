@@ -207,7 +207,7 @@ fn click_at(a: &mut App, ctx: &egui::Context, at: egui::Pos2) {
 }
 /// The listening part and the pattern button of the row at `index`, as last drawn.
 fn row(ctx: &egui::Context, index: usize) -> (egui::Rect, egui::Rect) {
-    ctx.data(|d| d.get_temp(egui::Id::new(("capture-row", index))))
+    ctx.data(|d| d.get_temp(egui::Id::unique(("capture-row", index))))
         .unwrap()
 }
 

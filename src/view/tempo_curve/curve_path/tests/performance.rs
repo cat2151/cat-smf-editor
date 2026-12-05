@@ -6,7 +6,7 @@ use std::{hint::black_box, time::Instant};
 #[ignore = "diagnostic: run with --release --ignored --nocapture"]
 fn curve_path_cpu_cost() {
     let ctx = egui::Context::default();
-    let _ = ctx.run(egui::RawInput::default(), |_| {});
+    let _ = crate::egui_frame::headless(ctx.run_pass(egui::RawInput::default(), |_| {}));
     for segments in [100, 1000, 10000] {
         let curve = Curve {
             version: 1,
@@ -54,6 +54,7 @@ fn curve_path_cpu_cost() {
                 let shapes = vec![egui::epaint::ClippedShape {
                     clip_rect: visible,
                     shape: egui::Shape::line(points, egui::Stroke::new(2.0_f32, CURVE)),
+                    transform_after_tessellation: egui::emath::TSTransform::IDENTITY,
                 }];
                 let start = Instant::now();
                 let primitives = ctx.tessellate(shapes, 1.0);

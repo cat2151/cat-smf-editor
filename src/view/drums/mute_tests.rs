@@ -57,16 +57,17 @@ fn clicking_header_toggles_mute_and_dims_active_steps() {
         events,
         ..Default::default()
     };
-    for _ in 0..3 {
-        let _ = ctx.run(input(vec![]), |ctx| show(&mut app, ctx));
+    // Past egui's window fade-in, so the cells are drawn opaque.
+    for _ in 0..15 {
+        let _ = crate::egui_frame::headless(ctx.run_pass(input(vec![]), |ctx| show(&mut app, ctx)));
     }
     let bounds = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new(("drum-mute", 0usize)))
+        d.get_temp::<egui::Rect>(egui::Id::unique(("drum-mute", 0usize)))
             .unwrap()
     });
     for expected in [true, false] {
         for pressed in [true, false] {
-            let _ = ctx.run(
+            let _ = crate::egui_frame::headless(ctx.run_pass(
                 input(vec![
                     egui::Event::PointerMoved(bounds.center()),
                     egui::Event::PointerButton {
@@ -77,12 +78,13 @@ fn clicking_header_toggles_mute_and_dims_active_steps() {
                     },
                 ]),
                 |ctx| show(&mut app, ctx),
-            );
+            ));
         }
         assert_eq!(muted(&app, 0), expected);
-        let output = ctx.run(input(vec![]), |ctx| show(&mut app, ctx));
+        let output =
+            crate::egui_frame::headless(ctx.run_pass(input(vec![]), |ctx| show(&mut app, ctx)));
         let cells = ctx.data(|d| {
-            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                 "drum-grid-bounds",
             ))
             .unwrap()

@@ -12,7 +12,7 @@ pub(super) fn active(app: &App, ctx: &egui::Context) -> bool {
 }
 
 pub(super) fn style(app: &App, ctx: &egui::Context) -> std::sync::Arc<egui::Style> {
-    let original = ctx.style();
+    let original = ctx.global_style();
     if active(app, ctx) {
         let color = accent().unwrap_or(original.visuals.selection.bg_fill);
         // Pick the higher-contrast foreground for light as well as dark accents.
@@ -44,7 +44,7 @@ pub(super) fn style(app: &App, ctx: &egui::Context) -> std::sync::Arc<egui::Styl
         ] {
             widget.fg_stroke.color = text;
         }
-        ctx.set_style(style);
+        ctx.set_global_style(style);
     }
     original
 }
@@ -83,7 +83,7 @@ mod tests {
                 .get_mut(&egui::ViewportId::ROOT)
                 .unwrap()
                 .focused = Some(focused);
-            let _ = ctx.run(input, |ctx| {
+            let _ = crate::egui_frame::headless(ctx.run_pass(input, |ctx| {
                 assert_eq!(active(&app, ctx), focused);
                 app.drum_editor.input = Some(Input::Note {
                     text: "60".into(),
@@ -95,7 +95,7 @@ mod tests {
                 app.player_selection.open = false;
                 crate::view::modal::mark_owned(ctx);
                 assert!(!active(&app, ctx));
-            });
+            }));
         }
     }
 
@@ -103,16 +103,16 @@ mod tests {
     fn window_restores_shared_style_after_drawing() {
         let mut app = super::super::tests::fixture();
         let ctx = egui::Context::default();
-        let original = ctx.style();
+        let original = ctx.global_style();
         let mut input = egui::RawInput::default();
         input
             .viewports
             .get_mut(&egui::ViewportId::ROOT)
             .unwrap()
             .focused = Some(true);
-        let _ = ctx.run(input, |ctx| {
+        let _ = crate::egui_frame::headless(ctx.run_pass(input, |ctx| {
             super::super::widgets::show(&mut app, ctx, None, &mut None);
-            assert_eq!(ctx.style(), original);
-        });
+            assert_eq!(ctx.global_style(), original);
+        }));
     }
 }

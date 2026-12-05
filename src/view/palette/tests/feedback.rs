@@ -63,10 +63,10 @@ fn centered_opening_width_and_query_stay_fixed_while_results_shrink() {
     let c = egui::Context::default();
     open(&mut a, &c);
     frame(&mut a, &c, vec![]);
-    let rect = || c.memory(|m| m.area_rect(egui::Id::new("command-palette")).unwrap());
+    let rect = || c.memory(|m| m.area_rect(egui::Id::unique("command-palette")).unwrap());
     let full = rect();
     let query_rect = || {
-        c.read_response(egui::Id::new("command-palette-query"))
+        c.read_response(egui::Id::unique("command-palette-query"))
             .unwrap()
             .rect
     };

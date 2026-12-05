@@ -96,11 +96,11 @@ fn pad(ui: &mut egui::Ui, s: &Session, pad: Pad, label: &str) -> egui::Response 
     let rect = ui
         .allocate_exact_size(egui::vec2(PAD, PAD), egui::Sense::hover())
         .0;
-    let id = egui::Id::new(("virtual-midi-keyboard-pad", pad));
+    let id = egui::Id::unique(("virtual-midi-keyboard-pad", pad));
     let response = ui.interact(rect, id, egui::Sense::drag());
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new(("pad-rect", pad)), rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique(("pad-rect", pad)), rect));
     let fill = if s.recorder.as_ref().is_some_and(|r| r.held(pad)) {
         RECORDING
     } else if tonic {
@@ -257,7 +257,7 @@ fn menu(ui: &mut egui::Ui, s: &mut Session) {
             let button = egui::Button::new(label).shortcut_text(key).selected(*open);
             if ui.add(button).clicked() {
                 *open = !*open;
-                ui.close_menu();
+                ui.close();
             }
         }
         let key = egui::RichText::new("Ctrl+J").color(ui.visuals().text_color());
@@ -266,7 +266,7 @@ fn menu(ui: &mut egui::Ui, s: &mut Session) {
             .selected(s.capture.is_some());
         if ui.add(button).clicked() {
             s.clicked = Some(Button::Capture);
-            ui.close_menu();
+            ui.close();
         }
     });
 }
@@ -396,13 +396,13 @@ pub(super) fn pane(ui: &mut egui::Ui, s: &mut Session) {
     super::choices::creation(ui.ctx(), s);
 }
 
-pub(super) fn show(ctx: &egui::Context, class: egui::ViewportClass, s: &mut Session) {
-    let frame = frame(&ctx.style(), s);
+pub(super) fn show(ui: &mut egui::Ui, class: egui::ViewportClass, s: &mut Session) {
+    let frame = frame(&ui.ctx().global_style(), s);
     let body = |ui: &mut egui::Ui| body(ui, s);
-    if class == egui::ViewportClass::Embedded {
-        egui::Window::new(TITLE).frame(frame).show(ctx, body);
+    if class == egui::ViewportClass::EmbeddedWindow {
+        frame.show(ui, body);
     } else {
-        egui::CentralPanel::default().frame(frame).show(ctx, body);
+        egui::CentralPanel::default().frame(frame).show(ui, body);
     }
-    super::choices::creation(ctx, s);
+    super::choices::creation(ui.ctx(), s);
 }

@@ -8,7 +8,7 @@ pub(crate) fn frame_token(ctx: &egui::Context) -> (egui::ViewportId, u64) {
 }
 pub(crate) fn suspended(ctx: &egui::Context) -> bool {
     ctx.data(|d| {
-        d.get_temp::<bool>(egui::Id::new("modal-suspended"))
+        d.get_temp::<bool>(egui::Id::unique("modal-suspended"))
             .unwrap_or(false)
     })
 }
@@ -27,7 +27,6 @@ pub(crate) fn clear(ctx: &egui::Context) {
         i.modifiers = Modifiers::NONE;
         i.raw.events.clear();
         i.raw.dropped_files.clear();
-        i.raw_scroll_delta = egui::Vec2::ZERO;
         i.smooth_scroll_delta = egui::Vec2::ZERO;
     });
 }

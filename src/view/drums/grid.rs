@@ -14,8 +14,10 @@ pub(super) fn show(
 ) {
     let cursor = surface.cursor;
     let width = ui.available_width();
-    let lane = (width * 0.14).clamp(56.0, 94.0);
-    let instrument = (width * 0.23).clamp(64.0, 190.0);
+    // Whole points: egui rounds truncated text up to a whole point, which would overhang a
+    // fractional column and widen the window a little every frame.
+    let lane = (width * 0.14).clamp(56.0, 94.0).floor();
+    let instrument = (width * 0.23).clamp(64.0, 190.0).floor();
     let step_x = lane + instrument + 12.0;
     let pitch = ((width - step_x) / measure.steps.len().max(1) as f32).max(0.0);
     let gap = (pitch * 0.15).min(4.0);
@@ -56,7 +58,7 @@ pub(super) fn show(
             .on_hover_text("Mute · M");
         #[cfg(test)]
         ui.ctx()
-            .data_mut(|d| d.insert_temp(egui::Id::new(("drum-mute", row)), response.rect));
+            .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-mute", row)), response.rect));
         if response.clicked() {
             state.row = row;
             *action = Some(Op::Mute(row));
@@ -84,7 +86,14 @@ pub(super) fn show(
             if state.row == row && state.field == field {
                 button = button.stroke(cursor);
             }
+            // A step is an empty button filling its cell; egui's button padding alone is wider
+            // than a narrow cell, so steps drop it.
+            let padding = ui.spacing().button_padding;
+            if field >= 2 {
+                ui.spacing_mut().button_padding = egui::Vec2::ZERO;
+            }
             let response = ui.put(bounds, button);
+            ui.spacing_mut().button_padding = padding;
             surface.selection(ui, response.rect, state.row == row && state.field == field);
             if field >= 2 {
                 surface.cell(response.rect, field - 2);
@@ -115,7 +124,7 @@ pub(super) fn show(
         #[cfg(test)]
         {
             cells[visual * (measure.steps.len() + 2) + 1] = ui.ctx().data(|d| {
-                d.get_temp::<Rect>(egui::Id::new(("drum-note", row)))
+                d.get_temp::<Rect>(egui::Id::unique(("drum-note", row)))
                     .unwrap()
             });
         }
@@ -124,7 +133,7 @@ pub(super) fn show(
     #[cfg(test)]
     ui.ctx().data_mut(|d| {
         d.insert_temp(
-            egui::Id::new("drum-grid-bounds"),
+            egui::Id::unique("drum-grid-bounds"),
             (area, ui.clip_rect(), cells),
         )
     });

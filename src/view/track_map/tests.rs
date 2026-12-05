@@ -28,7 +28,7 @@ fn track_map_outlines_visible_ticks() {
     });
     let ctx = egui::Context::default();
     let render = |app: &mut App| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -36,8 +36,8 @@ fn track_map_outlines_visible_ticks() {
                 )),
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     render(&mut app);
     let output = render(&mut app);
@@ -103,7 +103,7 @@ fn two_tracks() -> App {
 }
 
 fn render(ctx: &egui::Context, app: &mut App, events: Vec<egui::Event>) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -112,8 +112,8 @@ fn render(ctx: &egui::Context, app: &mut App, events: Vec<egui::Event>) -> egui:
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 fn filled(output: &egui::FullOutput, color: egui::Color32) -> Vec<egui::Rect> {
@@ -355,7 +355,11 @@ fn overflowing_track_header_leaves_the_map_clickable() {
     let ctx = egui::Context::default();
     render(&ctx, &mut app, Vec::new());
     let map = outlines(&render(&ctx, &mut app, Vec::new()))[0];
+    // The measure under y = 700 depends on the header height (egui's default row height),
+    // so only check that a click there lands on a later measure start and the top on the first.
     click(&ctx, &mut app, egui::pos2(map.center().x, 700.0));
-    // Measure 78 of the 400 quarter notes in 4/4 lies under y = 700.
-    assert_eq!(app.track_view.cursor_tick, Some(77 * 1920));
+    let tick = app.track_view.cursor_tick.expect("map click navigates");
+    assert!(tick > 0 && tick.is_multiple_of(1920), "{tick}");
+    click(&ctx, &mut app, egui::pos2(map.center().x, map.top() + 1.0));
+    assert_eq!(app.track_view.cursor_tick, Some(0));
 }

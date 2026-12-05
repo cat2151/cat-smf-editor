@@ -74,7 +74,7 @@ fn transport_position_pads_tick_with_spaces_and_colors_only_the_beat() {
     );
     let job = &text.galley.job;
     for section in &job.sections {
-        let content = &job.text[section.byte_range.clone()];
+        let content = &job.text[section.byte_range.start.0..section.byte_range.end.0];
         let is_beat = content == "2";
         assert_eq!(
             section.format.color,

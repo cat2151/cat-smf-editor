@@ -54,7 +54,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui) -> Outcome {
         app.playback.mixer_track,
         app.playback.mixer_master,
     );
-    let selection_id = ui.id().with("mixer-selection");
+    let selection_id = ui.scope_id().with("mixer-selection");
     let reveal = ui.data_mut(|data| {
         let changed = data.get_temp::<(u64, usize, bool)>(selection_id) != Some(selection);
         data.insert_temp(selection_id, selection);
@@ -186,7 +186,7 @@ fn name_label(
         // Use the label layout without its automatic tooltip for elided text.
         let (pos, galley, response) = label.layout_in_ui(ui);
         response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Label, ui.is_enabled(), galley.text())
+            egui::WidgetInfo::labeled(egui::Role::Label, ui.is_enabled(), galley.text())
         });
         if ui.is_rect_visible(response.rect) {
             let color = if sense.is_some() {

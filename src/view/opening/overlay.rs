@@ -3,8 +3,8 @@ use eframe::egui::{self, Color32, RichText};
 
 pub(super) fn show(job: &Job, ctx: &egui::Context) {
     // Plain UI paints on its first frame, including when the recent-files modal closes.
-    let screen = ctx.screen_rect().shrink(16.0);
-    let layer = egui::LayerId::new(egui::Order::Foreground, egui::Id::new("song-opening"));
+    let screen = ctx.content_rect().shrink(16.0);
+    let layer = egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("song-opening"));
     let mut ui = egui::Ui::new(
         ctx.clone(),
         layer.id,
@@ -15,7 +15,7 @@ pub(super) fn show(job: &Job, ctx: &egui::Context) {
                 egui::vec2(screen.width().min(500.0), screen.height()),
             )),
     );
-    egui::Frame::popup(&ctx.style()).show(&mut ui, |ui| {
+    egui::Frame::popup(&ctx.global_style()).show(&mut ui, |ui| {
         ui.set_max_width((screen.width() - 24.0).clamp(1.0, 476.0));
         ui.strong(&job.name);
         ui.horizontal(|ui| {

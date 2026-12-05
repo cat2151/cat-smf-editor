@@ -24,7 +24,7 @@ fn scene_notes_are_painted_measure_by_measure() {
     let s = collection.scenes.iter().find(|s| s.id == scene).unwrap();
     let area = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(100.0, 30.0));
     let notes = |measures| {
-        let out = c.run(Default::default(), |ctx| {
+        let out = crate::egui_frame::headless(c.run_pass(Default::default(), |ctx| {
             let painter = ctx.layer_painter(egui::LayerId::background());
             super::super::cards::paint_scene(
                 &painter,
@@ -35,7 +35,7 @@ fn scene_notes_are_painted_measure_by_measure() {
                 measures,
                 &|_, _| egui::Color32::WHITE,
             );
-        });
+        }));
         out.shapes
             .iter()
             .map(|s| s.shape.visual_bounding_rect().left())
@@ -54,11 +54,11 @@ fn minimap_playhead_follows_the_arrangement_and_disappears_on_stop() {
     let playheads = |a: &mut App| {
         frame(a, &c, id, vec![]);
         let map = c
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "minimap"))))
+            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "minimap"))))
             .unwrap();
         let shapes = c
             .data(|d| {
-                d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+                d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                     "workspace-shapes",
                     id,
                 )))
@@ -97,11 +97,11 @@ fn minimap_notes_use_the_other_minimaps_colors() {
     let id = Pane::Song.viewport();
     frame(&mut a, &c, id, vec![]);
     let map = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "minimap"))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "minimap"))))
         .unwrap();
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
         })
         .unwrap();
     let mut fills = shapes
@@ -129,7 +129,7 @@ fn scene_notes_use_the_minimap_colors_and_patterns_their_container_color() {
     frame(&mut a, &c, p.viewport(), vec![]);
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                 "workspace-shapes",
                 p.viewport(),
             )))
@@ -156,7 +156,7 @@ fn scene_notes_use_the_minimap_colors_and_patterns_their_container_color() {
     };
     let minimap = crate::view::timeline_minimap::note_color;
     // Scene A plays c in its first measure and g in its second.
-    let cell = |measure: u64| egui::Id::new((p.title(), "cell", 0usize, measure));
+    let cell = |measure: u64| egui::Id::unique((p.title(), "cell", 0usize, measure));
     assert_eq!(fills(cell(1)), vec![minimap(60, None)]);
     assert_eq!(fills(cell(2)), vec![minimap(67, None)]);
     let track = Catalog::read(&a.loaded.as_ref().unwrap().music)
@@ -168,7 +168,7 @@ fn scene_notes_use_the_minimap_colors_and_patterns_their_container_color() {
         fills(cell(3)),
         vec![container.gamma_multiply(0.45), container]
     );
-    let part = |part: PatternOrScene| egui::Id::new((p.title(), "part", format!("{part:?}")));
+    let part = |part: PatternOrScene| egui::Id::unique((p.title(), "part", format!("{part:?}")));
     assert_eq!(
         fills(part(PatternOrScene::Scene(scene))),
         vec![minimap(60, None), minimap(67, None)]

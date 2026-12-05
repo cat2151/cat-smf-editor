@@ -39,7 +39,7 @@ fn curve_replaces_only_conductor_tempo_rows_in_notes_and_raw_maps() {
             app.note_mode = note_mode;
             let ctx = egui::Context::default();
             let mut rect = egui::Rect::NOTHING;
-            let output = ctx.run(
+            let output = crate::egui_frame::headless(ctx.run_ui(
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -47,13 +47,13 @@ fn curve_replaces_only_conductor_tempo_rows_in_notes_and_raw_maps() {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         rect = ui.available_rect_before_wrap();
                         crate::view::track_map::show(&app, ui, 0);
                     });
                 },
-            );
+            ));
             // The marker and track 1's independent tempo remain, above the curve.
             let rows = filled(&output, DARK)
                 .into_iter()

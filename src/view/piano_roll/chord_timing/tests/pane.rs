@@ -55,14 +55,14 @@ fn opened(place: Place) -> (App, egui::Context) {
 }
 
 fn visible(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+    c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
         .unwrap_or(true)
 }
 
 /// Centre of the button labelled `label` in the last frame of `id`.
 fn button(c: &egui::Context, id: egui::ViewportId, label: &str) -> Option<egui::Pos2> {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
     .iter()

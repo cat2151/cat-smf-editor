@@ -124,7 +124,7 @@ fn the_palette_hands_the_keys_from_the_mixer_to_the_curve_it_opens() {
 /// The lane's header button in the main window, which opens its curve.
 fn header(c: &egui::Context) -> Option<egui::Pos2> {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", ROOT)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", ROOT)))
     })
     .unwrap_or_default()
     .iter()
@@ -158,7 +158,7 @@ fn click(a: &mut App, c: &egui::Context, pos: egui::Pos2) {
 /// The floating mixer opens over the header; its title bar drags it out of the way.
 fn drag_the_mixer_down(a: &mut App, c: &egui::Context) {
     let rect = c
-        .memory(|m| m.area_rect(egui::Id::new("Mixer (m)")))
+        .memory(|m| m.area_rect(egui::Id::unique("Mixer (m)")))
         .expect("floating mixer");
     let from = egui::pos2(rect.center().x, rect.top() + 8.0);
     let to = from + egui::vec2(0.0, 500.0);

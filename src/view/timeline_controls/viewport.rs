@@ -174,7 +174,7 @@ impl Viewport {
             self.zoom_bars[axis] = Some(zone);
             let response = ui.interact(
                 zone,
-                ui.id().with(("roll-zoom", axis)),
+                ui.scope_id().with(("roll-zoom", axis)),
                 egui::Sense::click_and_drag(),
             );
             ui.painter().rect_filled(
@@ -289,7 +289,6 @@ impl Viewport {
                     i.smooth_scroll_delta.x
                 };
                 i.smooth_scroll_delta = egui::Vec2::ZERO;
-                i.raw_scroll_delta = egui::Vec2::ZERO;
                 d
             });
             if enabled && self.drag.is_none() && delta != 0.0 {

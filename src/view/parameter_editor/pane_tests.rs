@@ -99,7 +99,7 @@ fn host(place: Place) -> egui::ViewportId {
 }
 
 fn minimap() -> egui::Id {
-    egui::Id::new((crate::view::timeline_controls::Screen::Parameter, "minimap"))
+    egui::Id::unique((crate::view::timeline_controls::Screen::Parameter, "minimap"))
 }
 
 /// Draws one frame and tells whether the curve's timeline was drawn anywhere in it.
@@ -113,17 +113,17 @@ fn drawn(a: &mut App, c: &egui::Context) -> bool {
 fn floating(c: &egui::Context) -> bool {
     ["parameter-curve", "parameter-curve-maximized"]
         .into_iter()
-        .any(|id| c.memory(|m| m.area_rect(egui::Id::new(id)).is_some()))
+        .any(|id| c.memory(|m| m.area_rect(egui::Id::unique(id)).is_some()))
 }
 
 fn visible(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+    c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
         .unwrap_or(true)
 }
 
 fn shows_text(c: &egui::Context, id: egui::ViewportId, text: &str) -> bool {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
     .iter()
@@ -301,7 +301,7 @@ fn the_variation_chooser_opens_in_the_dock_window_and_applies() {
     assert!(visible(&c, dock()));
     assert!(shows_text(&c, dock(), "Apply  Enter"));
     assert!(!c.memory(|m| m
-        .area_rect(egui::Id::new("macro-variation-point"))
+        .area_rect(egui::Id::unique("macro-variation-point"))
         .is_some()));
     press(&mut a, &c, dock(), Key::ArrowUp);
     press(&mut a, &c, dock(), Key::ArrowUp);

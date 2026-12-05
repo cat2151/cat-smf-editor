@@ -184,7 +184,7 @@ pub(crate) fn enumerate() -> Result<Vec<Screen>, String> {
 pub(crate) fn apply(ctx: &eframe::egui::Context, title: &str, target: Resolved) {
     #[cfg(windows)]
     {
-        let key = eframe::egui::Id::new(("dock-monitor-placement", ctx.viewport_id()));
+        let key = eframe::egui::Id::unique(("dock-monitor-placement", ctx.viewport_id()));
         let Some(window) = windows::window(title) else {
             ctx.request_repaint();
             return;

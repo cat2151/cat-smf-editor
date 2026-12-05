@@ -7,8 +7,8 @@ pub(super) fn picker_ui(app: &mut App, ctx: &egui::Context) {
     let p = state.picker.as_mut().unwrap();
     let mut indices = filtered(p);
     p.selected = p.selected.min(indices.len().saturating_sub(1));
-    crate::view::presentation::modal(ctx, egui::Id::new("parameter-picker")).show(ctx, |ui| {
-        ui.set_width(560.0f32.min((ctx.screen_rect().width() - 40.0).max(200.0)));
+    crate::view::presentation::modal(ctx, egui::Id::unique("parameter-picker")).show(ctx, |ui| {
+        ui.set_width(560.0f32.min((ctx.content_rect().width() - 40.0).max(200.0)));
         ui.horizontal(|ui| {
             ui.heading(format!("{} / Automation", p.title));
             if ui.button("×").clicked() {
@@ -98,8 +98,8 @@ pub fn keep_ime(app: &mut App, ctx: &egui::Context) {
         if let egui::Event::Ime(e) = event {
             ime = true;
             match e {
-                egui::ImeEvent::Preedit(text) => p.composing = !text.is_empty(),
-                egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => p.composing = false,
+                egui::ImeEvent::Preedit { text, .. } => p.composing = !text.is_empty(),
+                egui::ImeEvent::Commit(_) => p.composing = false,
                 _ => {}
             }
         }

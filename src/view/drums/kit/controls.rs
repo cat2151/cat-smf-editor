@@ -51,7 +51,7 @@ pub(super) fn swing_controls(
     .on_hover_text("Swing · Enter");
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new(("kit-swing-toggle", row.slot)), response.rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique(("kit-swing-toggle", row.slot)), response.rect));
     if reveal && selected && state.field == steps + 3 {
         response.scroll_to_me(None);
     }
@@ -72,13 +72,13 @@ pub(super) fn swing_controls(
     ) else {
         #[cfg(test)]
         ui.ctx()
-            .data_mut(|d| d.remove::<egui::Rect>(egui::Id::new(("kit-swing", row.slot))));
+            .data_mut(|d| d.remove::<egui::Rect>(egui::Id::unique(("kit-swing", row.slot))));
         return;
     };
     let response = response.on_hover_text("Swing % · Enter / Wheel");
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new(("kit-swing", row.slot)), response.rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique(("kit-swing", row.slot)), response.rect));
     if let Some(up) = wheel(ui, &response) {
         state.kit.slot = row.slot;
         state.kit.note = row.note;
@@ -137,12 +137,11 @@ pub(super) fn wheel(ui: &mut egui::Ui, response: &egui::Response) -> Option<bool
     if !response.hovered() {
         return None;
     }
-    let delta = ui.input(|i| i.raw_scroll_delta.y);
+    let delta = ui.input(crate::view::drums::wheel_y);
     if delta == 0.0 {
         return None;
     }
     ui.input_mut(|i| {
-        i.raw_scroll_delta.y = 0.0;
         i.smooth_scroll_delta.y = 0.0;
     });
     Some(delta > 0.0)
@@ -162,7 +161,7 @@ pub(in crate::view::drums) fn boundaries(
         let response = ui.button(format!("meas. {number}")).on_hover_text(hint);
         #[cfg(test)]
         ui.ctx()
-            .data_mut(|d| d.insert_temp(egui::Id::new(("kit-boundary", end)), response.rect));
+            .data_mut(|d| d.insert_temp(egui::Id::unique(("kit-boundary", end)), response.rect));
         if let Some(up) = wheel(ui, &response) {
             set(super::super::commands::Op::Boundary(
                 end,

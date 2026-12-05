@@ -70,7 +70,7 @@ fn host(place: Place) -> egui::ViewportId {
 
 /// A test-only rectangle each grid records while drawing its cells.
 fn marker(kind: Kind) -> egui::Id {
-    egui::Id::new(match kind {
+    egui::Id::unique(match kind {
         Kind::Drums => "drum-grid-bounds",
         Kind::Kit => "kit-clip",
         Kind::Melody => "melody-clip",
@@ -96,13 +96,13 @@ fn floating(c: &egui::Context, kind: Kind) -> bool {
 }
 
 fn visible(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+    c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
         .unwrap_or(true)
 }
 
 fn shapes(c: &egui::Context, id: egui::ViewportId) -> Vec<egui::epaint::ClippedShape> {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
 }
@@ -296,7 +296,7 @@ fn the_grid_pane_leaves_the_style_of_the_other_panes_alone() {
             close(&mut a);
         }
         let c = context();
-        let original = c.style();
+        let original = c.global_style();
         for _ in 0..3 {
             frame(&mut a, &c, ROOT, vec![]);
         }
@@ -305,7 +305,7 @@ fn the_grid_pane_leaves_the_style_of_the_other_panes_alone() {
         if open {
             assert!(super::title::active(&a, &c));
         }
-        assert_eq!(c.style(), original);
+        assert_eq!(c.global_style(), original);
         shapes(&c, dock()).iter().find_map(|s| match &s.shape {
             egui::Shape::Text(t) if t.galley.text() == "Master auto gain" => Some(format!("{t:?}")),
             _ => None,
@@ -321,13 +321,13 @@ fn the_kit_note_picker_opens_in_the_dock_window_and_closes() {
     frame(&mut a, &c, ROOT, vec![]);
     press(&mut a, &c, dock(), Key::N);
     assert!(a.drum_editor.kit.has_input());
-    c.data_mut(|d| d.remove::<egui::Rect>(egui::Id::new("kit-picker-clip")));
+    c.data_mut(|d| d.remove::<egui::Rect>(egui::Id::unique("kit-picker-clip")));
     frame(&mut a, &c, ROOT, vec![]);
     assert!(visible(&c, dock()));
     assert!(c.data(|d| d
-        .get_temp::<egui::Rect>(egui::Id::new("kit-picker-clip"))
+        .get_temp::<egui::Rect>(egui::Id::unique("kit-picker-clip"))
         .is_some()));
-    assert!(!c.memory(|m| m.area_rect(egui::Id::new("kit-note-picker")).is_some()));
+    assert!(!c.memory(|m| m.area_rect(egui::Id::unique("kit-note-picker")).is_some()));
     // The picker replaces the grid until it closes.
     assert!(!drawn(&mut a, &c, Kind::Kit));
     assert_eq!(focus::focused(&a), ViewKind::StepSequencer);
@@ -391,7 +391,7 @@ fn the_docked_melody_grid_opens_on_the_pattern_notes_and_keeps_its_scroll() {
     let clip: egui::Rect = c.data(|d| d.get_temp(marker(Kind::Melody))).unwrap();
     for pitch in [48, 52, 55] {
         let cell: Option<egui::Rect> =
-            c.data(|d| d.get_temp(egui::Id::new(("melody-cell", pitch, 0usize))));
+            c.data(|d| d.get_temp(egui::Id::unique(("melody-cell", pitch, 0usize))));
         assert!(
             cell.is_some_and(|r| clip.contains_rect(r)),
             "{pitch}: {cell:?} in {clip:?}"
@@ -419,7 +419,7 @@ column = [{ view = "song" }, { view = "step_sequencer" }, { view = "keyboard" }]
     // The keyboard waits for the place of the window holding the Song.
     c.data_mut(|d| {
         d.insert_temp(
-            egui::Id::new(("window-geometry", dock())),
+            egui::Id::unique(("window-geometry", dock())),
             [0.0_f32, 0.0, 1200.0, 800.0],
         )
     });

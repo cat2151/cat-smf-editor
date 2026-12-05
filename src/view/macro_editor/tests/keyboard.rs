@@ -19,7 +19,7 @@ fn setup() -> App {
     app
 }
 fn question(app: &mut App, ctx: &egui::Context) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Text("?".into())],
             ..Default::default()
@@ -29,7 +29,7 @@ fn question(app: &mut App, ctx: &egui::Context) {
             crate::view::commands::route(app, ctx);
             show(app, ctx);
         },
-    );
+    ));
 }
 
 #[test]
@@ -151,7 +151,7 @@ fn step_toast_shows_latest_value_for_500ms_after_last_change() {
     let mut app = setup();
     let ctx = egui::Context::default();
     let mut frame = |time, key: Option<Key>| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 time: Some(time),
                 events: key
@@ -170,7 +170,7 @@ fn step_toast_shows_latest_value_for_500ms_after_last_change() {
                 crate::view::commands::route(&mut app, ctx);
                 show(&mut app, ctx);
             },
-        )
+        ))
     };
     let contains = |output: &egui::FullOutput, label: &str| {
         output

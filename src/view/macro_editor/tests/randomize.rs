@@ -99,10 +99,9 @@ fn random_key(app: &mut App, ctx: &egui::Context, full: bool) {
         egui::Modifiers::NONE
     };
     for pressed in [true, false] {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
-                modifiers,
-                events: vec![egui::Event::Key {
+                events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
                     key: egui::Key::R,
                     physical_key: None,
                     pressed,
@@ -115,7 +114,7 @@ fn random_key(app: &mut App, ctx: &egui::Context, full: bool) {
                 crate::view::commands::route(app, ctx);
                 show(app, ctx);
             },
-        );
+        ));
     }
 }
 

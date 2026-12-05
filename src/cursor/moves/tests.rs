@@ -40,13 +40,13 @@ fn navigation_counts_empty_rows_pages_clamps_and_moves_with_help() {
     let mut app = fixture();
     let ctx = egui::Context::default();
     let press = |app: &mut crate::app::App, k| {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 events: vec![key(k)],
                 ..Default::default()
             },
             |ctx| crate::cursor::moves::shortcuts(app, ctx),
-        );
+        ));
     };
     press(&mut app, egui::Key::J);
     assert_eq!((app.cursor_row, app.selected_event), (Some(0), None));
@@ -86,7 +86,7 @@ fn virtual_scroll_reveals_cursor_after_page_moves_and_keeps_it_visible() {
     app.loaded.as_mut().unwrap().refresh();
     let ctx = egui::Context::default();
     let render = |app: &mut crate::app::App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -95,8 +95,8 @@ fn virtual_scroll_reveals_cursor_after_page_moves_and_keeps_it_visible() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     render(&mut app, vec![]);
     crate::cursor::moves::select(&mut app, 0);
@@ -125,7 +125,7 @@ fn clicking_a_note_then_pressing_j_moves_from_the_clicked_row() {
     let mut app = fixture();
     let ctx = egui::Context::default();
     let render = |app: &mut crate::app::App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -134,8 +134,8 @@ fn clicking_a_note_then_pressing_j_moves_from_the_clicked_row() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     render(&mut app, vec![]);
     let output = render(&mut app, vec![]);
@@ -176,7 +176,7 @@ fn clicking_a_note_then_pressing_j_moves_from_the_clicked_row() {
 }
 
 fn press(app: &mut crate::app::App, ctx: &egui::Context, keys: &[egui::Key]) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             // Released in the same frame, so pressing the key again is not a repeat.
             events: [true, false]
@@ -193,8 +193,8 @@ fn press(app: &mut crate::app::App, ctx: &egui::Context, keys: &[egui::Key]) {
                 .collect(),
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    );
+        |ui| crate::view::show(app, ui),
+    ));
 }
 
 /// Track 0: chord C4+E4 at tick 0, G4 in measure 2, C5 in measure 3; track 1: A3 in measure 2.

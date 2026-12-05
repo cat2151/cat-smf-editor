@@ -217,17 +217,17 @@ fn wheel_snaps_velocity_and_respects_numeric_bounds_and_disabled_swing() {
         ..Default::default()
     };
     let draw = |app: &mut App| {
-        let _ = ctx.run(input(), |ctx| show(app, ctx));
+        let _ = crate::egui_frame::headless(ctx.run_pass(input(), |ctx| show(app, ctx)));
     };
     for _ in 0..3 {
         draw(&mut app);
     }
     let scroll = |app: &mut App, pos: egui::Pos2, delta| {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 events: vec![
                     egui::Event::PointerMoved(pos),
-                    egui::Event::MouseWheel {
+                    egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
                         unit: egui::MouseWheelUnit::Line,
                         delta: egui::vec2(0.0, delta),
                         modifiers: Default::default(),
@@ -236,11 +236,11 @@ fn wheel_snaps_velocity_and_respects_numeric_bounds_and_disabled_swing() {
                 ..input()
             },
             |ctx| show(app, ctx),
-        );
+        ));
     };
     let bounds = |id| {
         ctx.data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new((id, 0usize)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((id, 0usize)))
                 .unwrap()
         })
     };
@@ -304,7 +304,7 @@ fn wheel_snaps_velocity_and_respects_numeric_bounds_and_disabled_swing() {
         0.0
     );
     assert!(ctx
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("drum-swing", 0usize))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("drum-swing", 0usize))))
         .is_none());
     assert_eq!(
         app.loaded.as_ref().unwrap().patches[1]
@@ -332,7 +332,7 @@ fn wheel_snaps_velocity_and_respects_numeric_bounds_and_disabled_swing() {
     }
     let cells = ctx
         .data(|d| {
-            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                 "drum-grid-bounds",
             ))
         })

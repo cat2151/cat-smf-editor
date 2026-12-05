@@ -88,7 +88,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::SelectionMenu,
-        egui::Id::new("Selection"),
+        egui::Id::unique("Selection"),
         "Selection",
     )
     .collapsible(false)
@@ -138,7 +138,7 @@ pub(super) fn paint(
     let Some(range) = range else {
         return;
     };
-    let top = output.inner_rect.top() - output.state.offset.y;
+    let top = output.inner_rect.top() - output.state.clamped_offset().y;
     let rect = egui::Rect::from_x_y_ranges(
         output.inner_rect.x_range(),
         top + range.start as f32 * stride..=top + range.end as f32 * stride,

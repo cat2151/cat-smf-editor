@@ -73,7 +73,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                 if ui
                     .add_enabled(
                         soloable,
-                        egui::SelectableLabel::new(!state.all_tracks, "Solo"),
+                        egui::Button::selectable(!state.all_tracks, "Solo"),
                     )
                     .on_hover_text("S")
                     .clicked()
@@ -130,7 +130,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 .on_hover_text("Mute · M");
                             #[cfg(test)]
                             ctx.data_mut(|d| {
-                                d.insert_temp(egui::Id::new(("kit-mute", row.slot)), response.rect)
+                                d.insert_temp(egui::Id::unique(("kit-mute", row.slot)), response.rect)
                             });
                             if response.clicked() {
                                 state.kit.slot = row.slot;
@@ -154,7 +154,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 .on_hover_text(format!("{} · N", row.name));
                             #[cfg(test)]
                             ctx.data_mut(|d| {
-                                d.insert_temp(egui::Id::new(("kit-name", row.slot)), response.rect)
+                                d.insert_temp(egui::Id::unique(("kit-name", row.slot)), response.rect)
                             });
                             surface.selection(ui, response.rect, selected && state.field == 0);
                             if selected {
@@ -192,7 +192,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                             #[cfg(test)]
                             ctx.data_mut(|d| {
                                 d.insert_temp(
-                                    egui::Id::new(("kit-velocity", row.slot)),
+                                    egui::Id::unique(("kit-velocity", row.slot)),
                                     response.rect,
                                 )
                             });
@@ -242,7 +242,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 #[cfg(test)]
                                 ctx.data_mut(|d| {
                                     d.insert_temp(
-                                        egui::Id::new(("kit-cell", row.note.unwrap_or(255), step)),
+                                        egui::Id::unique(("kit-cell", row.note.unwrap_or(255), step)),
                                         response.rect,
                                     )
                                 });
@@ -290,7 +290,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                     ctx.request_repaint();
                 }
                 #[cfg(test)]
-                ctx.data_mut(|d| d.insert_temp(egui::Id::new("kit-clip"), scroll.inner_rect));
+                ctx.data_mut(|d| d.insert_temp(egui::Id::unique("kit-clip"), scroll.inner_rect));
                 #[cfg(not(test))]
                 let _ = scroll;
             } else if let Err(error) = &measure {

@@ -21,9 +21,9 @@ fn connecting_job_paints_engine_starting_at_top_left_and_clears_when_done() {
         .connecting
         .store(true, Ordering::Relaxed);
     let ctx = eframe::egui::Context::default();
-    let output = ctx.run(Default::default(), |ctx| {
+    let output = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         crate::view::voicevox::progress::show(&app, ctx)
-    });
+    }));
     assert!(output.shapes.iter().any(|shape| matches!(&shape.shape,
         eframe::egui::epaint::Shape::Text(text)
             if text.galley.text() == "Starting VOICEVOX engine…"

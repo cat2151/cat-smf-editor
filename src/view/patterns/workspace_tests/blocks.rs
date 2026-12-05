@@ -1,12 +1,12 @@
 use super::*;
 fn cell_rect(c: &egui::Context, row: usize, measure: u64) -> egui::Rect {
-    c.data(|d| d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "cell", row, measure))))
+    c.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "cell", row, measure))))
         .unwrap()
 }
 /// Stroke widths of the frames drawn exactly around `rect`.
 fn frames(c: &egui::Context, rect: egui::Rect) -> Vec<f32> {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
             "workspace-shapes",
             Pane::Song.viewport(),
         )))

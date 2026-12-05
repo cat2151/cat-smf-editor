@@ -82,7 +82,7 @@ pub(super) fn sound(ui: &mut egui::Ui, s: &mut Session) {
                 .on_hover_text("Ctrl+X");
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new("keyboard-effects"), response.rect));
+                .data_mut(|d| d.insert_temp(egui::Id::unique("keyboard-effects"), response.rect));
             if response.clicked() {
                 s.clicked = Some(Button::Effects);
             }
@@ -99,7 +99,7 @@ fn led(ui: &mut egui::Ui, s: &mut Session) {
     } else {
         egui::Sense::hover()
     };
-    let response = ui.interact(rect, ui.id().with("phrase-led"), sense);
+    let response = ui.interact(rect, ui.scope_id().with("phrase-led"), sense);
     let response = if sense == egui::Sense::click() {
         response.on_hover_cursor(egui::CursorIcon::PointingHand)
     } else {

@@ -98,7 +98,7 @@ fn canvas(
             .id_salt("parameter-curve-scroll")
             .scroll_bar_rect(scrollbar.shrink2(egui::vec2(timeline_zoom::BUTTON, 0.0)))
             .auto_shrink([false, false])
-            .drag_to_scroll(false)
+            .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
             .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible);
         let following =
             crate::view::timeline_follow::Follow::new(ui.ctx(), follow && !navigated, playing)
@@ -157,7 +157,7 @@ fn canvas(
             let painter = painter.with_clip_rect(painter.clip_rect().intersect(rect));
             let response = ui.interact(
                 rect,
-                ui.id().with("parameter-points"),
+                ui.scope_id().with("parameter-points"),
                 Sense::click_and_drag(),
             );
             let roll = tempo_curve::Roll { rect, scale, axis };
@@ -384,7 +384,7 @@ fn canvas(
         }
         s.viewport.horizontal.finish(
             output.inner_rect.shrink2(egui::vec2(8.0, 0.0)),
-            output.state.offset.x,
+            output.state.clamped_offset().x,
         );
         s.viewport.horizontal_pages(
             ui,

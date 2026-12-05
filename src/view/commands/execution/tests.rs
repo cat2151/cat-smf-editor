@@ -322,7 +322,7 @@ fn input_commit_owns_the_closing_frame_across_layout_retries() {
     submit(&mut a, &c, request).unwrap();
     frame(&mut a, &c, vec![]);
     frame(&mut a, &c, vec![egui::Event::Text("140".into())]);
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -337,11 +337,11 @@ fn input_commit_owns_the_closing_frame_across_layout_retries() {
             }],
             ..Default::default()
         },
-        |c| {
-            crate::view::show(&mut a, c);
+        |ui| {
+            crate::view::show(&mut a, ui);
             c.request_discard("command input closing frame");
         },
-    );
+    ));
     assert!(!a.command_input.is_open());
     assert!(!a.mml_input.open);
     assert!(a.note_edit.is_none());

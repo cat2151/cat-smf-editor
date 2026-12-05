@@ -32,10 +32,10 @@ fn flash(a: &mut App, ctx: &egui::Context) {
     };
     ctx.layer_painter(egui::LayerId::new(
         egui::Order::Foreground,
-        egui::Id::new("help-flash"),
+        egui::Id::unique("help-flash"),
     ))
     .rect_stroke(
-        ctx.screen_rect().shrink(4.0),
+        ctx.content_rect().shrink(4.0),
         0.0_f32,
         egui::Stroke::new(8.0_f32, color),
         egui::StrokeKind::Middle,
@@ -113,9 +113,10 @@ pub(crate) fn show(a: &mut App, ctx: &egui::Context) {
         })
         .clone();
     let _window_span = crate::frame_trace::span("help");
-    crate::view::presentation::Native::Help.show(a, ctx, viewport(), builder, |a, ctx, class| {
+    crate::view::presentation::Native::Help.show(a, ctx, viewport(), builder, |a, ui, class| {
+        let ctx = &ui.ctx().clone();
         let _span = crate::frame_trace::span("help/ui");
-        if class == egui::ViewportClass::Embedded {
+        if class == egui::ViewportClass::EmbeddedWindow {
             return; // This UI requires a native backend; never replace the editor with help.
         }
         let input = crate::view::modal::begin(a, ctx);
@@ -132,7 +133,7 @@ pub(crate) fn show(a: &mut App, ctx: &egui::Context) {
                 a.help.geometry = Some([outer.min.x, outer.min.y, inner.width(), inner.height()]);
             }
         });
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             egui::ScrollArea::both().show(ui, |ui| super::body(a, ui));
         });
         flash(a, ctx);

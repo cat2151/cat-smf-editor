@@ -195,7 +195,7 @@ fn layer_candidates_follow_saved_parameter_targets_and_ignore_empty_or_changed_t
         a.command_input.views.as_ref().unwrap().level,
         Level::Track(1)
     );
-    let child = c.memory(|m| m.area_rect(egui::Id::new(("views-list", 2))).unwrap());
+    let child = c.memory(|m| m.area_rect(egui::Id::unique(("views-list", 2))).unwrap());
     assert!(child.height() > 40.0 && child.height() < 100.0);
     assert!(!a.parameter_editor.open);
     assert!(!crate::play::transport::timeline::running(&a));

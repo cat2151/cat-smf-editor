@@ -6,7 +6,7 @@ use eframe::egui::{Key, Modifiers};
 
 fn idle(app: &mut App, ctx: &egui::Context) {
     app.recent.prefetch.last_input = Some(Instant::now() - IDLE);
-    let _ = ctx.run(egui::RawInput::default(), |ctx| update(app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_pass(egui::RawInput::default(), |ctx| update(app, ctx)));
 }
 fn finish(app: &mut App, ctx: &egui::Context) {
     let deadline = Instant::now() + Duration::from_secs(5);

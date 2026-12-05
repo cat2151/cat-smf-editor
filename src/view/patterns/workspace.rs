@@ -109,7 +109,7 @@ fn dialog_shown(a: &App, ctx: &egui::Context) -> bool {
         .is_some_and(|d| locate::shows(a, ctx, d.view))
 }
 pub fn query_id(p: Pane) -> egui::Id {
-    egui::Id::new((p.title(), "part-query"))
+    egui::Id::unique((p.title(), "part-query"))
 }
 pub fn focused_query(ctx: &egui::Context) -> Option<Pane> {
     [Pane::Scene, Pane::Song].into_iter().find(|p| {
@@ -130,7 +130,6 @@ pub fn suspend_background(a: &App, ctx: &egui::Context) {
             i.keys_down.clear();
             i.pointer = Default::default();
             i.modifiers = Default::default();
-            i.raw_scroll_delta = egui::Vec2::ZERO;
             i.smooth_scroll_delta = egui::Vec2::ZERO;
         });
     }
@@ -367,25 +366,22 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
                 .with_active(false)
                 .with_min_inner_size([500.0, 360.0])
                 .with_visible(requested),
-            |a, ctx, class| {
+            |a, pane_ui, class| {
+                let ctx = &pane_ui.ctx().clone();
                 let _span = crate::frame_trace::span(ui);
                 if a.patterns.workspace.selection(p).focus {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                     a.patterns.workspace.selection_mut(p).focus = false;
                 }
-                if class != egui::ViewportClass::Embedded {
+                if class != egui::ViewportClass::EmbeddedWindow {
                     super::windows::remember(a, ctx, p.title());
                 }
                 let input = crate::view::modal::begin(a, ctx);
                 crate::view::commands::route(a, ctx);
-                if class == egui::ViewportClass::Embedded {
-                    egui::Window::new(p.title())
-                        .id(egui::Id::new((p.title(), "embedded")))
-                        .default_pos([460.0, if p == Pane::Scene { 40.0 } else { 520.0 }])
-                        .default_size([760.0, 400.0])
-                        .show(ctx, |ui| panel::show(a, ui, p));
+                if class == egui::ViewportClass::EmbeddedWindow {
+                    panel::show(a, pane_ui, p);
                 } else {
-                    egui::CentralPanel::default().show(ctx, |ui| panel::show(a, ui, p));
+                    egui::CentralPanel::default().show(pane_ui, |ui| panel::show(a, ui, p));
                 }
                 if dialog_shown(a, ctx) {
                     dialog::show(a, ctx);

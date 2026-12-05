@@ -116,7 +116,7 @@ fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) {
 }
 
 fn raw_frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -125,8 +125,8 @@ fn raw_frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> eg
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 /// The key pass paints the busy modal; the next pass opens the input.
@@ -271,19 +271,19 @@ fn input_layout_retry_keeps_preparation_until_the_next_presented_frame() {
     let ctx = egui::Context::default();
     open_input(&mut app, &ctx);
     let mut passes = 0;
-    let output = ctx.run(
+    let output = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             events: vec![egui::Event::Text("c".into())],
             ..Default::default()
         },
-        |ctx| {
-            crate::view::show(&mut app, ctx);
+        |ui| {
+            crate::view::show(&mut app, ui);
             passes += 1;
             if passes == 1 {
                 ctx.request_discard("exercise input layout retry");
             }
         },
-    );
+    ));
     assert!(passes > 1);
     assert!(note_ticks(&app).is_empty());
     assert!(app.audition.auditioned.is_empty());
@@ -345,13 +345,13 @@ fn other_editors_and_menus_keep_their_i_key() {
         app.edit_menu.open = kind == 2;
         app.layer_editor.open = kind == 3;
         app.playback.open = kind == 4;
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 events: vec![key(egui::Key::I)],
                 ..Default::default()
             },
             |ctx| shortcuts(&mut app, ctx),
-        );
+        ));
         assert!(!crate::view::busy::pending(&app));
     }
 }

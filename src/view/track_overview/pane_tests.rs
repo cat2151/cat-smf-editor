@@ -82,7 +82,7 @@ fn minimap(kind: Kind) -> egui::Id {
         Kind::Tracks => Screen::TrackOverview,
         Kind::Song => Screen::TrackOverviewSong,
     };
-    egui::Id::new((screen, "minimap"))
+    egui::Id::unique((screen, "minimap"))
 }
 
 /// Draws one frame and tells whether the overview's timeline was drawn anywhere in it.
@@ -96,17 +96,17 @@ fn drawn(a: &mut App, c: &egui::Context, kind: Kind) -> bool {
 fn floating(c: &egui::Context) -> bool {
     ["Track Overview", "track-overview-maximized"]
         .into_iter()
-        .any(|id| c.memory(|m| m.area_rect(egui::Id::new(id)).is_some()))
+        .any(|id| c.memory(|m| m.area_rect(egui::Id::unique(id)).is_some()))
 }
 
 fn visible(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+    c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
         .unwrap_or(true)
 }
 
 fn shows_text(c: &egui::Context, id: egui::ViewportId, text: &str) -> bool {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
     .iter()
@@ -221,7 +221,7 @@ fn clicking_another_workspace_leaves_the_overview_visible() {
         .unwrap();
         let c = context();
         frame(&mut a, &c, ROOT, vec![]);
-        let id = egui::Id::new((p.title(), "cell", 0usize, 1u64));
+        let id = egui::Id::unique((p.title(), "cell", 0usize, 1u64));
         let at = c.data(|d| d.get_temp::<egui::Rect>(id)).unwrap().center();
         for pressed in [true, false] {
             frame(
@@ -252,7 +252,7 @@ fn the_overview_placed_in_the_main_window_takes_a_click() {
     frame(&mut a, &c, ROOT, vec![]);
     frame(&mut a, &c, ROOT, vec![]);
     let rect = c
-        .read_response(egui::Id::new(("track-overview-pane", 1)))
+        .read_response(egui::Id::unique(("track-overview-pane", 1)))
         .unwrap()
         .rect;
     // 0.2 px per tick: x 400 is tick 2000 inside the second measure.

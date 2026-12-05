@@ -39,7 +39,8 @@ fn faded(painted: egui::Color32, color: egui::Color32) -> bool {
         && (0..3).all(|i| (f32::from(painted[i]) - f32::from(color[i]) * opacity).abs() <= 2.0)
 }
 
-/// Lines in `color` that lie within the pane's height and start inside it.
+/// Lines in `color` that the pane itself paints (clipped to it, unlike the view behind the
+/// window), lying within the pane's height and starting inside it.
 fn lines_in(output: &egui::FullOutput, pane: egui::Rect, color: egui::Color32) -> usize {
     output
         .shapes
@@ -48,6 +49,7 @@ fn lines_in(output: &egui::FullOutput, pane: egui::Rect, color: egui::Color32) -
             egui::epaint::Shape::Path(path) => {
                 matches!(path.stroke.color, egui::epaint::ColorMode::Solid(c) if faded(c, color))
                     && path.points.len() > 1
+                    && pane.contains_rect(s.clip_rect)
                     && pane.contains(path.points[0])
                     && path.points.iter().all(|p| pane.y_range().contains(p.y))
             }
@@ -281,12 +283,12 @@ fn zoom_and_scroll_keep_drum_attacks_at_the_note_on() {
             let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, layout.size);
             let clip = rect.with_min_x(left);
             let ctx = egui::Context::default();
-            let output = ctx.run(Default::default(), |ctx| {
+            let output = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
                 let painter = ctx
                     .layer_painter(egui::LayerId::background())
                     .with_clip_rect(clip);
                 draw_pane(&painter, rect, &layout, Kind::Notes, true, color);
-            });
+            }));
             let attacks: Vec<_> = output
                 .shapes
                 .iter()

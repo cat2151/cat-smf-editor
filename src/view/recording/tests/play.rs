@@ -120,7 +120,7 @@ fn help_switches_between_preparing_and_playing_keys() {
     let ctx = egui::Context::default();
     let help = |a: &mut App| {
         let c = egui::Context::default();
-        let output = c.run(
+        let output = crate::egui_frame::headless(c.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -128,10 +128,10 @@ fn help_switches_between_preparing_and_playing_keys() {
                 )),
                 ..Default::default()
             },
-            |c| {
-                egui::CentralPanel::default().show(c, |ui| crate::view::help::body(a, ui));
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| crate::view::help::body(a, ui));
             },
-        );
+        ));
         output
             .shapes
             .iter()

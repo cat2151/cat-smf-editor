@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) fn key(app: &mut App, ctx: &egui::Context, key: egui::Key) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key,
@@ -16,8 +16,8 @@ pub(super) fn key(app: &mut App, ctx: &egui::Context, key: egui::Key) {
             crate::view::commands::route(app, ctx);
             show(app, ctx);
         },
-    );
-    let _ = ctx.run(
+    ));
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key,
@@ -29,7 +29,7 @@ pub(super) fn key(app: &mut App, ctx: &egui::Context, key: egui::Key) {
             ..Default::default()
         },
         |_| {},
-    );
+    ));
 }
 #[test]
 fn keyboard_variations_keep_independent_edits_live_bindings_and_undo() {
@@ -78,7 +78,7 @@ fn cancel_discards_all_variation_edits_and_footer_is_always_visible() {
     let ctx = egui::Context::default();
     key(&mut app, &ctx, egui::Key::D);
     key(&mut app, &ctx, egui::Key::End);
-    let output = ctx.run(Default::default(), |ctx| show(&mut app, ctx));
+    let output = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| show(&mut app, ctx)));
     let text = output
         .shapes
         .iter()

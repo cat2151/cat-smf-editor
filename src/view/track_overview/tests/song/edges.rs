@@ -108,7 +108,7 @@ fn curve_instances_have_song_ticks_and_separate_clips_after_silence() {
         ]
     );
     let ctx = egui::Context::default();
-    ctx.style_mut(|style| style.animation_time = 0.0);
+    ctx.global_style_mut(|style| style.animation_time = 0.0);
     open(&mut a);
     for _ in 0..3 {
         render(&mut a, &ctx, vec![]);

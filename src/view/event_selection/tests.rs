@@ -7,7 +7,7 @@ pub(crate) fn open_menu(app: &mut App) {
 }
 fn frame(app: &mut App, ctx: &egui::Context, key: egui::Key) {
     for pressed in [true, false] {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -22,8 +22,8 @@ fn frame(app: &mut App, ctx: &egui::Context, key: egui::Key) {
                 }],
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        );
+            |ui| crate::view::show(app, ui),
+        ));
     }
 }
 #[test]

@@ -29,13 +29,13 @@ fn a_press_on_a_key_follows_the_pointer_across_keys_until_released() {
     ];
     let run = |events| {
         let mut found = None;
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     let keys: Vec<_> = keys
                         .iter()
                         .map(|&(pad, rect)| {
@@ -43,7 +43,7 @@ fn a_press_on_a_key_follows_the_pointer_across_keys_until_released() {
                                 pad,
                                 ui.interact(
                                     rect,
-                                    egui::Id::new(rect.min.x as i32),
+                                    egui::Id::unique(rect.min.x as i32),
                                     egui::Sense::drag(),
                                 ),
                             )
@@ -52,7 +52,7 @@ fn a_press_on_a_key_follows_the_pointer_across_keys_until_released() {
                     found = window::pointed(ui, &keys);
                 });
             },
-        );
+        ));
         found
     };
     let (a, b, outside) = (

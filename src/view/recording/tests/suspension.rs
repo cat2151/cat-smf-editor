@@ -37,7 +37,7 @@ fn popup_keys_do_not_play_pads_or_close_the_recording_session() {
     let mut a = app();
     let c = egui::Context::default();
     open_key(&mut a, &c);
-    c.memory_mut(|m| m.open_popup(egui::Id::new("recording-popup")));
+    egui::Popup::open_id(&c, egui::Id::unique("recording-popup"));
     frame(&mut a, &c, vec![key(Key::Z, true, Modifiers::NONE)], true);
     assert!(recorder(&a).held_pads().next().is_none());
     frame(

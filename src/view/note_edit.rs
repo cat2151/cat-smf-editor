@@ -221,7 +221,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::area(
         ctx,
         crate::view::commands::Screen::Note,
-        egui::Id::new("note-edit"),
+        egui::Id::unique("note-edit"),
     )
     .fixed_pos(editing.rect.min)
     .order(egui::Order::Foreground)

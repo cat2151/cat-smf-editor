@@ -50,8 +50,8 @@ mod tests {
         assert_eq!(app.loaded.as_ref().unwrap().name, "untitled.mid");
         assert!(app.load_error.is_none());
         assert!(app.edit_style.is_none());
-        let _ = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key: Key::Escape,
@@ -62,8 +62,8 @@ mod tests {
                 }],
                 ..Default::default()
             },
-            |ctx| crate::view::show(&mut app, ctx),
-        );
+            |ui| crate::view::show(&mut app, ui),
+        ));
         press(&mut app, &ctx, Modifiers::CTRL, false);
         assert!(app.file_open_requested);
     }
@@ -96,13 +96,13 @@ mod tests {
             assert!(!app.file_open_requested);
             assert_eq!(app.missing_last_mid, Some(path));
             // A modal's first pass is invisible.
-            let _ = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
-            let output = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
+            let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
+            let output = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
             assert!(output.shapes.iter().any(|shape| {
                 matches!(&shape.shape, egui::epaint::Shape::Text(text)
                     if text.galley.text().contains("song.mid"))
             }));
-            let _ = ctx.run(
+            let _ = crate::egui_frame::headless(ctx.run_ui(
                 egui::RawInput {
                     events: vec![egui::Event::Key {
                         key,
@@ -113,8 +113,8 @@ mod tests {
                     }],
                     ..Default::default()
                 },
-                |ctx| crate::view::show(&mut app, ctx),
-            );
+                |ui| crate::view::show(&mut app, ui),
+            ));
             assert_eq!(app.missing_last_mid.is_none(), creates);
             assert_eq!(app.saved.is_untitled() && app.loaded.is_some(), creates);
             assert_eq!(app.config.navigation.close_approved, !creates);
@@ -142,13 +142,13 @@ mod tests {
                 },
             );
         }
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        );
+            |ui| crate::view::show(app, ui),
+        ));
     }
 
     #[test]

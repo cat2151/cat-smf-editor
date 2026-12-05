@@ -99,7 +99,7 @@ pub(super) fn overlay(app: &mut App, ctx: &egui::Context, maximum: f64) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::ParameterInput,
-        egui::Id::new("macro-variation-point"),
+        egui::Id::unique("macro-variation-point"),
         "Macro variation",
     )
     .collapsible(false)

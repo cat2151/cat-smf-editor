@@ -44,15 +44,15 @@ fn equal_row_matches_ui_columns() {
     let ctx = egui::Context::default();
     let mut expected = Vec::new();
     let mut actual = Vec::new();
-    let _ = ctx.run(egui::RawInput::default(), |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    let _ = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             let rect = ui.available_rect_before_wrap();
             actual = split(rect, Axis::Row, &[1.0, 1.0], ui.spacing().item_spacing.x);
             ui.columns(2, |panes| {
                 expected = panes.iter().map(|p| p.max_rect()).collect();
             });
         });
-    });
+    }));
     assert_eq!(expected.len(), 2);
     for (a, e) in actual.iter().zip(&expected) {
         assert!((a.min - e.min).length() < 1e-3, "{a:?} vs {e:?}");

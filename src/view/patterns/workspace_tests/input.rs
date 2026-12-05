@@ -23,7 +23,7 @@ fn workspace_form_invalid_ime_click_cancel_and_stale_target_are_atomic() {
         &mut a,
         &c,
         scene,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit("あ".into()))],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
     );
     key(&mut a, &c, scene, Key::Enter, Modifiers::NONE);
     assert_eq!(bytes(&a), before);
@@ -31,17 +31,17 @@ fn workspace_form_invalid_ime_click_cancel_and_stale_target_are_atomic() {
         &mut a,
         &c,
         scene,
-        vec![egui::Event::Ime(egui::ImeEvent::Disabled)],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
     );
     click(
         &mut a,
         &c,
         scene,
-        egui::Id::new(("arrangement-field", "arrangement-length")),
+        egui::Id::unique(("arrangement-field", "arrangement-length")),
     );
     key(&mut a, &c, scene, Key::A, Modifiers::CTRL);
     text(&mut a, &c, scene, "2");
-    click(&mut a, &c, scene, egui::Id::new("arrangement-confirm"));
+    click(&mut a, &c, scene, egui::Id::unique("arrangement-confirm"));
     assert!(!a.patterns.workspace.input_open());
     let collection = scene::read(&a.loaded.as_ref().unwrap().music).unwrap();
     let s = collection
@@ -85,14 +85,14 @@ fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
         &mut a,
         &c,
         song,
-        egui::Id::new((Pane::Song.title(), "query")),
+        egui::Id::unique((Pane::Song.title(), "query")),
     );
     text(&mut a, &c, song, "Pattern 1");
     frame(
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit("あ".into()))],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
     );
     key(&mut a, &c, song, Key::Enter, Modifiers::NONE);
     assert_eq!(bytes(&a), before);
@@ -100,7 +100,7 @@ fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Disabled)],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
     );
     key(&mut a, &c, song, Key::A, Modifiers::CTRL);
     text(&mut a, &c, song, "nihongo 日本語");
@@ -176,7 +176,7 @@ fn palette_pattern_arguments_start_from_the_focused_song_filter() {
         &mut a,
         &c,
         song,
-        egui::Id::new((Pane::Song.title(), "query")),
+        egui::Id::unique((Pane::Song.title(), "query")),
     );
     command(&mut a, &c, song, "pattern.structure");
     let listed = crate::view::palette::tests::listed(&mut a);

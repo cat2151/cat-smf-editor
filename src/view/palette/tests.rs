@@ -70,7 +70,7 @@ pub(crate) fn frame(a: &mut App, c: &egui::Context, mut events: Vec<egui::Event>
         })
         .collect::<Vec<_>>();
     events.extend(releases);
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -79,8 +79,8 @@ pub(crate) fn frame(a: &mut App, c: &egui::Context, mut events: Vec<egui::Event>
             events,
             ..Default::default()
         },
-        |c| super::super::show(a, c),
-    );
+        |ui| super::super::show(a, ui),
+    ));
 }
 pub(crate) fn open(a: &mut App, c: &egui::Context) {
     frame(
@@ -283,7 +283,7 @@ fn ime_enter_does_not_execute_and_repeat_or_layout_repass_does_not_duplicate() {
         &mut a,
         &c,
         vec![
-            egui::Event::Ime(egui::ImeEvent::Preedit("あ".into())),
+            egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None }),
             key(Key::Enter, Modifiers::NONE),
         ],
     );
@@ -301,16 +301,16 @@ fn ime_enter_does_not_execute_and_repeat_or_layout_repass_does_not_duplicate() {
     // Return to an exact query after the IME has finished.
     a.palette.query = name_of(&a, "view.mode");
     a.palette.selected = row_of(&mut a, "view.mode");
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_ui(
         egui::RawInput {
             events: vec![key(Key::Enter, Modifiers::NONE)],
             ..Default::default()
         },
-        |c| {
-            super::super::show(&mut a, c);
+        |ui| {
+            super::super::show(&mut a, ui);
             c.request_discard("palette execution test");
         },
-    );
+    ));
     assert!(!a.palette.is_open());
     assert!(!a.note_mode);
 }
@@ -353,11 +353,11 @@ fn application_viewport_palette_keeps_its_close_target() {
             ..Default::default()
         };
         raw.viewports.insert(viewport, Default::default());
-        let _ = c.run(raw, |c| {
+        let _ = crate::egui_frame::headless(c.run_pass(raw, |c| {
             let input = crate::view::modal::begin(a, c);
             commands::route(a, c);
             crate::view::modal::end(a, c, input);
-        });
+        }));
     };
     run(
         &mut a,

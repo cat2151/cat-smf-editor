@@ -4,12 +4,12 @@ use super::*;
 /// The list rectangle and the "+" button rectangle in a Song window of `height`.
 fn layout(height: f32) -> (App, egui::Context, egui::Rect, egui::Rect) {
     let (mut a, c, _, _, _) = verification_song();
-    c.style_mut(|style| style.spacing.scroll.floating = false);
+    c.global_style_mut(|style| style.spacing.scroll.floating = false);
     let geometry = [460.0, 520.0, 760.0, height];
     a.patterns.workspace.song_cell.opened = Some(geometry);
     c.data_mut(|d| {
         d.insert_temp(
-            egui::Id::new(("window-geometry", Pane::Song.viewport())),
+            egui::Id::unique(("window-geometry", Pane::Song.viewport())),
             geometry,
         )
     });
@@ -17,7 +17,7 @@ fn layout(height: f32) -> (App, egui::Context, egui::Rect, egui::Rect) {
         frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
     }
     let rect = |id: &str| {
-        c.data(|d| d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), id))))
+        c.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), id))))
             .unwrap()
     };
     let (list, plus) = (rect("parts-list"), rect("new-pattern"));
@@ -42,7 +42,7 @@ fn the_pattern_list_shows_its_scroll_bar_with_few_patterns() {
     let (_, c, list, _) = layout(800.0);
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                 "workspace-shapes",
                 Pane::Song.viewport(),
             )))

@@ -120,7 +120,7 @@ pub(crate) fn show_note_error(app: &mut App, ctx: &egui::Context) {
         return;
     }
     let mut close = false;
-    crate::view::presentation::modal(ctx, egui::Id::new("no-notes-program-error")).show(
+    crate::view::presentation::modal(ctx, egui::Id::unique("no-notes-program-error")).show(
         ctx,
         |ui| {
             ui.heading("音色を指定できません");

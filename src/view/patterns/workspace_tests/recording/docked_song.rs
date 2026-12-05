@@ -53,7 +53,7 @@ row = [{ view = "event_list" }, { view = "song" }]
         (Pane::Song.viewport(), [460.0, 520.0, 760.0, 520.0]),
         (window::viewport(0), [1920.0, 0.0, 1600.0, 900.0]),
     ] {
-        c.data_mut(|d| d.insert_temp(egui::Id::new(("window-geometry", id)), rect));
+        c.data_mut(|d| d.insert_temp(egui::Id::unique(("window-geometry", id)), rect));
     }
     (a, c)
 }

@@ -85,7 +85,7 @@ fn both_swing_controls_hide_disabled_amount_without_moving_the_steps() {
     for mut app in [drums, kit] {
         let is_kit = super::kit::active(&app);
         let c = egui::Context::default();
-        c.style_mut(|s| s.animation_time = 0.0);
+        c.global_style_mut(|s| s.animation_time = 0.0);
         let mut baseline = None;
         for enabled in [false, true, false] {
             if baseline.is_some() {
@@ -95,7 +95,7 @@ fn both_swing_controls_hide_disabled_amount_without_moving_the_steps() {
             }
             let mut output = Default::default();
             for _ in 0..3 {
-                output = c.run(
+                output = crate::egui_frame::headless(c.run_pass(
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -104,7 +104,7 @@ fn both_swing_controls_hide_disabled_amount_without_moving_the_steps() {
                         ..Default::default()
                     },
                     |ctx| super::show(&mut app, ctx),
-                );
+                ));
             }
             assert_eq!(
                 output.shapes.iter().any(|s| matches!(&s.shape,
@@ -114,12 +114,12 @@ fn both_swing_controls_hide_disabled_amount_without_moving_the_steps() {
             );
             let rect = if is_kit {
                 c.data(|d| {
-                    d.get_temp::<egui::Rect>(egui::Id::new(("kit-cell", 0u8, 0usize)))
+                    d.get_temp::<egui::Rect>(egui::Id::unique(("kit-cell", 0u8, 0usize)))
                         .unwrap()
                 })
             } else {
                 c.data(|d| {
-                    d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+                    d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                         "drum-grid-bounds",
                     ))
                 })
@@ -139,10 +139,10 @@ fn every_grid_draws_gray_boundaries_every_four_steps() {
     let melody = super::melody_tests::fixture();
     for mut app in [drums, kit, melody] {
         let ctx = egui::Context::default();
-        ctx.style_mut(|s| s.animation_time = 0.0);
+        ctx.global_style_mut(|s| s.animation_time = 0.0);
         let mut output = Default::default();
         for _ in 0..3 {
-            output = ctx.run(
+            output = crate::egui_frame::headless(ctx.run_pass(
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -151,7 +151,7 @@ fn every_grid_draws_gray_boundaries_every_four_steps() {
                     ..Default::default()
                 },
                 |ctx| super::show(&mut app, ctx),
-            );
+            ));
         }
         let lines: Vec<_> = output
             .shapes
@@ -178,13 +178,13 @@ fn muted_rows_have_identical_hit_empty_step_and_name_colors() {
     let mut kit = super::kit_edit_tests::fixture(4);
     super::open(&mut kit);
     let initial = egui::Context::default();
-    let _ = initial.run(Default::default(), |ctx| super::show(&mut kit, ctx));
+    let _ = crate::egui_frame::headless(initial.run_pass(Default::default(), |ctx| super::show(&mut kit, ctx)));
     super::tests::press(&mut kit, &initial, Key::F);
     let mut colors = Vec::new();
     for mut app in [drums, kit] {
         let is_kit = super::kit::active(&app);
         let ctx = egui::Context::default();
-        ctx.style_mut(|s| s.animation_time = 0.0);
+        ctx.global_style_mut(|s| s.animation_time = 0.0);
         let mut cases = Vec::new();
         for muted in [false, true] {
             if muted {
@@ -192,7 +192,7 @@ fn muted_rows_have_identical_hit_empty_step_and_name_colors() {
             }
             let mut output = Default::default();
             for _ in 0..3 {
-                output = ctx.run(
+                output = crate::egui_frame::headless(ctx.run_pass(
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -201,18 +201,18 @@ fn muted_rows_have_identical_hit_empty_step_and_name_colors() {
                         ..Default::default()
                     },
                     |ctx| super::show(&mut app, ctx),
-                );
+                ));
             }
             let fills: Vec<_> = (0..2)
                 .map(|step| {
                     let rect = if is_kit {
                         ctx.data(|d| {
-                            d.get_temp::<egui::Rect>(egui::Id::new(("kit-cell", 0u8, step)))
+                            d.get_temp::<egui::Rect>(egui::Id::unique(("kit-cell", 0u8, step)))
                                 .unwrap()
                         })
                     } else {
                         ctx.data(|d| {
-                            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+                            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                                 "drum-grid-bounds",
                             ))
                             .unwrap()

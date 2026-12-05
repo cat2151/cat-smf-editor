@@ -45,7 +45,7 @@ fn restores_empty_beat_and_track_and_reveals_it_without_audition() {
     assert!(restored.reveal_cursor);
     assert!(!restored.reset_scroll);
     let ctx = eframe::egui::Context::default();
-    let output = ctx.run(
+    let output = crate::egui_frame::headless(ctx.run_ui(
         eframe::egui::RawInput {
             screen_rect: Some(eframe::egui::Rect::from_min_size(
                 eframe::egui::Pos2::ZERO,
@@ -53,8 +53,8 @@ fn restores_empty_beat_and_track_and_reveals_it_without_audition() {
             )),
             ..Default::default()
         },
-        |ctx| crate::view::show(&mut restored, ctx),
-    );
+        |ui| crate::view::show(&mut restored, ui),
+    ));
     assert!(output.shapes.iter().any(|s| matches!(&s.shape, eframe::egui::epaint::Shape::Text(t) if t.galley.text().trim() == "21")));
 }
 

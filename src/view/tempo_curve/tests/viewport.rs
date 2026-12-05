@@ -224,9 +224,10 @@ fn zoom_zone_drags_fit_the_selected_range_but_content_wheel_scrolls_time() {
                 assert!((factor - 2.25).abs() < 0.001);
                 let selected_start = (scroll + width * 0.2) / 0.2;
                 let scale = (next[1].0.x - next[0].0.x) / 960.0;
+                // Egui's scroll area moves its contents by whole pixels.
                 assert!(
                     (next[0].0.x + selected_start * scale - (panel.left() + width * 0.05)).abs()
-                        < 0.1
+                        <= 0.5
                 );
                 assert_eq!(axis, None);
             } else {

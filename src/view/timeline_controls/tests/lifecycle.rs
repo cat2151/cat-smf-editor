@@ -3,7 +3,7 @@ use egui::PointerButton::Primary;
 
 fn scroll(f: &Fixture) -> f32 {
     f.ctx
-        .data(|d| d.get_temp::<Snapshot>(egui::Id::new((f.screen, "snapshot"))))
+        .data(|d| d.get_temp::<Snapshot>(egui::Id::unique((f.screen, "snapshot"))))
         .unwrap()
         .scroll
 }

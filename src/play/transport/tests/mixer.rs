@@ -56,17 +56,17 @@ fn esc_and_clicks_move_keys_between_mixer_and_views() {
     let mut app = fixture();
     let ctx = egui::Context::default();
     render(&mut app, &ctx, Some(egui::Key::M));
-    ctx.memory_mut(|memory| memory.request_focus(egui::Id::new("focused-mixer-fader")));
+    ctx.memory_mut(|memory| memory.request_focus(egui::Id::unique("focused-mixer-fader")));
     render(&mut app, &ctx, Some(egui::Key::Escape));
     assert!(app.playback.mixer_open);
-    assert!(!ctx.wants_keyboard_input());
+    assert!(!ctx.egui_wants_keyboard_input());
     render(&mut app, &ctx, Some(egui::Key::P));
     assert!(app.playback.open);
     render(&mut app, &ctx, Some(egui::Key::Escape));
     assert!(!app.playback.open);
     assert!(app.playback.mixer_open);
     let mixer = ctx
-        .memory(|memory| memory.area_rect(egui::Id::new("Mixer (m)")))
+        .memory(|memory| memory.area_rect(egui::Id::unique("Mixer (m)")))
         .unwrap();
     click(&mut app, &ctx, mixer.center());
     assert!(app.playback.mixer_focused());
@@ -78,7 +78,7 @@ fn esc_and_clicks_move_keys_between_mixer_and_views() {
 
 fn click(app: &mut crate::app::App, ctx: &egui::Context, pos: egui::Pos2) {
     for pressed in [true, false] {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -95,8 +95,8 @@ fn click(app: &mut crate::app::App, ctx: &egui::Context, pos: egui::Pos2) {
                 ],
                 ..Default::default()
             },
-            |ctx| view::show(app, ctx),
-        );
+            |ui| view::show(app, ui),
+        ));
     }
 }
 
@@ -122,8 +122,8 @@ fn mixer_db_shortcuts_clamp_and_change_only_the_selected_track_without_restartin
     );
     assert_eq!(app.audition.gain(0), 1.0);
     // Mixer shortcuts must still work when a clicked fader owns keyboard focus.
-    ctx.memory_mut(|memory| memory.request_focus(egui::Id::new("focused-mixer-fader")));
-    assert!(ctx.wants_keyboard_input());
+    ctx.memory_mut(|memory| memory.request_focus(egui::Id::unique("focused-mixer-fader")));
+    assert!(ctx.egui_wants_keyboard_input());
     for _ in 0..20 {
         render(&mut app, &ctx, Some(egui::Key::ArrowDown));
     }
@@ -157,7 +157,7 @@ fn mixer_draws_track_columns_with_db_scale_above_the_values() {
     crate::play::mixer::open(&mut app);
     let ctx = egui::Context::default();
     let mut render_mixer = || {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -166,7 +166,7 @@ fn mixer_draws_track_columns_with_db_scale_above_the_values() {
                 ..Default::default()
             },
             |ctx| crate::play::mixer::show(&mut app, ctx),
-        )
+        ))
     };
     render_mixer();
     let output = render_mixer();

@@ -61,7 +61,7 @@ fn guide_chords_keep_spelling_and_tick_coordinates_with_no_notes() {
     assert!(layout.size.x >= 1920.0 * layout.scale + crate::view::piano_roll::PX_PER_QUARTER);
     let c = egui::Context::default();
     let draw = |scale: f32, left: f32| {
-        c.run(
+        crate::egui_frame::headless(c.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -69,8 +69,8 @@ fn guide_chords_keep_spelling_and_tick_coordinates_with_no_notes() {
                 )),
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     show_music(
                         ui,
                         &music,
@@ -80,7 +80,7 @@ fn guide_chords_keep_spelling_and_tick_coordinates_with_no_notes() {
                     );
                 });
             },
-        )
+        ))
     };
     let first = draw(0.1, 20.0);
     assert_eq!(positions(&first, "Isus4").len(), 1);
@@ -108,11 +108,11 @@ fn guide_chords_do_not_appear_on_raw_sources_or_local_projections() {
     let mut a = app(music);
     let c = egui::Context::default();
     let draw = |loaded: &crate::app::Loaded, track| {
-        c.run(egui::RawInput::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        crate::egui_frame::headless(c.run_ui(egui::RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 show(ui, loaded, track, &Store::default(), ui.max_rect(), 0.1);
             });
-        })
+        }))
     };
     assert_eq!(
         positions(&draw(a.loaded.as_ref().unwrap(), 0), "Isus4").len(),
@@ -163,7 +163,7 @@ fn annotations_follow_tick_scale_scroll_and_visibility() {
             meta_text_visible: visible,
             ..Store::default()
         };
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -171,8 +171,8 @@ fn annotations_follow_tick_scale_scroll_and_visibility() {
                 )),
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     let _ = show(
                         ui,
                         loaded,
@@ -183,7 +183,7 @@ fn annotations_follow_tick_scale_scroll_and_visibility() {
                     );
                 });
             },
-        )
+        ))
     };
     let first = positions(&draw(0.2, 20.0, true), "Fermata")[0];
     let zoomed = positions(&draw(0.4, 20.0, true), "Fermata")[0];

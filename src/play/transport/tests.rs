@@ -44,7 +44,7 @@ fn render(
     ctx: &egui::Context,
     key: Option<egui::Key>,
 ) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -72,8 +72,8 @@ fn render(
                 .unwrap_or_default(),
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 #[test]

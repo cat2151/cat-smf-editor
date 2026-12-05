@@ -7,7 +7,7 @@ fn frame(a: &mut App, c: &egui::Context, id: egui::ViewportId, events: Vec<egui:
     let root = if id == egui::ViewportId::ROOT {
         events
     } else {
-        c.data_mut(|d| d.insert_temp(egui::Id::new(("workspace-input", id)), events));
+        c.data_mut(|d| d.insert_temp(egui::Id::unique(("workspace-input", id)), events));
         vec![]
     };
     let mut input = egui::RawInput {
@@ -25,7 +25,7 @@ fn frame(a: &mut App, c: &egui::Context, id: egui::ViewportId, events: Vec<egui:
             ..Default::default()
         },
     );
-    let _ = c.run(input, |ctx| crate::view::show(a, ctx));
+    let _ = crate::egui_frame::headless(c.run_ui(input, |ui| crate::view::show(a, ui)));
 }
 fn key(a: &mut App, c: &egui::Context, id: egui::ViewportId, k: Key, m: Modifiers) {
     let events = [true, false]
@@ -57,15 +57,15 @@ fn edit_button(a: &mut App, c: &egui::Context) -> Option<egui::Rect> {
         a,
         c,
         song,
-        egui::Id::new((Pane::Song.title(), "beacon-edit")),
+        egui::Id::unique((Pane::Song.title(), "beacon-edit")),
     )
 }
 fn drum_beat(a: &mut App, c: &egui::Context) -> Option<egui::Rect> {
-    shown(a, c, egui::ViewportId::ROOT, egui::Id::new("drum-beacon"))
+    shown(a, c, egui::ViewportId::ROOT, egui::Id::unique("drum-beacon"))
 }
 fn place(a: &mut App, c: &egui::Context) -> Option<(egui::Rect, egui::Rect)> {
     let song = Pane::Song.viewport();
-    shown(a, c, song, egui::Id::new("song-beacon-place"))
+    shown(a, c, song, egui::Id::unique("song-beacon-place"))
 }
 fn click(a: &mut App, c: &egui::Context, id: egui::ViewportId, pos: egui::Pos2) {
     for pressed in [true, false] {
@@ -105,7 +105,7 @@ fn first_drum() -> (App, egui::Context) {
     let mut a = crate::view::tests::app(cat_smf_editor::edit::tracks::new_song());
     let c = super::workspace_tests::context();
     library::initialize_with(&mut a, true, drum_patch()).unwrap();
-    let _ = c.run(Default::default(), |ctx| library::input(&mut a, ctx));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |ctx| library::input(&mut a, ctx)));
     frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
     assert!(crate::view::drums::is_open(&a));
     (a, c)
@@ -137,7 +137,7 @@ fn first_drum_pattern_glows_edit_then_beat_then_placement() {
     let (card, cell) = place(&mut a, &c).expect("drag from the pattern to lane 1 meas. 1");
     let first = c
         .data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "cell", 0usize, 1u64)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "cell", 0usize, 1u64)))
         })
         .unwrap();
     assert_eq!(cell, first);

@@ -47,7 +47,7 @@ fn initial_containers_save_restart_and_render_pattern_scene_song() {
     .unwrap();
     library::create(&mut a, None).unwrap();
     let ctx = egui::Context::default();
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key: egui::Key::Enter,
@@ -59,7 +59,7 @@ fn initial_containers_save_restart_and_render_pattern_scene_song() {
             ..Default::default()
         },
         |ctx| crate::view::commands::route(&mut a, ctx),
-    );
+    ));
     assert!(!a.patterns.confirming_creation(), "{:?}", a.patterns.error);
     let saw = a.patterns.selected.unwrap();
     let c = Catalog::read(&a.loaded.as_ref().unwrap().music).unwrap();

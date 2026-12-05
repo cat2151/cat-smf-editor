@@ -67,7 +67,7 @@ pub(crate) fn frame(
     ctx: &egui::Context,
     events: Vec<egui::Event>,
 ) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -76,8 +76,8 @@ pub(crate) fn frame(
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 pub(crate) fn press(
@@ -329,7 +329,7 @@ fn growing_chain_expands_the_dialog_before_scrolling() {
         }
         let (content, rect, offset) = ctx
             .data(|d| {
-                d.get_temp::<(egui::Vec2, egui::Rect, egui::Vec2)>(egui::Id::new(
+                d.get_temp::<(egui::Vec2, egui::Rect, egui::Vec2)>(egui::Id::unique(
                     "effect-chain-scroll",
                 ))
             })

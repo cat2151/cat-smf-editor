@@ -123,8 +123,8 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
     for e in &events {
         if let egui::Event::Ime(e) = e {
             match e {
-                egui::ImeEvent::Preedit(s) => d.composing = !s.is_empty(),
-                egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => d.composing = false,
+                egui::ImeEvent::Preedit { text: s, .. } => d.composing = !s.is_empty(),
+                egui::ImeEvent::Commit(_) => d.composing = false,
                 _ => {}
             }
         }
@@ -141,12 +141,12 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
             confirm |= *key == Key::Enter;
             cancel |= *key == Key::Escape;
             if *key == Key::ArrowDown
-                && ctx.memory(|m| m.focused() == Some(egui::Id::new("arrangement-query")))
+                && ctx.memory(|m| m.focused() == Some(egui::Id::unique("arrangement-query")))
             {
                 d.selected = d.selected.saturating_add(1);
             }
             if *key == Key::ArrowUp
-                && ctx.memory(|m| m.focused() == Some(egui::Id::new("arrangement-query")))
+                && ctx.memory(|m| m.focused() == Some(egui::Id::unique("arrangement-query")))
             {
                 d.selected = d.selected.saturating_sub(1);
             }
@@ -182,7 +182,7 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
         .filter(|(_, name)| d.search.matches_text(name))
         .collect::<Vec<_>>();
     let mut ready = true;
-    crate::view::presentation::modal(ctx, egui::Id::new("arrangement-input")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("arrangement-input")).show(ctx, |ui| {
         ui.set_width(400.0);
         ui.heading(match d.purpose {
             Purpose::Create => "Create scene",
@@ -196,18 +196,18 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
             ] {
                 ui.label(label);
                 if d.fresh && id == "arrangement-name" {
-                    ctx.memory_mut(|m| m.request_focus(egui::Id::new(id)));
+                    ctx.memory_mut(|m| m.request_focus(egui::Id::unique(id)));
                 }
-                let r = ui.add(egui::TextEdit::singleline(value).id(egui::Id::new(id)));
+                let r = ui.add(egui::TextEdit::singleline(value).id(egui::Id::unique(id)));
                 #[cfg(test)]
-                ctx.data_mut(|d| d.insert_temp(egui::Id::new(("arrangement-field", id)), r.rect));
+                ctx.data_mut(|d| d.insert_temp(egui::Id::unique(("arrangement-field", id)), r.rect));
                 if d.fresh && id == "arrangement-name" {
                     r.request_focus();
                 }
             }
         } else if d.purpose == Purpose::ResizeScene {
             ui.label("Measures (4/4 3/4)");
-            let id = egui::Id::new("arrangement-length");
+            let id = egui::Id::unique("arrangement-length");
             ready = ui.is_enabled() && ctx.memory(|m| m.allows_interaction(ui.layer_id()));
             if d.fresh {
                 // The modal's first sizing pass disables widgets and drops focus.
@@ -228,10 +228,10 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
         } else {
             ui.label("Scene");
             if d.fresh {
-                ctx.memory_mut(|m| m.request_focus(egui::Id::new("arrangement-query")));
+                ctx.memory_mut(|m| m.request_focus(egui::Id::unique("arrangement-query")));
             }
             let r = ui.add(
-                egui::TextEdit::singleline(&mut d.query).id(egui::Id::new("arrangement-query")),
+                egui::TextEdit::singleline(&mut d.query).id(egui::Id::unique("arrangement-query")),
             );
             if d.fresh {
                 r.request_focus();
@@ -246,8 +246,8 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
             }
             d.selected = d.selected.min(candidates.len().saturating_sub(1));
             egui::ScrollArea::vertical()
-                .drag_to_scroll(false)
-                .max_height((ctx.screen_rect().height() - 130.0).clamp(40.0, 200.0))
+                .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
+                .max_height((ctx.content_rect().height() - 130.0).clamp(40.0, 200.0))
                 .show(ui, |ui| {
                     for (i, (part, label)) in candidates.iter().enumerate() {
                         if ui.selectable_label(i == d.selected, label).clicked() {
@@ -275,7 +275,7 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
         });
         confirm |= r.clicked();
         #[cfg(test)]
-        ctx.data_mut(|data| data.insert_temp(egui::Id::new("arrangement-confirm"), r.rect));
+        ctx.data_mut(|data| data.insert_temp(egui::Id::unique("arrangement-confirm"), r.rect));
     });
     d.fresh &= !ready;
     if confirm {

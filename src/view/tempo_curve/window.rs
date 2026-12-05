@@ -8,7 +8,7 @@ pub(super) fn window(ctx: &egui::Context, maximized: bool) -> egui::Window<'stat
     let window = crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Timeline,
-        egui::Id::new(if maximized {
+        egui::Id::unique(if maximized {
             "tempo-curve-maximized"
         } else {
             "Tempo curve"
@@ -19,8 +19,8 @@ pub(super) fn window(ctx: &egui::Context, maximized: bool) -> egui::Window<'stat
     if maximized {
         window
             .title_bar(false)
-            .frame(egui::Frame::NONE.fill(ctx.style().visuals.window_fill()))
-            .fixed_rect(ctx.screen_rect())
+            .frame(egui::Frame::NONE.fill(ctx.global_style().visuals.window_fill()))
+            .fixed_rect(ctx.content_rect())
     } else {
         window.default_size([900.0, 480.0]).min_height(180.0)
     }
@@ -36,7 +36,7 @@ mod tests {
         for size in [egui::vec2(1500.0, 900.0), egui::vec2(1100.0, 700.0)] {
             let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
             for _ in 0..3 {
-                let _ = ctx.run(
+                let _ = crate::egui_frame::headless(ctx.run_pass(
                     egui::RawInput {
                         screen_rect: Some(screen),
                         ..Default::default()
@@ -49,7 +49,7 @@ mod tests {
                             .unwrap();
                         assert_eq!(shown.response.rect, screen);
                     },
-                );
+                ));
             }
         }
     }

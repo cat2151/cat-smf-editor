@@ -28,19 +28,19 @@ fn modal_consumes_score_shortcuts_without_opening_windows_or_audio() {
         }],
         ..Default::default()
     };
-    let _ = ctx.run(input, |ctx| {
+    let _ = crate::egui_frame::headless(ctx.run_pass(input, |ctx| {
         show(&mut app, ctx);
         assert!(ctx.input(|i| i
             .events
             .iter()
             .all(|e| !matches!(e, egui::Event::Key { .. }))));
-    });
+    }));
     assert!(app.layer_editor.open);
     assert!(app.player_selection.resident.is_none());
 }
 
 fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -50,7 +50,7 @@ fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::
             ..Default::default()
         },
         |ctx| show(app, ctx),
-    )
+    ))
 }
 
 fn click_text(app: &mut App, ctx: &egui::Context, label: &str) {

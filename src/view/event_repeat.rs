@@ -104,10 +104,10 @@ pub(super) fn rows(
     let rect = output.inner_rect;
     let response = ui.interact(
         rect,
-        ui.id().with(("event-repeat", generation, track)),
+        ui.scope_id().with(("event-repeat", generation, track)),
         egui::Sense::hover(),
     );
-    let top = rect.top() - output.state.offset.y;
+    let top = rect.top() - output.state.clamped_offset().y;
     let tick = |pos: egui::Pos2| {
         let row = ((pos.y.clamp(rect.top(), rect.bottom()) - top) / stride).max(0.0) as usize;
         crate::cursor::split::row_tick_loaded(loaded, note_mode, track, row.min(count - 1))

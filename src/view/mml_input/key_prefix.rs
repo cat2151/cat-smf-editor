@@ -16,7 +16,7 @@ pub(super) fn apply(ctx: &egui::Context, buffer: &mut String, key: Option<&str>)
         if let Some(mut range) = state.cursor.char_range() {
             range.primary.index += offset;
             range.secondary.index += offset;
-            cursor = range.primary.index;
+            cursor = range.primary.index.0;
             state.cursor.set_char_range(Some(range));
         }
         state.store(ctx, id);

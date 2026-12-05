@@ -234,10 +234,10 @@ fn the_editor_windows_stay_usable_while_the_keyboard_is_open() {
     key(&mut a, &c, song, Key::Escape, Modifiers::NONE);
     assert!(!a.palette.is_open() && a.patterns.recording.is_open());
     // Shift+R again brings the open keyboard forward instead of a second one.
-    c.data_mut(|d| d.remove::<bool>(egui::Id::new(("workspace-focus", keyboard))));
+    c.data_mut(|d| d.remove::<bool>(egui::Id::unique(("workspace-focus", keyboard))));
     key(&mut a, &c, song, Key::R, Modifiers::SHIFT);
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-focus", keyboard))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", keyboard))))
         .unwrap_or(false));
     // The editor edits while the keyboard is open.
     focus(&c, egui::ViewportId::ROOT);

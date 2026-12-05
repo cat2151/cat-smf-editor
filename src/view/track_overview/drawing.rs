@@ -176,7 +176,7 @@ pub(super) fn placement(ctx: &egui::Context, maximized: bool) -> egui::Window<'s
     let window = crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Overview,
-        egui::Id::new(if maximized {
+        egui::Id::unique(if maximized {
             "track-overview-maximized"
         } else {
             "Track Overview"
@@ -187,8 +187,8 @@ pub(super) fn placement(ctx: &egui::Context, maximized: bool) -> egui::Window<'s
     if maximized {
         window
             .title_bar(false)
-            .frame(egui::Frame::NONE.fill(ctx.style().visuals.window_fill()))
-            .fixed_rect(ctx.screen_rect())
+            .frame(egui::Frame::NONE.fill(ctx.global_style().visuals.window_fill()))
+            .fixed_rect(ctx.content_rect())
     } else {
         window.default_size([900.0, 480.0]).min_height(180.0)
     }

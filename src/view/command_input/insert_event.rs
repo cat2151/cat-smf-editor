@@ -96,8 +96,8 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
         for event in &events {
             if let egui::Event::Ime(event) = event {
                 match event {
-                    egui::ImeEvent::Preedit(text) => state.composing = !text.is_empty(),
-                    egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => state.composing = false,
+                    egui::ImeEvent::Preedit { text, .. } => state.composing = !text.is_empty(),
+                    egui::ImeEvent::Commit(_) => state.composing = false,
                     _ => {}
                 }
             }
@@ -157,14 +157,14 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
             super::clear(ctx);
         }
     }
-    crate::view::presentation::modal(ctx, egui::Id::new("insert-event"))
+    crate::view::presentation::modal(ctx, egui::Id::unique("insert-event"))
         .area(
-            egui::Modal::default_area(egui::Id::new("insert-event"))
+            egui::Modal::default_area(egui::Id::unique("insert-event"))
                 .anchor(egui::Align2::CENTER_TOP, [0.0, 8.0]),
         )
         .show(ctx, |ui| {
-            ui.set_width(320.0_f32.min((ctx.screen_rect().width() - 48.0).max(1.0)));
-            let id = egui::Id::new(("insert-event-input", state.kind));
+            ui.set_width(320.0_f32.min((ctx.content_rect().width() - 48.0).max(1.0)));
+            let id = egui::Id::unique(("insert-event-input", state.kind));
             ctx.memory_mut(|m| m.request_focus(id));
             let response = ui.add(
                 egui::TextEdit::singleline(&mut state.query)

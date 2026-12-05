@@ -11,7 +11,7 @@ fn placing(views: &str) -> crate::store::layout::Spec {
 }
 
 fn opened(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+    c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
         .is_some()
 }
 

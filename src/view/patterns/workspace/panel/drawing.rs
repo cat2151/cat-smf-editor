@@ -45,7 +45,7 @@ pub(super) fn place_beacon(ui: &egui::Ui, card: egui::Rect, target: egui::Rect, 
     let stroke = crate::view::patterns::beacon::stroke(ui.ctx());
     let painter = ui.ctx().layer_painter(egui::LayerId::new(
         egui::Order::Foreground,
-        egui::Id::new("song-beacon"),
+        egui::Id::unique("song-beacon"),
     ));
     crate::view::patterns::beacon::frame(&painter, if cells { target } else { card }, stroke);
     let from = card.center_top() - egui::vec2(0.0, 4.0);
@@ -53,7 +53,7 @@ pub(super) fn place_beacon(ui: &egui::Ui, card: egui::Rect, target: egui::Rect, 
     painter.arrow(from, to - from, stroke);
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new("song-beacon-place"), (card, target)));
+        .data_mut(|d| d.insert_temp(egui::Id::unique("song-beacon-place"), (card, target)));
 }
 pub(super) enum Discard {
     Placement(Placed),
@@ -77,7 +77,7 @@ pub(super) fn trash(ui: &mut egui::Ui, p: Pane) -> Option<Discard> {
     });
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new((p.title(), "trash")), r.rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique((p.title(), "trash")), r.rect));
     let r = r.on_hover_text(if p == Pane::Song {
         "配置解除 / 候補pattern削除 (Shift+Delete)"
     } else {

@@ -8,7 +8,7 @@ fn frame(
     events: Vec<egui::Event>,
 ) -> Option<Action> {
     let mut action = None;
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             time: Some(time),
             events,
@@ -18,8 +18,8 @@ fn frame(
             )),
             ..Default::default()
         },
-        |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 action = row(
                     ui,
                     egui::Rect::from_min_size(egui::pos2(10.0, 20.0), egui::vec2(1000.0, 24.0)),
@@ -30,7 +30,7 @@ fn frame(
                 .or(action);
             });
         },
-    );
+    ));
     action
 }
 

@@ -124,10 +124,14 @@ pub(crate) fn row(ui: &mut egui::Ui, cells: &[&str], style: RowStyle<'_>) -> Row
     let mut rects = Vec::with_capacity(cells.len());
     let height = ui.text_style_height(&egui::TextStyle::Body) + 2.0;
     if !pitches.is_empty() {
-        // Painted before the cells so their text stays on top.
+        // Painted before the cells so their text stays on top; centered on the row like its text.
+        let top = ui.cursor().min.y + (ui.spacing().interact_size.y - height).max(0.0) * 0.5;
         crate::view::pitch_keyboard::backdrop(
             ui,
-            egui::Rect::from_min_size(ui.cursor().min, egui::vec2(500.0, height)),
+            egui::Rect::from_min_size(
+                egui::pos2(ui.cursor().min.x, top),
+                egui::vec2(500.0, height),
+            ),
             pitches,
             pitch_range.unwrap_or((pitches[0].0, pitches[0].0)),
             key,
@@ -262,7 +266,7 @@ pub(crate) const RAW_COLUMN: usize = 4;
 /// Half a monospace character between raw columns.
 pub(crate) fn raw_spacing(ui: &egui::Ui) -> f32 {
     let font = egui::TextStyle::Monospace.resolve(ui.style());
-    ui.fonts(|fonts| fonts.glyph_width(&font, '0')) * 0.5
+    ui.fonts_mut(|fonts| fonts.glyph_width(&font, '0')) * 0.5
 }
 
 /// Blinking label on the start row: playback is requested but no audio has rendered yet.

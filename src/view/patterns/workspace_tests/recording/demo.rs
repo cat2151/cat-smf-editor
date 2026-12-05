@@ -17,16 +17,16 @@ fn analysis_window() -> egui::ViewportId {
 }
 
 fn builder(c: &egui::Context, id: egui::ViewportId) -> Option<egui::ViewportBuilder> {
-    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
 }
 
 fn visible(c: &egui::Context, id: egui::ViewportId) -> Option<bool> {
-    c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", id))))
+    c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", id))))
 }
 
 /// `id` (a `Pad` or a `(title, "transport")` pair) was drawn since the last call.
-fn drawn(c: &egui::Context, id: impl std::hash::Hash) -> bool {
-    let id = egui::Id::new(id);
+fn drawn(c: &egui::Context, id: impl std::hash::Hash + std::fmt::Debug) -> bool {
+    let id = egui::Id::unique(id);
     c.data_mut(|d| {
         let seen = d.get_temp::<egui::Rect>(id).is_some();
         d.remove::<egui::Rect>(id);
@@ -44,7 +44,7 @@ fn pads_drawn(c: &egui::Context) -> bool {
 
 fn plots(c: &egui::Context, id: egui::ViewportId) -> usize {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
     .iter()

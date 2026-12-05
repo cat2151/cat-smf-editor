@@ -36,8 +36,8 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
         for event in &events {
             if let egui::Event::Ime(event) = event {
                 match event {
-                    egui::ImeEvent::Preedit(text) => state.composing = !text.is_empty(),
-                    egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => state.composing = false,
+                    egui::ImeEvent::Preedit { text, .. } => state.composing = !text.is_empty(),
+                    egui::ImeEvent::Commit(_) => state.composing = false,
                     _ => {}
                 }
             }
@@ -79,9 +79,9 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
     if !fresh {
         super::clear(ctx);
     }
-    crate::view::presentation::modal(ctx, egui::Id::new("external-editor-input")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("external-editor-input")).show(ctx, |ui| {
         ui.heading("外部テキストエディタ");
-        let id = egui::Id::new("external-editor-path");
+        let id = egui::Id::unique("external-editor-path");
         ctx.memory_mut(|m| m.request_focus(id));
         let response = ui.add(
             egui::TextEdit::singleline(&mut state.query)

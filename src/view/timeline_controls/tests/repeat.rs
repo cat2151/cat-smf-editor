@@ -96,7 +96,7 @@ fn markers(f: &Fixture) -> (f32, f32, (u64, u64)) {
         Screen::TrackOverview => {
             let pane = f
                 .ctx
-                .read_response(egui::Id::new(("track-overview-pane", 1)))
+                .read_response(egui::Id::unique(("track-overview-pane", 1)))
                 .unwrap()
                 .rect;
             let r = f
@@ -142,7 +142,7 @@ fn markers(f: &Fixture) -> (f32, f32, (u64, u64)) {
         Screen::Song => {
             let cell = |measure| {
                 f.ctx.data(|d| {
-                    d.get_temp::<egui::Rect>(egui::Id::new((
+                    d.get_temp::<egui::Rect>(egui::Id::unique((
                         crate::view::patterns::workspace::Pane::Song.title(),
                         "cell",
                         0usize,
@@ -180,7 +180,7 @@ fn every_repeat_adapter_uses_drawn_markers_after_zoom_and_scroll() {
         let row = f.rect("repeat");
         f.frame(vec![
             egui::Event::PointerMoved(row.center() + egui::vec2(0.0, 60.0)),
-            egui::Event::MouseWheel {
+            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(-20.0, 0.0),
                 modifiers: Default::default(),

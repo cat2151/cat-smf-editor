@@ -23,13 +23,13 @@ column = [{views}]
 
 /// `id` showed a window of its own since the last call.
 fn opened(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
         .is_some()
 }
 
 /// The transport button of `p` was drawn since the last call.
 fn drawn(c: &egui::Context, p: Pane) -> bool {
-    let id = egui::Id::new((p.title(), "transport"));
+    let id = egui::Id::unique((p.title(), "transport"));
     c.data_mut(|d| {
         let seen = d.get_temp::<egui::Rect>(id).is_some();
         d.remove::<egui::Rect>(id);
@@ -83,7 +83,7 @@ fn taking_the_scene_out_of_the_layout_brings_its_window_back() {
     assert!(opened(&c, Pane::Scene.viewport()));
     assert!(drawn(&c, Pane::Scene));
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", Pane::Scene.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Scene.viewport()))))
         .unwrap_or(false));
 }
 
@@ -202,7 +202,7 @@ fn a_dialog_opened_in_the_scene_pane_holds_its_dock_window() {
         Some(ViewKind::Scene)
     );
     frame(&mut a, &c, dock(), vec![]);
-    let field = egui::Id::new(("arrangement-field", "arrangement-name"));
+    let field = egui::Id::unique(("arrangement-field", "arrangement-name"));
     assert!(c.data(|d| d.get_temp::<egui::Rect>(field)).is_some());
     assert!(!opened(&c, Pane::Scene.viewport()));
     // Neither a key nor a press reaches the mixer below.

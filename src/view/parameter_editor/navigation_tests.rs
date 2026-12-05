@@ -2,7 +2,7 @@ use super::*;
 use crate::view::tempo_curve::Axis;
 
 fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -11,8 +11,8 @@ fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 fn button(pos: egui::Pos2, pressed: bool) -> egui::Event {
@@ -36,7 +36,8 @@ fn native_axis_bars_share_tempo_navigation_without_editing() {
         p.value = -100.0 + p.value * 80.0;
     }
     store(&mut app, c.clone());
-    for _ in 0..6 {
+    // Past egui's window fade-in, so the bars are drawn in their own opaque color.
+    for _ in 0..15 {
         frame(&mut app, &ctx, vec![]);
     }
     let output = frame(&mut app, &ctx, vec![]);
@@ -109,6 +110,8 @@ fn content_wheel_scrolls_time_after_value_zoom_and_notes_drag_fits_time() {
         vec![
             egui::Event::PointerMoved(panel.center()),
             egui::Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, -100.0),
                 modifiers: egui::Modifiers::NONE,

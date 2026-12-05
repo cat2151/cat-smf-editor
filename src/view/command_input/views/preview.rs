@@ -13,7 +13,7 @@ pub(super) struct State {
 
 pub(crate) fn active(ctx: &egui::Context) -> bool {
     ctx.data(|d| {
-        d.get_temp::<bool>(egui::Id::new("views-preview"))
+        d.get_temp::<bool>(egui::Id::unique("views-preview"))
             .unwrap_or(false)
     })
 }
@@ -30,18 +30,18 @@ pub(crate) fn window(
     ctx: &egui::Context,
     title: impl Into<egui::WidgetText>,
 ) -> egui::Window<'static> {
-    let screen = ctx.screen_rect();
+    let screen = ctx.content_rect();
     let size = egui::vec2(
         (screen.width() * 0.62).min(1000.0),
         (screen.height() * 0.65).min(620.0),
     );
     egui::Window::new(title)
-        .id(egui::Id::new("views-preview-window"))
+        .id(egui::Id::unique("views-preview-window"))
         .order(egui::Order::Foreground)
         .enabled(false)
         .collapsible(false)
         .title_bar(false)
-        .frame(egui::Frame::NONE.fill(ctx.style().visuals.window_fill()))
+        .frame(egui::Frame::NONE.fill(ctx.global_style().visuals.window_fill()))
         .resizable(false)
         .movable(false)
         .fixed_rect(egui::Rect::from_center_size(screen.center(), size))
@@ -60,7 +60,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, view: 
     // before Views handles another frame or an Enter confirmation.
     let input = ctx.input(Clone::clone);
     super::super::clear(ctx);
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("views-preview"), true));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("views-preview"), true));
     let track = app.track;
     let tick = crate::play::playback::location(app).0;
     let track_view = app.track_view.clone();
@@ -140,7 +140,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, view: 
     }
     ctx.move_to_top(egui::LayerId::new(
         egui::Order::Foreground,
-        egui::Id::new("views-preview-window"),
+        egui::Id::unique("views-preview-window"),
     ));
     std::mem::swap(&mut app.piano_roll, &mut state.piano);
     std::mem::swap(&mut app.tempo_curve, &mut state.tempo);
@@ -155,6 +155,6 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, view: 
     app.piano_roll.open = piano_open;
     app.tempo_curve.open = tempo_open;
     app.playback.follow = follow;
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("views-preview"), false));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("views-preview"), false));
     ctx.input_mut(|i| *i = input);
 }

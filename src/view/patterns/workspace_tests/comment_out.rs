@@ -34,7 +34,7 @@ fn comment_out(a: &mut App, c: &egui::Context, p: Pane) {
     key(a, c, p.viewport(), Key::Slash, Modifiers::CTRL);
 }
 fn right_cell(a: &mut App, c: &egui::Context, p: Pane, row: usize, measure: u64) {
-    let id = egui::Id::new((p.title(), "cell", row, measure));
+    let id = egui::Id::unique((p.title(), "cell", row, measure));
     frame(a, c, p.viewport(), vec![]);
     let pos = c.data(|d| d.get_temp::<egui::Rect>(id)).unwrap().center();
     for pressed in [true, false] {
@@ -57,11 +57,11 @@ fn right_cell(a: &mut App, c: &egui::Context, p: Pane, row: usize, measure: u64)
 /// Alpha of the name drawn inside a matrix cell.
 fn label_alpha(c: &egui::Context, p: Pane, row: usize, measure: u64) -> u8 {
     let rect = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((p.title(), "cell", row, measure))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "cell", row, measure))))
         .unwrap();
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
                 "workspace-shapes",
                 p.viewport(),
             )))
@@ -186,13 +186,13 @@ fn query_ime_and_dialog_keep_ctrl_slash() {
         &mut a,
         &c,
         song,
-        egui::Id::new((Pane::Song.title(), "query")),
+        egui::Id::unique((Pane::Song.title(), "query")),
     );
     frame(
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit("あ".into()))],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
     );
     comment_out(&mut a, &c, Pane::Song);
     assert_eq!(bytes(&a), before);
@@ -200,7 +200,7 @@ fn query_ime_and_dialog_keep_ctrl_slash() {
         &mut a,
         &c,
         song,
-        vec![egui::Event::Ime(egui::ImeEvent::Disabled)],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
     );
     key(&mut a, &c, song, Key::Escape, Modifiers::NONE);
     command(&mut a, &c, song, "scene.edit");
@@ -217,7 +217,7 @@ fn query_ime_and_dialog_keep_ctrl_slash() {
         &mut a,
         &c,
         song,
-        egui::Id::new((Pane::Song.title(), "query")),
+        egui::Id::unique((Pane::Song.title(), "query")),
     );
     key(&mut a, &c, song, Key::A, Modifiers::CTRL);
     key(&mut a, &c, song, Key::Backspace, Modifiers::NONE);

@@ -11,7 +11,7 @@ fn song_candidate_trash_removes_body_and_all_occurrences_in_one_undo() {
         &c,
         Pane::Song,
         part(Pane::Song, PatternOrScene::Pattern(second)),
-        egui::Id::new((Pane::Song.title(), "trash")),
+        egui::Id::unique((Pane::Song.title(), "trash")),
     );
     assert_eq!(a.patterns.workspace.error, None);
     let music = &a.loaded.as_ref().unwrap().music;
@@ -71,10 +71,10 @@ fn scene_candidates_and_cancelled_drags_do_not_delete_patterns() {
         PatternOrScene::Pattern(second),
     ] {
         let target = if matches!(candidate, PatternOrScene::Scene(_)) {
-            egui::Id::new((Pane::Song.title(), "trash"))
+            egui::Id::unique((Pane::Song.title(), "trash"))
         } else {
             // The search field is outside every drop target.
-            egui::Id::new((Pane::Song.title(), "query"))
+            egui::Id::unique((Pane::Song.title(), "query"))
         };
         drag(&mut a, &c, Pane::Song, part(Pane::Song, candidate), target);
         assert_eq!(bytes(&a), before);
@@ -100,7 +100,7 @@ fn shift_delete_in_the_filter_does_not_delete_the_candidate() {
         &mut a,
         &c,
         p.viewport(),
-        egui::Id::new((p.title(), "query")),
+        egui::Id::unique((p.title(), "query")),
     );
     text(&mut a, &c, p.viewport(), "Pattern");
     key(&mut a, &c, p.viewport(), Key::Delete, Modifiers::SHIFT);

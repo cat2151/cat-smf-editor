@@ -7,7 +7,7 @@ use eframe::egui;
 
 /// An editor opened from a bound surface hands the keys back once modal windows restore.
 pub(crate) fn focus_after_restoration(ctx: &egui::Context, id: egui::ViewportId) {
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("presentation-return-focus"), id));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("presentation-return-focus"), id));
 }
 
 pub(super) fn restored_focus(
@@ -15,7 +15,7 @@ pub(super) fn restored_focus(
     target: Option<egui::ViewportId>,
 ) -> Option<egui::ViewportId> {
     ctx.data_mut(|d| {
-        let previous = d.get_temp_mut_or_default::<Option<egui::ViewportId>>(egui::Id::new(
+        let previous = d.get_temp_mut_or_default::<Option<egui::ViewportId>>(egui::Id::unique(
             "presentation-host",
         ));
         // Windows may activate an owned window on Visible(true); finish at the chosen host.
@@ -24,7 +24,7 @@ pub(super) fn restored_focus(
             .flatten();
         *previous = target;
         if target.is_none() {
-            d.remove_temp::<egui::ViewportId>(egui::Id::new("presentation-return-focus"))
+            d.remove_temp::<egui::ViewportId>(egui::Id::unique("presentation-return-focus"))
                 .or(focus)
         } else {
             focus

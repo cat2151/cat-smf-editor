@@ -8,7 +8,7 @@ fn a_pad_held_by_the_mouse_over_the_repeating_phrase_keeps_sounding() {
     start_loop(&mut a, &ctx);
     let pad = cat_smf_editor::score::pattern::recording::Pad::Row { row: 0, column: 0 };
     let at = ctx
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("pad-rect", pad))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("pad-rect", pad))))
         .unwrap()
         .center();
     let button = |pressed| egui::Event::PointerButton {
@@ -163,7 +163,7 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
     let grid = egui::Context::default();
     let mut framed = None;
     for _ in 0..2 {
-        let _ = grid.run(
+        let _ = crate::egui_frame::headless(grid.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -172,17 +172,17 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
                 ..Default::default()
             },
             |c| crate::view::drums::show(&mut a, c),
-        );
+        ));
         let cells = grid
             .data(|d| {
-                d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+                d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                     "drum-grid-bounds",
                 ))
             })
             .unwrap()
             .2;
         framed = grid
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::new("drum-playing")))
+            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("drum-playing")))
             .map(|f| {
                 (0..cells.len())
                     .find(|&i| f.contains_rect(cells[i]))

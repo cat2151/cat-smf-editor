@@ -156,7 +156,7 @@ fn headless_render_virtualizes_large_track_and_handles_smpte() {
         tracks: vec![Track { events }],
     });
     let ctx = egui::Context::default();
-    let output = ctx.run(
+    let output = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -164,8 +164,8 @@ fn headless_render_virtualizes_large_track_and_handles_smpte() {
             )),
             ..Default::default()
         },
-        |ctx| crate::view::show(&mut app, ctx),
-    );
+        |ui| crate::view::show(&mut app, ui),
+    ));
     assert!(!output.shapes.is_empty());
     assert!(
         output.shapes.len() < 5000,
@@ -174,7 +174,7 @@ fn headless_render_virtualizes_large_track_and_handles_smpte() {
     assert!(!app.reset_scroll);
     app.loaded.as_mut().unwrap().music.division = 0xe728;
     app.loaded.as_mut().unwrap().time = MusicalTime::new(&app.loaded.as_ref().unwrap().music);
-    let _ = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
 }
 
 #[test]
@@ -203,7 +203,7 @@ fn selecting_file_resets_track_and_failed_load_preserves_document() {
     app.open_mid(std::env::temp_dir().join(format!("missing-smf-{}.mid", std::process::id())));
     assert!(app.loaded.is_some() && app.load_error.is_some());
     let ctx = egui::Context::default();
-    let _ = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
     std::fs::remove_file(source).unwrap();
     std::fs::remove_dir(root).unwrap();
 }
@@ -242,7 +242,7 @@ fn v_toggles_modes_without_repeating_or_changing_selected_source_event() {
         (false, false, false),
         (true, false, true),
     ] {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key: egui::Key::V,
@@ -253,8 +253,8 @@ fn v_toggles_modes_without_repeating_or_changing_selected_source_event() {
                 }],
                 ..Default::default()
             },
-            |ctx| crate::view::show(&mut app, ctx),
-        );
+            |ui| crate::view::show(&mut app, ui),
+        ));
         assert_eq!(app.note_mode, expected);
         assert_eq!(app.selected_event, Some(0));
     }
@@ -306,8 +306,8 @@ fn readable_events_start_at_note_column_and_raw_keeps_source_bytes() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
-    let output = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let texts: Vec<_> = output
         .shapes
         .iter()
@@ -333,7 +333,7 @@ fn readable_events_start_at_note_column_and_raw_keeps_source_bytes() {
         .contains(&text.as_str())
     }));
     app.note_mode = false;
-    let output = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
+    let output = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let texts: Vec<_> = output
         .shapes
         .iter()
@@ -377,8 +377,8 @@ fn mbt_color_marks_beat_first_row_its_tick_and_later_rows() {
         )),
         ..Default::default()
     };
-    let _ = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
-    let output = ctx.run(input(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
+    let output = crate::egui_frame::headless(ctx.run_ui(input(), |ui| crate::view::show(&mut app, ui)));
     let colors = |label: &str| {
         output
             .shapes
@@ -397,14 +397,31 @@ fn mbt_color_marks_beat_first_row_its_tick_and_later_rows() {
             .collect::<Vec<_>>()
     };
     let rgb = egui::Color32::from_rgb;
-    let normal = ctx.style().visuals.text_color();
-    // Measure, beat, tick sections; only the beat is colored.
+    let normal = ctx.global_style().visuals.text_color();
+    // Measure, beat, tick; only the beat is colored. egui merges equal neighbouring sections,
+    // so read the color at each part's first byte rather than counting sections.
     let beat = |label: &str| {
-        colors(label)
-            .into_iter()
-            .map(|sections| {
-                assert_eq!((sections[0], sections[2]), (normal, normal));
-                sections[1]
+        let beat_at = label.find(':').unwrap() + 1;
+        output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::epaint::Shape::Text(text) if text.galley.text() == label => {
+                    Some(&text.galley.job)
+                }
+                _ => None,
+            })
+            .map(|job| {
+                let at = |byte: usize| {
+                    job.sections
+                        .iter()
+                        .find(|s| (s.byte_range.start.0..s.byte_range.end.0).contains(&byte))
+                        .unwrap()
+                        .format
+                        .color
+                };
+                assert_eq!((at(0), at(label.len() - 1)), (normal, normal));
+                at(beat_at)
             })
             .collect::<Vec<_>>()
     };
@@ -429,7 +446,7 @@ fn tab_does_not_take_focus_from_view_shortcuts() {
         tracks: vec![Track { events: Vec::new() }],
     });
     let ctx = egui::Context::default();
-    let _ = ctx.run(Default::default(), |ctx| crate::view::show(&mut app, ctx));
+    let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(&mut app, ui)));
     for _ in 0..3 {
         let mut input = egui::RawInput {
             events: vec![egui::Event::Key {
@@ -442,7 +459,7 @@ fn tab_does_not_take_focus_from_view_shortcuts() {
             ..Default::default()
         };
         crate::app::drop_tab(&mut input);
-        let _ = ctx.run(input, |ctx| crate::view::show(&mut app, ctx));
-        assert!(!ctx.wants_keyboard_input());
+        let _ = crate::egui_frame::headless(ctx.run_ui(input, |ui| crate::view::show(&mut app, ui)));
+        assert!(!ctx.egui_wants_keyboard_input());
     }
 }

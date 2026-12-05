@@ -42,7 +42,8 @@ fn minimap_pans_live_without_changing_zoom_playback_or_repeat() {
         };
         let expected = expected.clamp(0.0, end - panel.width());
         let held_notes = all_notes(&held);
-        assert!((held_notes[0].left() - (panel.left() - expected)).abs() < 0.2);
+        // Egui's scroll area moves its contents by whole pixels.
+        assert!((held_notes[0].left() - (panel.left() - expected)).abs() <= 0.5);
         assert!((app.piano_roll.viewport.scroll.x - expected).abs() < 0.2);
         assert_eq!(app.piano_roll.viewport.scroll.y, before.y);
         assert_eq!(held_notes[0].size(), note_size);

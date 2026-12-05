@@ -2,8 +2,8 @@
 use super::*;
 
 pub(super) fn owns_keys(ctx: &egui::Context) -> bool {
-    let combo = ctx.data(|d| d.get_temp::<egui::Id>(egui::Id::new("capture-filter-focus")));
-    ctx.memory(|m| m.any_popup_open() || combo.is_some_and(|id| m.has_focus(id)))
+    let combo = ctx.data(|d| d.get_temp::<egui::Id>(egui::Id::unique("capture-filter-focus")));
+    egui::Popup::is_any_open(ctx) || ctx.memory(|m| combo.is_some_and(|id| m.has_focus(id)))
 }
 
 pub(super) fn refresh(b: &mut Browser) {
@@ -54,19 +54,19 @@ pub(super) fn dropdown(ui: &mut egui::Ui, s: &Session) -> Option<rows::Click> {
             let _all = ui.selectable_value(&mut selected, None, "全container");
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new("capture-filter-all"), _all.rect));
+                .data_mut(|d| d.insert_temp(egui::Id::unique("capture-filter-all"), _all.rect));
             for id in containers {
                 let _option = ui.selectable_value(&mut selected, Some(id), label(id));
                 #[cfg(test)]
                 ui.ctx().data_mut(|d| {
-                    d.insert_temp(egui::Id::new(("capture-filter-option", id)), _option.rect)
+                    d.insert_temp(egui::Id::unique(("capture-filter-option", id)), _option.rect)
                 });
             }
         });
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new("capture-filter-focus"), combo.response.id));
+        .data_mut(|d| d.insert_temp(egui::Id::unique("capture-filter-focus"), combo.response.id));
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new("capture-filter"), combo.response.rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique("capture-filter"), combo.response.rect));
     (selected != b.container).then_some(rows::Click::Filter(selected))
 }

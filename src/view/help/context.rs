@@ -165,7 +165,7 @@ fn timeline(a: &App, ctx: &egui::Context) -> Target {
             ["parameter-curve", "parameter-curve-maximized"],
         ),
     ] {
-        if valid(a, target) && top.is_some_and(|l| ids.iter().any(|id| l.id == egui::Id::new(id))) {
+        if valid(a, target) && top.is_some_and(|l| ids.iter().any(|id| l.id == egui::Id::unique(id))) {
             return target;
         }
     }

@@ -41,12 +41,12 @@ fn current_smf_shows_ordinary_patterns_in_the_placed_grid_after_restart() {
             assert!(is_open(&a) && melody::active(&a));
             let ctx = egui::Context::default();
             for _ in 0..2 {
-                let _ = ctx.run(egui::RawInput::default(), |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| pane(&mut a, ui));
-                });
+                let _ = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| pane(&mut a, ui));
+                }));
             }
             assert!(ctx
-                .data(|d| d.get_temp::<egui::Rect>(egui::Id::new("melody-clip")))
+                .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip")))
                 .is_some());
             checked += 1;
         }

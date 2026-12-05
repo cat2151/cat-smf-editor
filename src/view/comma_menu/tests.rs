@@ -8,7 +8,7 @@ use eframe::egui;
 /// Presses and releases `key`; without the release egui reports the next press as a repeat.
 fn press(app: &mut crate::app::App, ctx: &egui::Context, key: egui::Key) {
     for pressed in [true, false] {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key,
@@ -23,8 +23,8 @@ fn press(app: &mut crate::app::App, ctx: &egui::Context, key: egui::Key) {
                 }],
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        );
+            |ui| crate::view::show(app, ui),
+        ));
     }
 }
 
@@ -211,7 +211,7 @@ fn hamburger_opens_the_same_help_settings_as_comma() {
     let mut app = app(identical());
     let ctx = egui::Context::default();
     let render = |app: &mut crate::app::App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -220,8 +220,8 @@ fn hamburger_opens_the_same_help_settings_as_comma() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     render(&mut app, vec![]);
     let output = render(&mut app, vec![]);
@@ -267,7 +267,7 @@ fn settings_is_not_hidden_under_the_keyboard_windows() {
     harness::key(&mut a, &c, Pane::Song.viewport(), Key::R, Modifiers::SHIFT);
     let keyboard = crate::view::recording::window::viewport();
     let visible = |c: &egui::Context| {
-        c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", keyboard))))
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", keyboard))))
     };
     assert_eq!(visible(&c), Some(true));
     harness::command(&mut a, &c, keyboard, "tempo.max");

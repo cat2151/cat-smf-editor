@@ -46,7 +46,7 @@ pub(in crate::view::recording) fn show(ctx: &egui::Context, s: &mut Session) {
     if s.new_sound.is_none() {
         return;
     }
-    crate::view::presentation::modal(ctx, egui::Id::new("keyboard-new-container")).show(
+    crate::view::presentation::modal(ctx, egui::Id::unique("keyboard-new-container")).show(
         ctx,
         |ui| {
             for (i, label) in LABELS.iter().enumerate() {

@@ -14,7 +14,7 @@ fn setup() -> (App, egui::Context) {
 }
 
 fn cell(ctx: &egui::Context, pitch: u8, step: usize) -> Rect {
-    ctx.data(|d| d.get_temp(egui::Id::new(("melody-cell", pitch, step))))
+    ctx.data(|d| d.get_temp(egui::Id::unique(("melody-cell", pitch, step))))
         .unwrap()
 }
 
@@ -281,7 +281,7 @@ fn page_change_cancels_drawing_and_wheel_still_scrolls() {
         &ctx,
         vec![
             Event::PointerMoved(from),
-            Event::MouseWheel {
+            Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, -100.0),
                 modifiers: egui::Modifiers::NONE,

@@ -220,7 +220,7 @@ fn show_split(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Split,
-        egui::Id::new("Two columns"),
+        egui::Id::unique("Two columns"),
         "Two columns",
     )
     .collapsible(false)
@@ -264,7 +264,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         } else {
             crate::view::commands::Screen::Go
         },
-        egui::Id::new(if app.track_view.track_list {
+        egui::Id::unique(if app.track_view.track_list {
             "Go track list"
         } else {
             "Go"

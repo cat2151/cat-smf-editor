@@ -15,8 +15,8 @@ pub(super) fn show(
         target = entries.first().map(|e| e.target);
         path.push((level, 0));
     }
-    let screen = ctx.screen_rect();
-    let backdrop = egui::LayerId::new(egui::Order::Foreground, egui::Id::new("views-backdrop"));
+    let screen = ctx.content_rect();
+    let backdrop = egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("views-backdrop"));
     ctx.move_to_top(backdrop);
     ctx.layer_painter(backdrop)
         .rect_filled(screen, 0.0, egui::Color32::from_black_alpha(160));
@@ -33,7 +33,7 @@ pub(super) fn show(
                 layer,
             ),
         };
-        let shown = egui::Area::new(egui::Id::new(("views-list", depth)))
+        let shown = egui::Area::new(egui::Id::unique(("views-list", depth)))
             .order(egui::Order::Tooltip)
             .fixed_pos(egui::pos2(left, screen.top() + 8.0))
             .constrain(false)

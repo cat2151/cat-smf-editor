@@ -9,9 +9,9 @@ pub(super) fn context() -> egui::Context {
             return;
         }
         let events = ctx
-            .data_mut(|d| d.remove_temp::<Vec<egui::Event>>(egui::Id::new("help-input")))
+            .data_mut(|d| d.remove_temp::<Vec<egui::Event>>(egui::Id::unique("help-input")))
             .unwrap_or_default();
-        let geometry = ctx.data(|d| d.get_temp::<[f32; 4]>(egui::Id::new("help-geometry")));
+        let geometry = ctx.data(|d| d.get_temp::<[f32; 4]>(egui::Id::unique("help-geometry")));
         let mut input = egui::RawInput {
             viewport_id: id,
             events,
@@ -35,7 +35,7 @@ pub(super) fn context() -> egui::Context {
                 ..Default::default()
             },
         );
-        let out = ctx.run(input, |ctx| (viewport.viewport_ui_cb)(ctx));
+        let out = crate::egui_frame::headless(ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui)));
         let texts: Vec<String> = out
             .shapes
             .iter()
@@ -45,15 +45,15 @@ pub(super) fn context() -> egui::Context {
             })
             .collect();
         ctx.data_mut(|d| {
-            d.insert_temp(egui::Id::new("help-texts"), texts);
-            d.insert_temp(egui::Id::new("help-builder"), viewport.builder.clone());
+            d.insert_temp(egui::Id::unique("help-texts"), texts);
+            d.insert_temp(egui::Id::unique("help-builder"), viewport.builder.clone());
         });
     });
     c
 }
 
 pub(super) fn texts(c: &egui::Context) -> Vec<String> {
-    c.data(|d| d.get_temp(egui::Id::new("help-texts")))
+    c.data(|d| d.get_temp(egui::Id::unique("help-texts")))
         .unwrap_or_default()
 }
 
@@ -63,14 +63,14 @@ fn native_help_never_activates_and_its_escape_closes_only_it() {
     a.help_open = true;
     a.piano_roll.open = true;
     let c = context();
-    let _ = c.run(Default::default(), |c| super::show(&mut a, c));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| super::show(&mut a, c)));
     let b: egui::ViewportBuilder = c
-        .data(|d| d.get_temp(egui::Id::new("help-builder")))
+        .data(|d| d.get_temp(egui::Id::unique("help-builder")))
         .unwrap();
     assert_eq!(b.active, Some(false));
     c.data_mut(|d| {
         d.insert_temp(
-            egui::Id::new("help-input"),
+            egui::Id::unique("help-input"),
             vec![egui::Event::Key {
                 key: egui::Key::Escape,
                 physical_key: None,
@@ -80,7 +80,7 @@ fn native_help_never_activates_and_its_escape_closes_only_it() {
             }],
         )
     });
-    let _ = c.run(Default::default(), |c| super::show(&mut a, c));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| super::show(&mut a, c)));
     assert!(!a.help_open);
     assert!(a.piano_roll.open);
 }
@@ -91,7 +91,7 @@ fn root_dialog_keeps_help_visible_and_owns_its_escape() {
     a.config.navigation.departure = Some(crate::view::files::Action::New);
     let c = context();
     for key in [egui::Key::F1, egui::Key::Escape] {
-        let _ = c.run(
+        let _ = crate::egui_frame::headless(c.run_pass(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key,
@@ -107,10 +107,10 @@ fn root_dialog_keeps_help_visible_and_owns_its_escape() {
                 crate::view::commands::route(&mut a, c);
                 super::show(&mut a, c);
             },
-        );
+        ));
         assert!(a.help_open);
         assert!(c
-            .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new("help-builder")))
+            .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique("help-builder")))
             .is_some());
     }
     assert!(a.config.navigation.departure.is_none());
@@ -125,10 +125,10 @@ fn dragging_help_is_never_pulled_back_to_the_previous_frame() {
     for step in 0..6 {
         let shift = step as f32 * 7.0;
         let rect = [100.0 + shift, 50.0 + shift, 600.0 + shift, 500.0 + shift];
-        c.data_mut(|d| d.insert_temp(egui::Id::new("help-geometry"), rect));
-        let _ = c.run(Default::default(), |c| super::show(&mut a, c));
+        c.data_mut(|d| d.insert_temp(egui::Id::unique("help-geometry"), rect));
+        let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| super::show(&mut a, c)));
         let now: egui::ViewportBuilder = c
-            .data(|d| d.get_temp(egui::Id::new("help-builder")))
+            .data(|d| d.get_temp(egui::Id::unique("help-builder")))
             .unwrap();
         if let Some(mut previous) = previous {
             // eframe applies `previous.patch(next)` to the live native window every frame.
@@ -145,6 +145,6 @@ fn dragging_help_is_never_pulled_back_to_the_previous_frame() {
     }
     // Closing keeps the dragged place for the next opening.
     a.help_open = false;
-    let _ = c.run(Default::default(), |c| super::show(&mut a, c));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| super::show(&mut a, c)));
     assert_eq!(a.config.help_window, Some([135.0, 85.0, 635.0, 535.0]));
 }

@@ -33,7 +33,7 @@ fn each_creation_choice_dispatches_its_own_kind() {
     ] {
         let s = a.patterns.recording.session.as_mut().unwrap();
         s.new_sound = Some(index);
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 events: vec![key(Key::Enter, true, Modifiers::NONE)],
                 ..Default::default()
@@ -41,7 +41,7 @@ fn each_creation_choice_dispatches_its_own_kind() {
             |ctx| {
                 assert!(choices::creation_keys(ctx, s));
             },
-        );
+        ));
         assert_eq!(s.clicked.take(), Some(expected));
         assert!(s.new_sound.is_none());
     }
@@ -188,11 +188,11 @@ fn creation_lists_three_kinds_and_escape_preserves_the_song_and_keyboard() {
     press(&mut a, &ctx, Key::N, Modifiers::CTRL | Modifiers::SHIFT);
     assert_eq!(session(&a).new_sound, Some(0));
     let mut labels = vec![];
-    let output = ctx.run(Default::default(), |ctx| {
+    let output = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         let mut state = std::mem::take(&mut a.patterns.recording);
         choices::creation(ctx, state.session.as_mut().unwrap());
         a.patterns.recording = state;
-    });
+    }));
     for shape in output.shapes {
         if let egui::Shape::Text(text) = shape.shape {
             labels.push(text.galley.text().to_owned());

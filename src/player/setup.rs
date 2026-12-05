@@ -165,7 +165,7 @@ fn show_setup(app: &mut App, ctx: &egui::Context) -> bool {
     if let Some(error) = setup.error.clone() {
         let mut retry = false;
         let mut close = false;
-        let modal = crate::view::presentation::modal(ctx, egui::Id::new("dependency-error")).show(
+        let modal = crate::view::presentation::modal(ctx, egui::Id::unique("dependency-error")).show(
             ctx,
             |ui| {
                 ui.heading("Setup");
@@ -186,7 +186,7 @@ fn show_setup(app: &mut App, ctx: &egui::Context) -> bool {
         return true;
     }
     if setup.download.is_some() || setup.scan.is_some() {
-        crate::view::presentation::modal(ctx, egui::Id::new("dependency-progress")).show(
+        crate::view::presentation::modal(ctx, egui::Id::unique("dependency-progress")).show(
             ctx,
             |ui| {
                 ui.heading(if setup.download.is_some() {
@@ -231,9 +231,9 @@ mod tests {
         app.player_selection.setup.active = true;
         app.player_selection.setup.error = Some("Offline".into());
         let ctx = egui::Context::default();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
-            crate::view::show(&mut app, ctx)
-        });
+        let _ = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+            crate::view::show(&mut app, ui)
+        }));
         let mut raw = egui::RawInput::default();
         for key in [egui::Key::Tab, egui::Key::V] {
             raw.events.push(egui::Event::Key {
@@ -247,7 +247,7 @@ mod tests {
         eframe::App::raw_input_hook(&mut app, &ctx, &mut raw);
         assert_eq!(raw.events.len(), 2);
         let before = app.note_mode;
-        let _ = ctx.run(raw, |ctx| crate::view::show(&mut app, ctx));
+        let _ = crate::egui_frame::headless(ctx.run_ui(raw, |ui| crate::view::show(&mut app, ui)));
         assert_eq!(app.note_mode, before);
         assert!(ctx.memory(|memory| memory.focused()).is_some());
     }

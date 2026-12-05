@@ -79,7 +79,7 @@ pub(crate) fn at(
     time: f64,
     events: Vec<egui::Event>,
 ) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -89,8 +89,8 @@ pub(crate) fn at(
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 /// Opens the roll and returns its context and a frame drawn at time 10 s,

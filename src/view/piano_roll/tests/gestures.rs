@@ -69,10 +69,11 @@ fn right_click_and_drag_adjust_each_view_end_without_editing_or_auditioning() {
             (tick, (500.0 + panel.width()) / 0.2)
         };
         assert!(((end - left) * scale - panel.width() * 0.9).abs() < 0.2);
+        // Egui's scroll area moves its contents by whole pixels.
         assert!(
             (next.left() - 480.0 * scale + left * scale - (panel.left() + panel.width() * 0.05))
                 .abs()
-                < 0.2
+                <= 0.5
         );
         assert_eq!(app.generation, before);
         assert!(app.playback.active.is_none() && app.playback.pending.is_none());

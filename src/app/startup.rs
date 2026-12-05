@@ -113,6 +113,7 @@ impl App {
         settings_error: Option<String>,
     ) -> Self {
         self.settings_error = settings_error;
+        crate::view::style(&cc.egui_ctx);
         if self.loaded.is_none() || self.audition.error().is_some() {
             let mid = self.startup.initial.clone();
             self.finish_startup(&cc.egui_ctx);

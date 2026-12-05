@@ -10,6 +10,9 @@ use drawing::{
 /// A placement being dragged: its row and first measure.
 #[derive(Clone, Copy)]
 struct Placed(usize, u64);
+/// The height of one row of the grid.
+const ROW: f32 = 30.0;
+
 pub fn button(
     ui: &mut egui::Ui,
     p: Pane,
@@ -19,7 +22,7 @@ pub fn button(
     let r = ui.button(label);
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new((p.title(), id)), r.rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique((p.title(), id)), r.rect));
     let _ = (p, id);
     r
 }
@@ -27,7 +30,10 @@ pub fn show(a: &mut App, ui: &mut egui::Ui, p: Pane) {
     if p == Pane::Song {
         egui::ScrollArea::vertical()
             .id_salt("song-body")
-            .drag_to_scroll(false)
+            .scroll_source(
+                egui::scroll_area::ScrollSource::SCROLL_BAR
+                    | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+            )
             .auto_shrink([false, false])
             .show(ui, |ui| body(a, ui, p));
     } else {
@@ -66,8 +72,8 @@ fn body(a: &mut App, ui: &mut egui::Ui, p: Pane) {
     for e in &events {
         if let egui::Event::Ime(e) = e {
             match e {
-                egui::ImeEvent::Preedit(t) => s.composing = !t.is_empty(),
-                egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => s.composing = false,
+                egui::ImeEvent::Preedit { text: t, .. } => s.composing = !t.is_empty(),
+                egui::ImeEvent::Commit(_) => s.composing = false,
                 _ => {}
             }
         }
@@ -208,10 +214,21 @@ fn body(a: &mut App, ui: &mut egui::Ui, p: Pane) {
     }
     let mut repeat_action = None;
     let matrix_span = song_span("song/ui/matrix");
+    // Room for four rows under the measure numbers, and under Song's repeat bar.
+    let spacing = ui.spacing().item_spacing.y;
+    let repeat = if p == Pane::Song {
+        crate::view::timeline_repeat::HEIGHT + spacing
+    } else {
+        0.0
+    };
+    let numbers = ui.text_style_height(&egui::TextStyle::Body) + spacing;
     let output = egui::ScrollArea::both()
-        .drag_to_scroll(false)
+        .scroll_source(
+            egui::scroll_area::ScrollSource::SCROLL_BAR
+                | egui::scroll_area::ScrollSource::MOUSE_WHEEL,
+        )
         .id_salt((p.title(), "matrix"))
-        .max_height(160.0)
+        .max_height(repeat + numbers + 4.0 * ROW + 3.0 * spacing)
         .horizontal_scroll_offset(scrolling.offset)
         .show_viewport(ui, |ui, viewport| {
             let origin = ui.max_rect().left();
@@ -267,7 +284,7 @@ fn body(a: &mut App, ui: &mut egui::Ui, p: Pane) {
                                     .filter(|(_, start)| *start < measure)
                                     .map(|(_, start)| start);
                                 let (rect, r) = ui.allocate_exact_size(
-                                    egui::vec2(cell_width, 30.0),
+                                    egui::vec2(cell_width, ROW),
                                     egui::Sense::click_and_drag(),
                                 );
                                 if let Some((_, start)) = covering {
@@ -325,7 +342,7 @@ fn body(a: &mut App, ui: &mut egui::Ui, p: Pane) {
                                 #[cfg(test)]
                                 ui.ctx().data_mut(|d| {
                                     d.insert_temp(
-                                        egui::Id::new((p.title(), "cell", row, measure)),
+                                        egui::Id::unique((p.title(), "cell", row, measure)),
                                         r.rect,
                                     )
                                 });

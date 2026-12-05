@@ -46,7 +46,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     ctx.input(|i| {
         for event in &i.events {
             match event {
-                Event::Ime(ImeEvent::Preedit(text)) => {
+                Event::Ime(ImeEvent::Preedit { text, .. }) => {
                     editing.composing = !text.is_empty();
                     ime |= editing.composing;
                 }
@@ -54,7 +54,6 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                     editing.composing = false;
                     ime = true;
                 }
-                Event::Ime(ImeEvent::Disabled) => editing.composing = false,
                 _ => {}
             }
         }
@@ -76,7 +75,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         !ime && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
     let mut cancel =
         !ime && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
-    crate::view::presentation::modal(ctx, egui::Id::new("track-rename")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("track-rename")).show(ctx, |ui| {
         ui.heading(format!("Track {} · Rename", editing.track + 1));
         let mut output = egui::TextEdit::singleline(&mut editing.text)
             .desired_width(320.0)

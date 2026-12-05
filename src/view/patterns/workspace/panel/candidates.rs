@@ -14,7 +14,7 @@ pub(super) fn show(
     let response = ui.add(egui::TextEdit::singleline(&mut s.query).id(query_id(p)));
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new((p.title(), "query")), response.rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique((p.title(), "query")), response.rect));
     let confirm = !ime && response.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
     let cancel = !ime && was_focused && ui.input(|i| i.key_pressed(Key::Escape));
     if ime && was_focused && ui.input(|i| i.key_pressed(Key::Enter) || i.key_pressed(Key::Escape)) {
@@ -49,7 +49,7 @@ pub(super) fn show(
     let plus = ui.spacing().interact_size.y + ui.spacing().item_spacing.y;
     let height = (ui.available_height() - plus).max(60.0);
     let list = egui::ScrollArea::vertical()
-        .drag_to_scroll(false)
+        .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
         .id_salt((p.title(), "parts"))
         .max_height(height)
         .min_scrolled_height(height)
@@ -100,7 +100,7 @@ pub(super) fn show(
                         let b = ui.put(rect, egui::Button::new("Edit · E").stroke(stroke));
                         #[cfg(test)]
                         ui.ctx().data_mut(|d| {
-                            d.insert_temp(egui::Id::new((p.title(), "beacon-edit")), b.rect)
+                            d.insert_temp(egui::Id::unique((p.title(), "beacon-edit")), b.rect)
                         });
                         edit |= b.clicked();
                     }
@@ -115,7 +115,7 @@ pub(super) fn show(
                 if r.interact_rect.is_positive() {
                     ui.ctx().data_mut(|d| {
                         d.insert_temp(
-                            egui::Id::new((p.title(), "part", format!("{part:?}"))),
+                            egui::Id::unique((p.title(), "part", format!("{part:?}"))),
                             r.interact_rect,
                         )
                     });
@@ -127,7 +127,7 @@ pub(super) fn show(
         });
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new((p.title(), "parts-list")), list.inner_rect));
+        .data_mut(|d| d.insert_temp(egui::Id::unique((p.title(), "parts-list")), list.inner_rect));
     let _ = list;
     // Outside the scroll area, so it stays reachable however many parts there are.
     if button(ui, p, "new-pattern", "+")

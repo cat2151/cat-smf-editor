@@ -20,7 +20,7 @@ fn frame(
         .entry(egui::ViewportId::ROOT)
         .or_default()
         .focused = focused;
-    ctx.run(input, |ctx| crate::view::show(app, ctx))
+    crate::egui_frame::headless(ctx.run_ui(input, |ui| crate::view::show(app, ui)))
 }
 
 fn key(key: egui::Key, pressed: bool) -> egui::Event {
@@ -33,11 +33,11 @@ fn key(key: egui::Key, pressed: bool) -> egui::Event {
     }
 }
 
-/// `egui::Spinner` paints one open 20-point line; nothing else in the wizard does.
+/// `egui::Spinner` paints one open line 3 points wide; nothing else in the wizard does.
 fn spinner_drawn(output: &egui::FullOutput) -> bool {
     output.shapes.iter().any(|shape| {
         matches!(&shape.shape, egui::epaint::Shape::Path(path)
-            if !path.closed && path.points.len() == 20)
+            if !path.closed && path.stroke.width == 3.0)
     })
 }
 

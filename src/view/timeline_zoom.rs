@@ -57,7 +57,7 @@ pub(crate) fn page_buttons(
         }
         let response = ui.interact(
             rect,
-            ui.id().with((salt, vertical, end)),
+            ui.scope_id().with((salt, vertical, end)),
             egui::Sense::click(),
         );
         let visuals = ui.style().interact(&response);

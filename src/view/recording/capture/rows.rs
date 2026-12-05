@@ -47,14 +47,14 @@ pub(super) fn list(
             .map_or("-", |sound| sound.name.as_str())
     };
     let mut clicked = None;
-    egui::TopBottomPanel::bottom("capture-actions").show_inside(ui, |ui| {
+    egui::Panel::bottom("capture-actions").show(ui, |ui| {
         ui.horizontal(|ui| {
             clicked = filter::dropdown(ui, s);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let clear = ui.button("履歴を全削除").on_hover_text("Ctrl+Shift+Delete");
                 #[cfg(test)]
                 ui.ctx()
-                    .data_mut(|d| d.insert_temp(egui::Id::new("capture-clear"), clear.rect));
+                    .data_mut(|d| d.insert_temp(egui::Id::unique("capture-clear"), clear.rect));
                 if clear.clicked() {
                     clicked = Some(Click::Clear);
                 }
@@ -104,10 +104,10 @@ pub(super) fn list(
                 row.min,
                 egui::pos2(take.rect.left() - ui.spacing().item_spacing.x, row.max.y),
             );
-            let response = ui.interact(listen, ui.id().with(("capture", i)), egui::Sense::click());
+            let response = ui.interact(listen, ui.scope_id().with(("capture", i)), egui::Sense::click());
             #[cfg(test)]
             ui.ctx().data_mut(|d| {
-                d.insert_temp(egui::Id::new(("capture-row", i)), (listen, take.rect))
+                d.insert_temp(egui::Id::unique(("capture-row", i)), (listen, take.rect))
             });
             if take.clicked() {
                 clicked = Some(Click::Take(i));
@@ -118,6 +118,6 @@ pub(super) fn list(
     });
     #[cfg(test)]
     ui.ctx()
-        .data_mut(|d| d.insert_temp(egui::Id::new("capture-scroll"), _scroll.id));
+        .data_mut(|d| d.insert_temp(egui::Id::unique("capture-scroll"), _scroll.id));
     clicked
 }

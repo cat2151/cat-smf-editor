@@ -379,9 +379,10 @@ fn own_window(
         ctx,
         window::viewport(),
         builder,
-        |a, ctx, class| {
+        |a, ui, class| {
+            let ctx = &ui.ctx().clone();
             let _span = crate::frame_trace::span("keyboard/ui");
-            let native = class != egui::ViewportClass::Embedded;
+            let native = class != egui::ViewportClass::EmbeddedWindow;
             if native {
                 *moved = ctx.input(|i| i.viewport().outer_rect).map(|r| r.min);
                 s.minimized = ctx.input(|i| i.viewport().minimized.unwrap_or(false));
@@ -396,7 +397,7 @@ fn own_window(
             // Embedded, this shares the root input whose modal already ran; a second one eats the palette's keys.
             let input = native.then(|| modal::begin(a, ctx)).flatten();
             let done = (s.first_read(ctx) && play::process(a, ctx, s, true)) || {
-                window::show(ctx, class, s);
+                window::show(ui, class, s);
                 clicked(a, ctx, s)
             };
             if native {

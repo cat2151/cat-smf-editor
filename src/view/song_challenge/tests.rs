@@ -18,7 +18,7 @@ fn key(key: Key, pressed: bool) -> Event {
 }
 
 fn frame(app: &mut App, ctx: &egui::Context, events: Vec<Event>) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -27,8 +27,8 @@ fn frame(app: &mut App, ctx: &egui::Context, events: Vec<Event>) -> egui::FullOu
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 fn has_label(output: &egui::FullOutput, label: &str) -> bool {
@@ -133,7 +133,7 @@ fn palette_to_timeout_saves_edits_and_requires_a_fresh_enter_after_the_lock() {
         (occurrences, 7680)
     );
 
-    assert!(ctx.memory(|memory| memory.has_focus(egui::Id::new("song-challenge-minutes"))));
+    assert!(ctx.memory(|memory| memory.has_focus(egui::Id::unique("song-challenge-minutes"))));
     frame(&mut app, &ctx, vec![Event::Text("0".into())]);
     assert!(matches!(&app.song_challenge, State::Duration(input) if input.minutes == "0"));
     palette::press(&mut app, &ctx, Key::Enter);

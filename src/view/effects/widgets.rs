@@ -21,7 +21,7 @@ pub(super) fn show(
     let contents = |ui: &mut egui::Ui| {
         ui.set_width(WIDTH);
         // A centered Area otherwise reuses its previous height and clips a grown chain.
-        ui.set_max_height((ctx.screen_rect().height() - 40.0).max(80.0));
+        ui.set_max_height((ctx.content_rect().height() - 40.0).max(80.0));
         ui.horizontal(|ui| {
             ui.heading(match target {
                 Target::Track(_) => "Track effects",
@@ -32,7 +32,7 @@ pub(super) fn show(
             }
         });
         let scroll = egui::ScrollArea::vertical()
-            .max_height((ctx.screen_rect().height() - 120.0).max(80.0))
+            .max_height((ctx.content_rect().height() - 120.0).max(80.0))
             .show(ui, |ui| {
                 group(ui, &source.0, &source.1);
                 connector(ui);
@@ -66,8 +66,8 @@ pub(super) fn show(
         #[cfg(test)]
         ctx.data_mut(|d| {
             d.insert_temp(
-                egui::Id::new("effect-chain-scroll"),
-                (scroll.content_size, scroll.inner_rect, scroll.state.offset),
+                egui::Id::unique("effect-chain-scroll"),
+                (scroll.content_size, scroll.inner_rect, scroll.state.clamped_offset()),
             );
         });
         #[cfg(not(test))]
@@ -79,7 +79,7 @@ pub(super) fn show(
     if crate::view::command_input::preview_active(ctx) {
         crate::view::command_input::preview_window(ctx, "Preview").show(ctx, contents);
     } else {
-        crate::view::presentation::modal(ctx, egui::Id::new("effect-chain")).show(ctx, contents);
+        crate::view::presentation::modal(ctx, egui::Id::unique("effect-chain")).show(ctx, contents);
     };
     actions
 }

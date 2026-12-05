@@ -75,7 +75,7 @@ struct NativeState {
     sent: Vec<(egui::ViewportId, bool, u64)>,
 }
 fn native_key() -> egui::Id {
-    egui::Id::new("presentation-native")
+    egui::Id::unique("presentation-native")
 }
 fn effective_priority(a: &App, ctx: &egui::Context) -> Option<egui::ViewportId> {
     priority(a).or_else(|| {
@@ -96,13 +96,13 @@ struct HelpPermission {
 impl Native {
     pub(crate) fn visible(self, a: &App, ctx: &egui::Context, id: egui::ViewportId) -> bool {
         let Some(target) = effective_priority(a, ctx) else {
-            ctx.data_mut(|d| d.remove::<HelpPermission>(egui::Id::new("presentation-help")));
+            ctx.data_mut(|d| d.remove::<HelpPermission>(egui::Id::unique("presentation-help")));
             return true;
         };
         let identity = (target, commands::root_owner(a), a.palette.is_open());
         let help_allowed = ctx.data_mut(|d| {
             let state =
-                d.get_temp_mut_or_default::<HelpPermission>(egui::Id::new("presentation-help"));
+                d.get_temp_mut_or_default::<HelpPermission>(egui::Id::unique("presentation-help"));
             if state.identity != Some(identity) {
                 state.identity = Some(identity);
                 state.allowed = false;
@@ -122,7 +122,7 @@ impl Native {
         ctx: &egui::Context,
         id: egui::ViewportId,
         builder: egui::ViewportBuilder,
-        mut body: impl FnMut(&mut App, &egui::Context, egui::ViewportClass) -> R,
+        mut body: impl FnMut(&mut App, &mut egui::Ui, egui::ViewportClass) -> R,
     ) -> Option<R> {
         let requested = builder.visible.unwrap_or(true);
         let visible = requested && self.visible(a, ctx, id);
@@ -131,9 +131,10 @@ impl Native {
             d.get_temp_mut_or_default::<NativeState>(native_key())
                 .begin(pass)
         });
-        ctx.show_viewport_immediate(id, builder.with_visible(visible), |ctx, class| {
+        ctx.show_viewport_immediate(id, builder.with_visible(visible), |ui, class| {
+            let ctx = &ui.ctx().clone();
             crate::frame_trace::viewport(ctx);
-            if class != egui::ViewportClass::Embedded {
+            if class != egui::ViewportClass::EmbeddedWindow {
                 windows::send_visible(ctx, id, visible);
                 ctx.data_mut(|d| {
                     d.get_temp_mut_or_default::<NativeState>(native_key())
@@ -149,7 +150,7 @@ impl Native {
                     }
                 });
             }
-            let result = visible.then(|| body(a, ctx, class));
+            let result = visible.then(|| body(a, ui, class));
             ctx.data_mut(|d| {
                 let state = d.get_temp_mut_or_default::<NativeState>(native_key());
                 if state
@@ -169,7 +170,7 @@ impl Native {
 pub(crate) fn popup_owns_input(ctx: &egui::Context) -> bool {
     let pass = ctx.cumulative_pass_nr_for(egui::ViewportId::ROOT);
     let host = ctx.viewport_id();
-    ctx.memory(|m| m.any_popup_open())
+    egui::Popup::is_any_open(ctx)
         || ctx
             .data(|d| d.get_temp::<NativeState>(native_key()))
             .and_then(|s| s.popup)
@@ -212,7 +213,7 @@ struct Layers {
     registered: Vec<(Screen, egui::LayerId)>,
 }
 fn key(ctx: &egui::Context) -> egui::Id {
-    egui::Id::new(("presentation-layers", ctx.viewport_id()))
+    egui::Id::unique(("presentation-layers", ctx.viewport_id()))
 }
 
 pub(crate) fn prepare(a: &App, ctx: &egui::Context) {
@@ -356,7 +357,8 @@ pub(crate) fn finish(a: &App, ctx: &egui::Context) -> bool {
     windows::flush(ctx);
     // Real modal layers and their backdrop retain priority over floating editors.
     if super::modal::is_open(a)
-        || ctx.memory(|m| m.top_modal_layer().is_some() || m.any_popup_open())
+        || ctx.memory(|m| m.top_modal_layer().is_some())
+        || egui::Popup::is_any_open(ctx)
     {
         return target.is_none();
     }

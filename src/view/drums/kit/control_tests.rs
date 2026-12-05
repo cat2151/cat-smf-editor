@@ -19,7 +19,7 @@ fn wheel(a: &mut App, ctx: &egui::Context, id: egui::Id, up: bool) {
     frame(
         a,
         ctx,
-        vec![egui::Event::MouseWheel {
+        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: egui::vec2(0.0, if up { 20.0 } else { -20.0 }),
             modifiers: egui::Modifiers::NONE,
@@ -33,7 +33,7 @@ fn kit_velocity_wheel_uses_drum_decades_preserves_hits_and_is_undoable() {
     let mut a = app();
     let ctx = egui::Context::default();
     commands::apply(&mut a, commands::Action::Toggle);
-    wheel(&mut a, &ctx, egui::Id::new(("kit-velocity", 0usize)), false);
+    wheel(&mut a, &ctx, egui::Id::unique(("kit-velocity", 0usize)), false);
     assert_eq!(
         a.loaded.as_ref().unwrap().patches[1]
             .kit
@@ -70,7 +70,7 @@ fn kit_boundaries_have_drum_keys_wheel_and_input_ownership() {
     assert_eq!((a.drum_editor.first, a.drum_editor.last), (1, 2));
     key(&mut a, &ctx, Key::CloseBracket, egui::Modifiers::NONE);
     assert_eq!((a.drum_editor.first, a.drum_editor.last), (2, 2));
-    wheel(&mut a, &ctx, egui::Id::new(("kit-boundary", false)), false);
+    wheel(&mut a, &ctx, egui::Id::unique(("kit-boundary", false)), false);
     assert_eq!((a.drum_editor.first, a.drum_editor.last), (1, 2));
     key(&mut a, &ctx, Key::Slash, egui::Modifiers::NONE);
     key(&mut a, &ctx, Key::CloseBracket, egui::Modifiers::SHIFT);
@@ -153,7 +153,7 @@ fn kit_swing_keyboard_edit_wheel_cancel_and_reload() {
     assert!(a.drum_editor.kit.input.as_ref().unwrap().swing);
     a.drum_editor.kit.input.as_mut().unwrap().text = "66".into();
     key(&mut a, &ctx, Key::Enter, egui::Modifiers::NONE);
-    wheel(&mut a, &ctx, egui::Id::new(("kit-swing", 0usize)), true);
+    wheel(&mut a, &ctx, egui::Id::unique(("kit-swing", 0usize)), true);
     let music = &a.loaded.as_ref().unwrap().music;
     let restored =
         cat_smf_editor::ffi::parse(&cat_smf_editor::smf_io::encode(music).unwrap()).unwrap();
@@ -183,12 +183,12 @@ fn swing_follows_names_and_keyboard_follows_that_order() {
     }
     let rect = |key| {
         ctx.data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new((key, 0usize)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((key, 0usize)))
                 .unwrap()
         })
     };
     let cell = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new(("kit-cell", 0u8, 0usize)))
+        d.get_temp::<egui::Rect>(egui::Id::unique(("kit-cell", 0u8, 0usize)))
             .unwrap()
     });
     assert!(rect("kit-name").right() < rect("kit-swing-toggle").left());

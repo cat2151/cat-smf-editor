@@ -11,7 +11,7 @@ fn write_shim(cache: &Path, hash: &str) -> PathBuf {
 }
 
 fn frame(app: &mut crate::app::App, ctx: &egui::Context, events: Vec<egui::Event>) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events,
             ..Default::default()
@@ -21,7 +21,7 @@ fn frame(app: &mut crate::app::App, ctx: &egui::Context, events: Vec<egui::Event
             app.frame_started(ctx);
             app.frame_completed(ctx, true);
         },
-    );
+    ));
 }
 
 #[test]

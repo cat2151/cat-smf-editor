@@ -15,18 +15,18 @@ pub(crate) fn suspend(ctx: &egui::Context, origin: &Origin) -> egui::InputState 
 }
 fn suspend_input(ctx: &egui::Context) -> egui::InputState {
     mark_owned(ctx);
-    let focus_id = egui::Id::new(("modal-input-focus", ctx.viewport_id()));
+    let focus_id = egui::Id::unique(("modal-input-focus", ctx.viewport_id()));
     let focus = ctx.memory(|m| m.focused());
     ctx.data_mut(|d| d.insert_temp(focus_id, focus));
     let saved = ctx.input(Clone::clone);
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("modal-suspended"), true));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("modal-suspended"), true));
     clear(ctx);
     saved
 }
 pub(crate) fn resume(ctx: &egui::Context, input: egui::InputState) {
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("modal-suspended"), false));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("modal-suspended"), false));
     ctx.input_mut(|i| *i = input);
-    let focus_id = egui::Id::new(("modal-input-focus", ctx.viewport_id()));
+    let focus_id = egui::Id::unique(("modal-input-focus", ctx.viewport_id()));
     if let Some(id) = ctx
         .data(|d| d.get_temp::<Option<egui::Id>>(focus_id))
         .flatten()
@@ -39,12 +39,12 @@ pub(crate) fn is_open(a: &App) -> bool {
 }
 pub(crate) fn mark_owned(ctx: &egui::Context) {
     let token = frame_token(ctx);
-    let id = egui::Id::new(("modal-owned-frame", ctx.viewport_id()));
+    let id = egui::Id::unique(("modal-owned-frame", ctx.viewport_id()));
     ctx.data_mut(|d| d.insert_temp(id, token));
 }
 pub(crate) fn owns_frame(ctx: &egui::Context) -> bool {
     let token = frame_token(ctx);
-    let id = egui::Id::new(("modal-owned-frame", ctx.viewport_id()));
+    let id = egui::Id::unique(("modal-owned-frame", ctx.viewport_id()));
     ctx.data(|d| d.get_temp::<(egui::ViewportId, u64)>(id)) == Some(token)
 }
 pub(crate) fn begin(a: &mut App, ctx: &egui::Context) -> Option<egui::InputState> {

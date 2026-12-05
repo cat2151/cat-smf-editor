@@ -300,7 +300,7 @@ pub fn route(app: &mut App, ctx: &egui::Context) {
         return;
     }
     let token = super::modal::frame_token(ctx);
-    let guard = egui::Id::new(("command-route", ctx.viewport_id()));
+    let guard = egui::Id::unique(("command-route", ctx.viewport_id()));
     if ctx.data(|d| d.get_temp::<(egui::ViewportId, u64)>(guard)) == Some(token) {
         return;
     }

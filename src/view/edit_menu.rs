@@ -81,7 +81,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Edit,
-        egui::Id::new("e"),
+        egui::Id::unique("e"),
         "e",
     )
     .collapsible(false)

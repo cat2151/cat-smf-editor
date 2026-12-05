@@ -4,28 +4,32 @@ use eframe::egui::{self, Key, Modifiers};
 
 pub(crate) fn context() -> egui::Context {
     let c = egui::Context::default();
+    crate::view::style(&c);
     c.set_embed_viewports(false);
     egui::Context::set_immediate_viewport_renderer(|ctx, mut viewport| {
         let id = viewport.ids.this;
         ctx.data_mut(|d| remember(d, "workspace-rendered", id));
         ctx.data_mut(|d| {
             d.insert_temp(
-                egui::Id::new(("workspace-visible", id)),
+                egui::Id::unique(("workspace-visible", id)),
                 viewport.builder.visible.unwrap_or(true),
             )
         });
         ctx.data_mut(|d| {
             d.insert_temp(
-                egui::Id::new(("window-builder", id)),
+                egui::Id::unique(("window-builder", id)),
                 viewport.builder.clone(),
             )
         });
-        let geometry = ctx.data(|d| d.get_temp::<[f32; 4]>(egui::Id::new(("window-geometry", id))));
+        let geometry =
+            ctx.data(|d| d.get_temp::<[f32; 4]>(egui::Id::unique(("window-geometry", id))));
         let close = ctx
-            .data_mut(|d| d.remove_temp::<bool>(egui::Id::new(("workspace-close", id))))
+            .data_mut(|d| d.remove_temp::<bool>(egui::Id::unique(("workspace-close", id))))
             .unwrap_or_default();
         let events = ctx
-            .data_mut(|d| d.remove_temp::<Vec<egui::Event>>(egui::Id::new(("workspace-input", id))))
+            .data_mut(|d| {
+                d.remove_temp::<Vec<egui::Event>>(egui::Id::unique(("workspace-input", id)))
+            })
             .unwrap_or_default();
         let mut input = egui::RawInput {
             viewport_id: id,
@@ -59,9 +63,13 @@ pub(crate) fn context() -> egui::Context {
                 ..Default::default()
             },
         );
-        let out = ctx.run(input, |ctx| (viewport.viewport_ui_cb)(ctx));
+        let out =
+            crate::egui_frame::headless(ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui)));
         ctx.data_mut(|d| {
-            d.insert_temp(egui::Id::new(("workspace-shapes", id)), out.shapes.clone())
+            d.insert_temp(
+                egui::Id::unique(("workspace-shapes", id)),
+                out.shapes.clone(),
+            )
         });
         record(ctx, &out);
     });
@@ -72,33 +80,33 @@ pub(crate) fn context() -> egui::Context {
 pub(crate) fn unshown(c: &egui::Context) -> Vec<egui::ViewportId> {
     c.data_mut(|d| {
         let rendered = d
-            .remove_temp::<Vec<egui::ViewportId>>(egui::Id::new("workspace-rendered"))
+            .remove_temp::<Vec<egui::ViewportId>>(egui::Id::unique("workspace-rendered"))
             .unwrap_or_default();
         let mut out = d
-            .remove_temp::<Vec<egui::ViewportId>>(egui::Id::new("workspace-outputs"))
+            .remove_temp::<Vec<egui::ViewportId>>(egui::Id::unique("workspace-outputs"))
             .unwrap_or_default();
         out.retain(|id| *id != egui::ViewportId::ROOT && !rendered.contains(id));
         out
     })
 }
 fn remember(d: &mut egui::util::IdTypeMap, list: &str, id: egui::ViewportId) {
-    let ids = d.get_temp_mut_or_default::<Vec<egui::ViewportId>>(egui::Id::new(list));
+    let ids = d.get_temp_mut_or_default::<Vec<egui::ViewportId>>(egui::Id::unique(list));
     if !ids.contains(&id) {
         ids.push(id);
     }
 }
 /// Every window counts as focused unless `focus` picked one.
 fn focused(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data(|d| d.get_temp::<egui::ViewportId>(egui::Id::new("workspace-focused-only")))
+    c.data(|d| d.get_temp::<egui::ViewportId>(egui::Id::unique("workspace-focused-only")))
         .is_none_or(|only| only == id)
 }
 /// The next frame of `id` carries the operating system's close request.
 pub(crate) fn request_close(c: &egui::Context, id: egui::ViewportId) {
-    c.data_mut(|d| d.insert_temp(egui::Id::new(("workspace-close", id)), true));
+    c.data_mut(|d| d.insert_temp(egui::Id::unique(("workspace-close", id)), true));
 }
 /// From now on only `id` reports the operating system focus.
 pub(crate) fn focus(c: &egui::Context, id: egui::ViewportId) {
-    c.data_mut(|d| d.insert_temp(egui::Id::new("workspace-focused-only"), id));
+    c.data_mut(|d| d.insert_temp(egui::Id::unique("workspace-focused-only"), id));
 }
 pub(crate) fn frame(
     a: &mut App,
@@ -109,7 +117,7 @@ pub(crate) fn frame(
     let root = if id == egui::ViewportId::ROOT {
         events
     } else {
-        c.data_mut(|d| d.insert_temp(egui::Id::new(("workspace-input", id)), events));
+        c.data_mut(|d| d.insert_temp(egui::Id::unique(("workspace-input", id)), events));
         vec![]
     };
     let mut input = egui::RawInput {
@@ -123,7 +131,10 @@ pub(crate) fn frame(
     };
     // The main window reports where it is only when a test placed it.
     let geometry = c.data(|d| {
-        d.get_temp::<[f32; 4]>(egui::Id::new(("window-geometry", egui::ViewportId::ROOT)))
+        d.get_temp::<[f32; 4]>(egui::Id::unique((
+            "window-geometry",
+            egui::ViewportId::ROOT,
+        )))
     });
     if let Some([x, y, w, h]) = geometry {
         input.viewports.insert(
@@ -142,10 +153,10 @@ pub(crate) fn frame(
             },
         );
     }
-    let out = c.run(input, |ctx| crate::view::show(a, ctx));
+    let out = crate::egui_frame::headless(c.run_ui(input, |ui| crate::view::show(a, ui)));
     c.data_mut(|d| {
         d.insert_temp(
-            egui::Id::new(("workspace-shapes", egui::ViewportId::ROOT)),
+            egui::Id::unique(("workspace-shapes", egui::ViewportId::ROOT)),
             out.shapes.clone(),
         )
     });
@@ -156,12 +167,12 @@ fn record(c: &egui::Context, out: &egui::FullOutput) {
         c.data_mut(|d| remember(d, "workspace-outputs", id));
         c.data_mut(|d| {
             d.insert_temp(
-                egui::Id::new(("workspace-commands", id)),
+                egui::Id::unique(("workspace-commands", id)),
                 out.commands.clone(),
             )
         });
         if out.commands.contains(&egui::ViewportCommand::Focus) {
-            c.data_mut(|d| d.insert_temp(egui::Id::new(("workspace-focus", id)), true));
+            c.data_mut(|d| d.insert_temp(egui::Id::unique(("workspace-focus", id)), true));
         }
     }
 }

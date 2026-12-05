@@ -163,7 +163,7 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
                 .auto_shrink([false, false])
                 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
                 .scroll_bar_rect(scrollbar)
-                .drag_to_scroll(false);
+                .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL);
             let pending = state.viewport.pending.take();
             let current = pending.unwrap_or(state.viewport.scroll);
             let scale = layouts[0].scale;
@@ -250,7 +250,7 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
                         clip,
                         crate::view::command_input::preview_id(
                             ui.ctx(),
-                            egui::Id::new(("track-overview-pane", slot)),
+                            egui::Id::unique(("track-overview-pane", slot)),
                         ),
                         egui::Sense::click(),
                     );
@@ -270,7 +270,7 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
                     }
                     crate::view::presentation::context_menu(&response, |ui| {
                         let Some((track, tick)) = state.menu else {
-                            ui.close_menu();
+                            ui.close();
                             return;
                         };
                         if ui
@@ -283,13 +283,13 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
                             || ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::T))
                         {
                             action = Some(Action::TrackPlay(track, tick));
-                            ui.close_menu();
+                            ui.close();
                         }
                         if ui.button("g — jump").clicked()
                             || ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::G))
                         {
                             action = Some(Action::Jump(track, tick));
-                            ui.close_menu();
+                            ui.close();
                         }
                     });
                     let header = egui::Rect::from_x_y_ranges(names.x_range(), rect.y_range());
@@ -317,7 +317,7 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
             let panel = output
                 .inner_rect
                 .with_min_y(output.inner_rect.top() + repeat::HEIGHT);
-            state.viewport.finish(ui, area, panel, output.state.offset);
+            state.viewport.finish(ui, area, panel, output.state.clamped_offset());
         });
     };
     if let Some(ui) = pane {

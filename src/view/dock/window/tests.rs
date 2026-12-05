@@ -64,7 +64,7 @@ fn dock() -> egui::ViewportId {
 
 fn shows(c: &egui::Context, id: egui::ViewportId, text: &str) -> bool {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
     .iter()
@@ -72,11 +72,11 @@ fn shows(c: &egui::Context, id: egui::ViewportId, text: &str) -> bool {
 }
 
 fn visible(c: &egui::Context) -> Option<bool> {
-    c.data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", dock()))))
+    c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", dock()))))
 }
 
 fn floating(c: &egui::Context, id: &str) -> bool {
-    c.memory(|m| m.area_rect(egui::Id::new(id)).is_some())
+    c.memory(|m| m.area_rect(egui::Id::unique(id)).is_some())
 }
 
 fn press(pos: egui::Pos2) -> Vec<egui::Event> {
@@ -96,7 +96,7 @@ fn the_dock_window_draws_its_panes_instead_of_floating_windows() {
     frame(&mut a, &c, ROOT, vec![]);
     frame(&mut a, &c, ROOT, vec![]);
     let builder = c
-        .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", dock()))))
+        .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", dock()))))
         .unwrap();
     assert_eq!(builder.title.as_deref(), Some("Dock"));
     assert_eq!(visible(&c), Some(true));
@@ -217,7 +217,7 @@ fn without_native_windows_the_dock_is_a_window_inside_the_main_one() {
     let at = crate::view::piano_roll::tests::at;
     at(&mut a, &c, 0.0, vec![]);
     let output = at(&mut a, &c, 1.0, vec![]);
-    let inside = c.memory(|m| m.area_rect(egui::Id::new(("dock-window", 0))));
+    let inside = c.memory(|m| m.area_rect(egui::Id::unique(super::viewport(0))));
     assert!(inside.is_some());
     assert!(output
         .shapes
@@ -242,7 +242,7 @@ fn the_close_button_quits_and_leaves_the_dock_window_open() {
     let c = context();
     let commands = |c: &egui::Context| {
         c.data(|d| {
-            d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::new(("workspace-commands", dock())))
+            d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::unique(("workspace-commands", dock())))
         })
         .unwrap()
     };

@@ -33,7 +33,7 @@ pub(super) fn frame(
     ctx: &egui::Context,
     events: Vec<egui::Event>,
 ) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -49,7 +49,7 @@ pub(super) fn frame(
                 crate::view::commands::route(a, ctx);
             }
         },
-    )
+    ))
 }
 fn key(a: &mut App, ctx: &egui::Context, key: Key, modifiers: egui::Modifiers) {
     let events = [true, false]
@@ -269,11 +269,12 @@ fn a_note_is_one_band_with_a_head_line_and_neighbours_stay_apart() {
     plain(&mut a, &ctx, Key::L);
     plain(&mut a, &ctx, Key::F);
     let mut output = frame(&mut a, &ctx, vec![]);
-    for _ in 0..2 {
+    // Past egui's window fade-in, so the head lines are drawn in their own color.
+    for _ in 0..10 {
         output = frame(&mut a, &ctx, vec![]);
     }
     let rect = |step: usize| {
-        ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("melody-cell", 60u8, step))))
+        ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("melody-cell", 60u8, step))))
             .unwrap()
     };
     // The continuation reaches back to the head's cell: no gap inside one note.
@@ -293,7 +294,7 @@ fn a_note_is_one_band_with_a_head_line_and_neighbours_stay_apart() {
     // Two notes, two head lines: at step 1 and at step 3.
     assert_eq!(heads, [rect(0).left(), rect(2).left()]);
     let clip = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new("melody-clip"))
+        d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip"))
             .unwrap()
     });
     assert!(
@@ -320,11 +321,11 @@ fn opening_scrolls_to_the_middle_of_the_pattern_notes() {
     assert_eq!(melody::pitch(&a), low + (high - low) / 2);
     let cell = ctx
         .data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new(("melody-cell", melody::pitch(&a), 0usize)))
+            d.get_temp::<egui::Rect>(egui::Id::unique(("melody-cell", melody::pitch(&a), 0usize)))
         })
         .unwrap();
     let clip = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new("melody-clip"))
+        d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip"))
             .unwrap()
     });
     assert!(cell.intersects(clip), "{cell:?} outside {clip:?}");
@@ -347,19 +348,19 @@ fn opening_and_every_row_set_center_the_span_of_the_notes() {
             .map(|(i, n)| (n.0, i * 4))
             .collect();
         for &(p, s) in &placed {
-            ctx.data_mut(|d| d.remove::<egui::Rect>(egui::Id::new(("melody-cell", p, s))));
+            ctx.data_mut(|d| d.remove::<egui::Rect>(egui::Id::unique(("melody-cell", p, s))));
         }
         for _ in 0..3 {
             frame(a, ctx, vec![]);
         }
         let clip = ctx.data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new("melody-clip"))
+            d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip"))
                 .unwrap()
         });
         let cells: Vec<egui::Rect> = placed
             .iter()
             .map(|&(p, s)| {
-                ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("melody-cell", p, s))))
+                ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("melody-cell", p, s))))
                     .unwrap_or_else(|| {
                         panic!(
                             "{:?}: pitch {p} not drawn",
@@ -396,9 +397,9 @@ fn a_line_under_each_tonic_row_marks_the_octaves() {
     for _ in 0..3 {
         frame(&mut a, &ctx, vec![]);
     }
-    let line = |p: u8| ctx.data(|d| d.get_temp::<f32>(egui::Id::new(("melody-octave", p))));
+    let line = |p: u8| ctx.data(|d| d.get_temp::<f32>(egui::Id::unique(("melody-octave", p))));
     let cell = |p: u8| {
-        ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("melody-cell", p, 0usize))))
+        ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("melody-cell", p, 0usize))))
             .unwrap()
     };
     // A new song is in C major: C4 is the floor of its octave, A3 the row below it.

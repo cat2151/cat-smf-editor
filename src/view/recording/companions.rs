@@ -102,9 +102,10 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
             ctx,
             settings_viewport(),
             builder,
-            |a, ctx, class| {
+            |a, ui, class| {
+                let ctx = &ui.ctx().clone();
                 let _span = crate::frame_trace::span("settings/ui");
-                if class != egui::ViewportClass::Embedded {
+                if class != egui::ViewportClass::EmbeddedWindow {
                     if crate::view::alt_f4::closes(ctx) {
                         s.settings_open = false;
                         return;
@@ -120,13 +121,13 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
                     if s.first_read(ctx) {
                         settings_keys(a, s, &ctx.input(|i| i.events.clone()));
                     }
-                    frame(ctx, class, SETTINGS_TITLE, |ui| {
+                    frame(ui, class, |ui| {
                         s.companions.settings_size = Some(settings(ui, s));
                     });
                     super::modal::end(a, ctx, input);
                     return;
                 }
-                frame(ctx, class, SETTINGS_TITLE, |ui| {
+                frame(ui, class, |ui| {
                     settings(ui, s);
                 });
             },
@@ -150,13 +151,14 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
             ctx,
             piano_viewport(),
             builder,
-            |a, ctx, class| {
+            |a, ui, class| {
+                let ctx = &ui.ctx().clone();
                 let _span = crate::frame_trace::span("piano/ui");
-                if class != egui::ViewportClass::Embedded && crate::view::alt_f4::closes(ctx) {
+                if class != egui::ViewportClass::EmbeddedWindow && crate::view::alt_f4::closes(ctx) {
                     s.piano_open = false;
                     return;
                 }
-                if class != egui::ViewportClass::Embedded {
+                if class != egui::ViewportClass::EmbeddedWindow {
                     super::super::help::observe_recording(a, ctx);
                     if raise {
                         super::super::help::lift(ctx);
@@ -165,11 +167,11 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
                         remember(a, PIANO, at);
                     }
                     let input = super::modal::begin(a, ctx);
-                    frame(ctx, class, PIANO_TITLE, |ui| piano::show(ui, s));
+                    frame(ui, class, |ui| piano::show(ui, s));
                     super::modal::end(a, ctx, input);
                     return;
                 }
-                frame(ctx, class, PIANO_TITLE, |ui| piano::show(ui, s));
+                frame(ui, class, |ui| piano::show(ui, s));
             },
         );
     }
@@ -188,16 +190,11 @@ fn builder(
         .with_inner_size(size)
 }
 
-fn frame(
-    ctx: &egui::Context,
-    class: egui::ViewportClass,
-    title: &str,
-    body: impl FnOnce(&mut egui::Ui),
-) {
-    if class == egui::ViewportClass::Embedded {
-        egui::Window::new(title).show(ctx, body);
+fn frame(ui: &mut egui::Ui, class: egui::ViewportClass, body: impl FnOnce(&mut egui::Ui)) {
+    if class == egui::ViewportClass::EmbeddedWindow {
+        body(ui);
     } else {
-        egui::CentralPanel::default().show(ctx, body);
+        egui::CentralPanel::default().show(ui, body);
     }
 }
 

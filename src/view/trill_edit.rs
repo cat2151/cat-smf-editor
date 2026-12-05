@@ -83,7 +83,7 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
     let mut cancel = false;
     let mut changed = false;
     let response =
-        crate::view::presentation::modal(ctx, egui::Id::new("trill-edit")).show(ctx, |ui| {
+        crate::view::presentation::modal(ctx, egui::Id::unique("trill-edit")).show(ctx, |ui| {
             ui.heading("Trill");
             egui::Grid::new("trill-timing").show(ui, |ui| {
                 ui.label("First pitch");

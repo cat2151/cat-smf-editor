@@ -51,9 +51,9 @@ fn natives(a: &mut App, c: &egui::Context) -> Vec<bool> {
         .map(|native| {
             let id = ViewportId::from_hash_of(format!("pane-{native:?}"));
             let mut ran = false;
-            let _ = c.run(Default::default(), |c| {
+            let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
                 native.show(a, c, id, Default::default(), |_, _, _| ran = true);
-            });
+            }));
             ran
         })
         .collect()

@@ -100,10 +100,9 @@ pub(super) fn wheel(
     action: &mut Option<Op>,
 ) {
     if response.hovered() {
-        let delta = ui.input(|i| i.raw_scroll_delta.y);
+        let delta = ui.input(crate::view::drums::wheel_y);
         if delta != 0.0 {
             ui.input_mut(|i| {
-                i.raw_scroll_delta.y = 0.0;
                 i.smooth_scroll_delta.y = 0.0;
             });
             let value = field.stepped(value, delta > 0.0);
@@ -150,12 +149,11 @@ pub(super) fn controls(
                 .on_hover_text("Level · dB");
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new(("drum-level", row)), response.rect));
+                .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-level", row)), response.rect));
             if response.hovered() {
-                let delta = ui.input(|i| i.raw_scroll_delta.y);
+                let delta = ui.input(crate::view::drums::wheel_y);
                 if delta != 0.0 {
                     ui.input_mut(|i| {
-                        i.raw_scroll_delta.y = 0.0;
                         i.smooth_scroll_delta.y = 0.0;
                     });
                     *action = Some(Op::Level(row, db + if delta > 0.0 { 3.0 } else { -3.0 }));
@@ -175,7 +173,7 @@ pub(super) fn controls(
             );
             #[cfg(test)]
             ui.ctx().data_mut(|d| {
-                d.insert_temp(egui::Id::new(("drum-swing-toggle", row)), response.rect);
+                d.insert_temp(egui::Id::unique(("drum-swing-toggle", row)), response.rect);
             });
             if response.clicked() {
                 state.row = row;
@@ -192,7 +190,7 @@ pub(super) fn controls(
             ) {
                 #[cfg(test)]
                 ui.ctx()
-                    .data_mut(|d| d.insert_temp(egui::Id::new(("drum-swing", row)), response.rect));
+                    .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-swing", row)), response.rect));
                 wheel(ui, &response, row, Field::Swing, r.swing, action);
                 if response.clicked() {
                     state.row = row;
@@ -202,7 +200,7 @@ pub(super) fn controls(
             } else {
                 #[cfg(test)]
                 ui.ctx().data_mut(|d| {
-                    d.remove::<egui::Rect>(egui::Id::new(("drum-swing", row)));
+                    d.remove::<egui::Rect>(egui::Id::unique(("drum-swing", row)));
                 });
             }
             ui.label("Note");
@@ -212,7 +210,7 @@ pub(super) fn controls(
             );
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new(("drum-note", row)), response.rect));
+                .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-note", row)), response.rect));
             wheel(ui, &response, row, Field::Note, r.output, action);
             if response.clicked() {
                 state.row = row;
@@ -229,7 +227,7 @@ pub(super) fn controls(
             );
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new(("drum-velocity", row)), response.rect));
+                .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-velocity", row)), response.rect));
             wheel(ui, &response, row, Field::Velocity, r.velocity, action);
             if response.clicked() {
                 state.row = row;

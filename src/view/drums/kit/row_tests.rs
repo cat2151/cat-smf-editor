@@ -128,7 +128,7 @@ fn name_click_and_keyboard_picker_preview_ime_cancel_confirm() {
     frame(&mut a, &ctx, vec![], 1200.0);
     frame(&mut a, &ctx, vec![], 1200.0);
     let rect = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new(("kit-name", 0usize)))
+        d.get_temp::<egui::Rect>(egui::Id::unique(("kit-name", 0usize)))
             .unwrap()
     });
     let before = cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap();
@@ -179,7 +179,7 @@ fn name_click_and_keyboard_picker_preview_ime_cancel_confirm() {
     frame(
         &mut a,
         &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit("あ".into()))],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
         1200.0,
     );
     key(&mut a, &ctx, Key::Enter, egui::Modifiers::NONE);
@@ -188,8 +188,8 @@ fn name_click_and_keyboard_picker_preview_ime_cancel_confirm() {
         &mut a,
         &ctx,
         vec![
-            egui::Event::Ime(egui::ImeEvent::Preedit(String::new())),
-            egui::Event::Ime(egui::ImeEvent::Disabled),
+            egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None }),
+            egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None }),
         ],
         1200.0,
     );
@@ -220,11 +220,11 @@ fn picker_reveals_selected_note_without_manual_scrolling() {
         frame(&mut a, &ctx, vec![], 1200.0);
     }
     let rect = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new(("kit-picker-note", 0u8)))
+        d.get_temp::<egui::Rect>(egui::Id::unique(("kit-picker-note", 0u8)))
             .unwrap()
     });
     let clip = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new("kit-picker-clip"))
+        d.get_temp::<egui::Rect>(egui::Id::unique("kit-picker-clip"))
             .unwrap()
     });
     assert!(

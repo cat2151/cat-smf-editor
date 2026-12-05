@@ -133,7 +133,7 @@ fn probe_follow() {
             log.push(format!(
                 "s={s} tick={tick:?} scroll={:.0} follow={}",
                 f.ctx
-                    .data(|d| d.get_temp::<Snapshot>(egui::Id::new((screen, "snapshot"))))
+                    .data(|d| d.get_temp::<Snapshot>(egui::Id::unique((screen, "snapshot"))))
                     .unwrap()
                     .scroll,
                 f.app.playback.follow

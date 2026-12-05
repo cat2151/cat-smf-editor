@@ -77,8 +77,8 @@ mod tests {
             ..Default::default()
         };
         let ctx = egui::Context::default();
-        let _ = ctx.run(Default::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 let response =
                     ui.allocate_response(egui::vec2(20.0, 200.0), egui::Sense::click_and_drag());
                 view.drag_zoom(
@@ -93,7 +93,7 @@ mod tests {
                     &response,
                 );
             });
-        });
+        }));
         assert_eq!(view.zoom_drag.map(|drag| drag.edge), Some(0));
     }
 }

@@ -61,10 +61,10 @@ pub(super) fn show(a: &mut App, ui: &mut egui::Ui) {
         #[cfg(test)]
         ui.ctx().data_mut(|d| {
             d.insert_temp(
-                egui::Id::new((Pane::Song.title(), "zoom")),
+                egui::Id::unique((Pane::Song.title(), "zoom")),
                 outer.with_max_y(rect.top()),
             );
-            d.insert_temp(egui::Id::new((Pane::Song.title(), "minimap")), rect);
+            d.insert_temp(egui::Id::unique((Pane::Song.title(), "minimap")), rect);
         });
         let scale = rect.width().max(1.0) / end.max(1) as f32;
         if let Some((stride, label)) = state.cells {
@@ -95,14 +95,14 @@ pub(super) fn show(a: &mut App, ui: &mut egui::Ui) {
             );
             #[cfg(test)]
             if let Some(visible) = ui.ctx().data(|d| {
-                d.get_temp::<egui::Rect>(egui::Id::new((
+                d.get_temp::<egui::Rect>(egui::Id::unique((
                     crate::view::timeline_controls::Screen::Song,
                     "visible",
                 )))
             }) {
                 ui.ctx().data_mut(|d| {
                     d.insert_temp(
-                        egui::Id::new((Pane::Song.title(), "minimap-visible")),
+                        egui::Id::unique((Pane::Song.title(), "minimap-visible")),
                         visible,
                     )
                 });

@@ -10,7 +10,7 @@ pub(super) fn window(ctx: &egui::Context, maximized: bool, title: String) -> egu
     let window = crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Timeline,
-        egui::Id::new(if maximized {
+        egui::Id::unique(if maximized {
             "parameter-curve-maximized"
         } else {
             "parameter-curve"
@@ -21,8 +21,8 @@ pub(super) fn window(ctx: &egui::Context, maximized: bool, title: String) -> egu
     if maximized {
         window
             .title_bar(false)
-            .frame(egui::Frame::NONE.fill(ctx.style().visuals.window_fill()))
-            .fixed_rect(ctx.screen_rect())
+            .frame(egui::Frame::NONE.fill(ctx.global_style().visuals.window_fill()))
+            .fixed_rect(ctx.content_rect())
     } else {
         window.default_size([900.0, 520.0]).min_height(180.0)
     }
@@ -64,27 +64,27 @@ mod tests {
         for size in [egui::vec2(1500.0, 900.0), egui::vec2(1100.0, 700.0)] {
             let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
             for _ in 0..3 {
-                let _ = ctx.run(
+                let _ = crate::egui_frame::headless(ctx.run_ui(
                     egui::RawInput {
                         screen_rect: Some(screen),
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::TopBottomPanel::top("transport").show(ctx, |ui| {
+                    |ui| {
+                        egui::Panel::top("transport").show(ui, |ui| {
                             ui.label("Transport");
                         });
-                        egui::SidePanel::left("tracks").show(ctx, |ui| {
+                        egui::Panel::left("tracks").show(ui, |ui| {
                             ui.label("Tracks");
                         });
-                        egui::CentralPanel::default().show(ctx, |_| {});
-                        let shown = window(ctx, true, "Parameter curve".into())
-                            .show(ctx, |ui| {
+                        egui::CentralPanel::default().show(ui, |_| {});
+                        let shown = window(&ctx, true, "Parameter curve".into())
+                            .show(&ctx, |ui| {
                                 ui.allocate_space(ui.available_size());
                             })
                             .unwrap();
                         assert_eq!(shown.response.rect, screen);
                     },
-                );
+                ));
             }
         }
     }

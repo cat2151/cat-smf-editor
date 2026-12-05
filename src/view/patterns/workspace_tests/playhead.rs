@@ -1,15 +1,15 @@
 use super::*;
 
 fn cell(c: &egui::Context, p: Pane, measure: u64) -> egui::Rect {
-    c.data(|d| d.get_temp::<egui::Rect>(egui::Id::new((p.title(), "cell", 0usize, measure))))
+    c.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "cell", 0usize, measure))))
         .unwrap()
 }
 
 fn offset(c: &egui::Context) -> f32 {
     let id = c
-        .data(|d| d.get_temp(egui::Id::new((Pane::Song.title(), "matrix-scroll"))))
+        .data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), "matrix-scroll"))))
         .unwrap();
-    egui::scroll_area::State::load(c, id).unwrap().offset.x
+    egui::scroll_area::State::load(c, id).unwrap().clamped_offset().x
 }
 
 /// The playhead lines across the first row of cells; the minimap line sits above them.
@@ -17,12 +17,12 @@ fn lines(a: &mut App, c: &egui::Context, p: Pane) -> Vec<f32> {
     let id = p.viewport();
     frame(a, c, id, vec![]);
     let y = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((p.title(), "matrix-viewport"))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "matrix-viewport"))))
         .unwrap()
         .center()
         .y;
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap()
     .into_iter()
@@ -55,7 +55,7 @@ fn scroll_home(a: &mut App, c: &egui::Context) -> f32 {
 /// A Song wider than the view, shown from measure one and just started.
 fn zoomed_song_playing() -> (App, egui::Context, f32) {
     let (mut a, c, _, _, _) = verification_song();
-    c.style_mut(|style| style.spacing.scroll.floating = false);
+    c.global_style_mut(|style| style.spacing.scroll.floating = false);
     let song = Pane::Song.viewport();
     frame(&mut a, &c, song, vec![]);
     for _ in 0..12 {
@@ -99,7 +99,7 @@ fn the_view_turns_a_page_when_the_playhead_runs_off_it() {
     assert!(offset(&c) > home);
     let x = lines(&mut a, &c, Pane::Song);
     let area = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "matrix-viewport"))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "matrix-viewport"))))
         .unwrap();
     assert_eq!(x.len(), 1);
     assert!(area.x_range().contains(x[0]), "{x:?} {area:?}");

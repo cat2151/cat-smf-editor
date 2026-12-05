@@ -13,7 +13,7 @@ fn fixture() -> App {
 }
 
 fn press(app: &mut App, ctx: &egui::Context, key: egui::Key) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -37,8 +37,8 @@ fn press(app: &mut App, ctx: &egui::Context, key: egui::Key) {
             ],
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    );
+        |ui| crate::view::show(app, ui),
+    ));
 }
 
 #[test]
@@ -131,7 +131,7 @@ fn overlay_grows_beyond_old_height_and_reveals_last_layer_on_short_screen() {
     let mut draw = |height: f32| {
         let mut output = None;
         for _ in 0..8 {
-            output = Some(ctx.run(
+            output = Some(crate::egui_frame::headless(ctx.run_pass(
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -140,7 +140,7 @@ fn overlay_grows_beyond_old_height_and_reveals_last_layer_on_short_screen() {
                     ..Default::default()
                 },
                 |ctx| show(&mut app, ctx),
-            ));
+            )));
         }
         output.unwrap()
     };
@@ -184,7 +184,7 @@ fn overlay_grows_beyond_old_height_and_reveals_last_layer_on_short_screen() {
         } else {
             vec![]
         };
-        output = Some(ctx.run(
+        output = Some(crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -195,7 +195,7 @@ fn overlay_grows_beyond_old_height_and_reveals_last_layer_on_short_screen() {
                 ..Default::default()
             },
             |ctx| show(&mut app, ctx),
-        ));
+        )));
     }
     assert!(
         output.unwrap().shapes.iter().any(|s| matches!(&s.shape,
@@ -219,7 +219,7 @@ fn wheel_over_numeric_cell_steps_like_keys_and_selects_it() {
     patch.layers[1].settings.octave = 100;
     let ctx = egui::Context::default();
     let frame = |app: &mut App, events: Vec<egui::Event>| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -229,9 +229,9 @@ fn wheel_over_numeric_cell_steps_like_keys_and_selects_it() {
                 ..Default::default()
             },
             |ctx| show(app, ctx),
-        )
+        ))
     };
-    let wheel = |y: f32| egui::Event::MouseWheel {
+    let wheel = |y: f32| egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
         unit: egui::MouseWheelUnit::Line,
         delta: egui::vec2(0.0, y),
         modifiers: egui::Modifiers::NONE,

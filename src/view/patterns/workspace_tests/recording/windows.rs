@@ -7,14 +7,14 @@ fn the_keyboard_window_opens_clear_of_the_song_window() {
     let song = [460.0, 520.0, 760.0, 520.0];
     c.data_mut(|d| {
         d.insert_temp(
-            egui::Id::new(("window-geometry", Pane::Song.viewport())),
+            egui::Id::unique(("window-geometry", Pane::Song.viewport())),
             song,
         )
     });
     frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
     let keyboard = crate::view::recording::window::viewport();
     let builder = |c: &egui::Context| {
-        c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", keyboard))))
+        c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", keyboard))))
             .unwrap()
     };
     key(&mut a, &c, egui::ViewportId::ROOT, Key::R, Modifiers::SHIFT);
@@ -44,7 +44,7 @@ fn keyboard_windows_reopen_where_moved_after_exit_until_reset() {
         (keyboard, [-900.0, 30.0, 713.0, 284.0]),
         (piano, [300.0, 700.0, 600.0, 120.0]),
     ] {
-        c.data_mut(|d| d.insert_temp::<[f32; 4]>(egui::Id::new(("window-geometry", id)), rect));
+        c.data_mut(|d| d.insert_temp::<[f32; 4]>(egui::Id::unique(("window-geometry", id)), rect));
     }
     frame(&mut a, &c, keyboard, vec![]);
     assert_eq!(a.config.keyboard_windows["Keyboard"], [-900.0, 30.0]);
@@ -56,7 +56,7 @@ fn keyboard_windows_reopen_where_moved_after_exit_until_reset() {
     let (mut reopened, fresh, _, _, _) = verification_song();
     reopened.config = crate::store::config::Store::open(path.clone());
     let position = |c: &egui::Context, id| {
-        c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+        c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
             .unwrap()
             .position
     };
@@ -101,7 +101,7 @@ fn a_resumed_phrase_loop_opens_the_keyboard_once_the_song_window_has_its_place()
     let song = [460.0, 520.0, 760.0, 520.0];
     c.data_mut(|d| {
         d.insert_temp(
-            egui::Id::new(("window-geometry", Pane::Song.viewport())),
+            egui::Id::unique(("window-geometry", Pane::Song.viewport())),
             song,
         )
     });
@@ -110,7 +110,7 @@ fn a_resumed_phrase_loop_opens_the_keyboard_once_the_song_window_has_its_place()
     frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
     let keyboard = crate::view::recording::window::viewport();
     let b = c
-        .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", keyboard))))
+        .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", keyboard))))
         .unwrap();
     let opened = egui::Rect::from_min_size(
         b.position.unwrap(),
@@ -140,7 +140,7 @@ fn keyboard_windows_hide_while_the_editor_asks_and_return_after() {
     ];
     let shown = |c: &egui::Context| {
         windows.map(|id| {
-            c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+            c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
                 .unwrap_or_else(|| panic!("{id:?} not opened"))
                 .visible
                 .unwrap_or(true)

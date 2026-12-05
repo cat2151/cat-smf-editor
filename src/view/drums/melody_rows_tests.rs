@@ -54,7 +54,7 @@ fn opened(music: cat_smf_editor::model::Music, rows: Set) -> (App, egui::Context
 
 /// Whether the drawn cell of `pitch` at `step` is darkened as outside its step's harmony.
 fn outside(ctx: &egui::Context, pitch: u8, step: usize) -> bool {
-    ctx.data(|d| d.get_temp::<bool>(egui::Id::new(("melody-outside", pitch, step))))
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::unique(("melody-outside", pitch, step))))
         .unwrap_or_else(|| panic!("{pitch} at {step} was not drawn"))
 }
 

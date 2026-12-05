@@ -30,7 +30,7 @@ fn app_with_height(node: &str, height: u32) -> (App, egui::Context) {
 
 fn shapes(c: &egui::Context, id: egui::ViewportId) -> Vec<egui::epaint::ClippedShape> {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .unwrap_or_default()
 }
@@ -175,11 +175,11 @@ fn a_short_side_strip_truncates_its_title() {
     assert!(strip.contains_rect(rotated_bounds(&title)));
 }
 
-/// The way each toggle on the top line points, left to right, as `<`, `>` or `v`.
+/// The way each toggle on the top two lines points, left to right, as `<`, `>` or `v`.
 fn arrows(c: &egui::Context, id: egui::ViewportId) -> String {
     let mut tips: Vec<(f32, char)> = chevrons(c, id)
         .into_iter()
-        .filter(|p| egui::Rect::from_points(p).top() < 40.0)
+        .filter(|p| egui::Rect::from_points(p).top() < 60.0)
         .map(|p| {
             let tip = p[1] - p[0].lerp(p[2], 0.5);
             let way = if tip.y.abs() > tip.x.abs() {
@@ -307,7 +307,7 @@ mod tabs;
 #[test]
 fn hovering_the_toggle_tells_what_a_click_does() {
     let (mut a, c) = app(r#"column = [{ view = "piano_roll" }, { view = "mixer" }]"#);
-    c.style_mut(|s| s.interaction.tooltip_delay = 0.0);
+    c.global_style_mut(|s| s.interaction.tooltip_delay = 0.0);
     let hover = |a: &mut App, pos| {
         for _ in 0..3 {
             frame(a, &c, dock(), vec![egui::Event::PointerMoved(pos)]);

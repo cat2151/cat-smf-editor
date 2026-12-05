@@ -169,7 +169,7 @@ fn draw(ui: &mut egui::Ui, s: &mut Session, k: f32) {
     let mut blacks = vec![];
     let mut whites = vec![];
     let interact = |pitch: u8, key: egui::Rect| {
-        let id = egui::Id::new(("virtual-midi-keyboard-piano", pitch));
+        let id = egui::Id::unique(("virtual-midi-keyboard-piano", pitch));
         (Pad::Pitch(pitch), ui.interact(key, id, egui::Sense::drag()))
     };
     for pitch in LOW..=HIGH {

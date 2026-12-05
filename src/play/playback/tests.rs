@@ -32,7 +32,7 @@ fn fixture() -> crate::app::App {
 }
 fn press(app: &mut crate::app::App, keys: &[(egui::Key, egui::Modifiers)]) {
     let ctx = egui::Context::default();
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             events: keys
                 .iter()
@@ -50,7 +50,7 @@ fn press(app: &mut crate::app::App, keys: &[(egui::Key, egui::Modifiers)]) {
             playback::shortcuts(app, ctx);
             crate::cursor::moves::shortcuts(app, ctx);
         },
-    );
+    ));
 }
 #[test]
 fn overlay_closes_on_play_and_space_reuses_each_method() {
@@ -322,7 +322,7 @@ fn full_ui_overlay_m_does_not_toggle_note_mode() {
     let mut app = fixture();
     let ctx = egui::Context::default();
     for key in [egui::Key::P, egui::Key::M] {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key,
@@ -333,8 +333,8 @@ fn full_ui_overlay_m_does_not_toggle_note_mode() {
                 }],
                 ..Default::default()
             },
-            |ctx| crate::view::show(&mut app, ctx),
-        );
+            |ui| crate::view::show(&mut app, ui),
+        ));
     }
     assert!(app.note_mode);
     assert!(!app.playback.open);

@@ -124,14 +124,14 @@ fn resizing_keeps_two_equal_clipped_panes_and_repeat_replays_all_tracks() {
         (11.0, egui::vec2(1100.0, 700.0)),
         (12.0, egui::vec2(1500.0, 900.0)),
     ] {
-        let output = ctx.run(
+        let output = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
                 time: Some(time),
                 ..Default::default()
             },
-            |ctx| crate::view::show(&mut app, ctx),
-        );
+            |ui| crate::view::show(&mut app, ui),
+        ));
         let panel = app.piano_roll.viewport.panel.unwrap();
         let halves: Vec<_> = output
             .shapes
@@ -149,7 +149,7 @@ fn resizing_keeps_two_equal_clipped_panes_and_repeat_replays_all_tracks() {
             .collect();
         assert_eq!(halves.len(), 2);
         assert!((halves[0].bottom() - halves[1].top()).abs() < 0.1);
-        let mut scroll_style = ctx.style().spacing.scroll;
+        let mut scroll_style = ctx.global_style().spacing.scroll;
         scroll_style.floating = false;
         assert!((panel.right() + scroll_style.allocated_width() - size.x).abs() < 0.1);
     }

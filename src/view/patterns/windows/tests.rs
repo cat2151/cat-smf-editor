@@ -29,7 +29,7 @@ fn native_geometry_survives_exit_reopen_and_reset_without_touching_score_or_spec
     let before = cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap();
     let rectangles = [[-1250.0, 70.0, 850.0, 470.0], [520.0, 570.0, 880.0, 500.0]];
     for (id, rect) in ids().into_iter().zip(rectangles) {
-        c.data_mut(|d| d.insert_temp(egui::Id::new(("window-geometry", id)), rect));
+        c.data_mut(|d| d.insert_temp(egui::Id::unique(("window-geometry", id)), rect));
     }
     harness::frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
     for (title, rect) in TITLES.into_iter().zip(rectangles) {
@@ -46,7 +46,7 @@ fn native_geometry_survives_exit_reopen_and_reset_without_touching_score_or_spec
     harness::frame(&mut reopened, &fresh, egui::ViewportId::ROOT, vec![]);
     for (id, [x, y, w, h]) in ids().into_iter().zip(rectangles) {
         let b = fresh
-            .data(|d| d.get_temp::<ViewportBuilder>(egui::Id::new(("window-builder", id))))
+            .data(|d| d.get_temp::<ViewportBuilder>(egui::Id::unique(("window-builder", id))))
             .unwrap();
         assert_eq!(b.position, Some(egui::pos2(x, y)));
         assert_eq!(b.inner_size, Some(egui::vec2(w, h)));
@@ -69,11 +69,11 @@ fn native_geometry_survives_exit_reopen_and_reset_without_touching_score_or_spec
         before
     );
     // A reset frame's old native rectangles cannot overwrite the reset.
-    let _ = fresh.run(Default::default(), |ctx| {
+    let _ = crate::egui_frame::headless(fresh.run_pass(Default::default(), |ctx| {
         reset(&mut reopened, ctx);
-    });
+    }));
     for (id, rect) in ids().into_iter().zip(rectangles) {
-        fresh.data_mut(|d| d.insert_temp(egui::Id::new(("window-geometry", id)), rect));
+        fresh.data_mut(|d| d.insert_temp(egui::Id::unique(("window-geometry", id)), rect));
     }
     reopened.comma_menu.open = false;
     harness::frame(&mut reopened, &fresh, egui::ViewportId::ROOT, vec![]);
@@ -126,7 +126,7 @@ fn dragging_a_native_window_is_never_pulled_back_to_the_previous_frame() {
     let mut a = app();
     a.config = Store::open(root.path().join("status.json"));
     let builder = |c: &egui::Context, id| {
-        c.data(|d| d.get_temp::<ViewportBuilder>(egui::Id::new(("window-builder", id))))
+        c.data(|d| d.get_temp::<ViewportBuilder>(egui::Id::unique(("window-builder", id))))
             .unwrap()
     };
     let mut previous = None;
@@ -134,7 +134,7 @@ fn dragging_a_native_window_is_never_pulled_back_to_the_previous_frame() {
         let shift = step as f32 * 7.0;
         for id in ids() {
             let rect = [100.0 + shift, 50.0 + shift, 800.0 + shift, 500.0 + shift];
-            c.data_mut(|d| d.insert_temp(egui::Id::new(("window-geometry", id)), rect));
+            c.data_mut(|d| d.insert_temp(egui::Id::unique(("window-geometry", id)), rect));
         }
         harness::frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
         let now = ids().map(|id| builder(&c, id));

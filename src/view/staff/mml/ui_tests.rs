@@ -275,7 +275,7 @@ fn raw_and_split_modes_do_not_render_mml() {
 }
 
 fn render_size(app: &mut App, ctx: &egui::Context, height: f32) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -283,8 +283,8 @@ fn render_size(app: &mut App, ctx: &egui::Context, height: f32) -> egui::FullOut
             )),
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 #[test]
@@ -319,13 +319,14 @@ fn twenty_four_mml_rows_fit_without_scrolling_past_a_large_empty_staff() {
     render(&mut app, &ctx);
     let output = render(&mut app, &ctx);
     assert_eq!(mml(&output).len(), 24);
+    // The inked glyphs, as egui snaps a row onto whole pixels just above a fractional clip top.
     let visible = output
         .shapes
         .iter()
         .filter(|shape| {
             matches!(&shape.shape, egui::Shape::Text(t)
             if t.galley.job.text == "e1"
-                && shape.clip_rect.contains_rect(egui::Rect::from_min_size(t.pos, t.galley.size())))
+                && shape.clip_rect.contains_rect(t.visual_bounding_rect()))
         })
         .count();
     assert_eq!(

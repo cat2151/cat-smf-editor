@@ -4,7 +4,7 @@ use super::*;
 fn cursor_changes_color_only_while_drums_own_focus() {
     let mut app = super::tests::fixture();
     let ctx = egui::Context::default();
-    ctx.style_mut(|style| style.animation_time = 0.0);
+    ctx.global_style_mut(|style| style.animation_time = 0.0);
     // Keep a green note under the cursor throughout focus changes.
     activate(&mut app).unwrap();
     let mut frame = |time, focused, browser| {
@@ -20,12 +20,12 @@ fn cursor_changes_color_only_while_drums_own_focus() {
             .focused = Some(focused);
         let mut color = None;
         for pass in 0..3 {
-            let output = ctx.run(input.clone(), |ctx| {
+            let output = crate::egui_frame::headless(ctx.run_pass(input.clone(), |ctx| {
                 widgets::show(&mut app, ctx, None, &mut None)
-            });
+            }));
             let (_, _, cells) = ctx
                 .data(|d| {
-                    d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+                    d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                         "drum-grid-bounds",
                     ))
                 })
@@ -91,7 +91,7 @@ fn parameter_columns_stay_aligned_across_rows_and_value_changes() {
                 }
             }
             for _ in 0..3 {
-                let _ = ctx.run(
+                let _ = crate::egui_frame::headless(ctx.run_pass(
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -100,7 +100,7 @@ fn parameter_columns_stay_aligned_across_rows_and_value_changes() {
                         ..Default::default()
                     },
                     |ctx| show(&mut app, ctx),
-                );
+                ));
             }
             for row in 0..4 {
                 let columns = [
@@ -111,7 +111,7 @@ fn parameter_columns_stay_aligned_across_rows_and_value_changes() {
                 ]
                 .map(|id| {
                     let rect = ctx
-                        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((id, row))))
+                        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((id, row))))
                         .unwrap();
                     (rect.left(), rect.right())
                 });
@@ -134,7 +134,7 @@ fn all_cells_fit_after_viewport_resize_without_scrolling() {
     }
     for width in [1280.0, 800.0, 640.0, 480.0, 1100.0] {
         for _ in 0..3 {
-            let _ = ctx.run(
+            let _ = crate::egui_frame::headless(ctx.run_pass(
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -143,11 +143,11 @@ fn all_cells_fit_after_viewport_resize_without_scrolling() {
                     ..Default::default()
                 },
                 |c| show(&mut app, c),
-            );
+            ));
         }
         let (area, clip, cells) = ctx
             .data(|d| {
-                d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+                d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                     "drum-grid-bounds",
                 ))
             })
@@ -170,15 +170,15 @@ fn all_cells_fit_after_viewport_resize_without_scrolling() {
                 && cell.height() >= if index % 18 == 1 { 24.0 } else { 30.0 }));
         for row in 0..4 {
             let level = ctx
-                .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("drum-level", row))))
+                .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("drum-level", row))))
                 .unwrap();
             assert!(area.contains_rect(level) && clip.contains_rect(level));
             let swing = ctx
-                .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("drum-swing", row))))
+                .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("drum-swing", row))))
                 .unwrap();
             let note = cells[(3 - row) * 18 + 1];
             let velocity = ctx
-                .data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("drum-velocity", row))))
+                .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("drum-velocity", row))))
                 .unwrap();
             assert!(
                 level.right() < swing.left()
@@ -191,7 +191,7 @@ fn all_cells_fit_after_viewport_resize_without_scrolling() {
             }
             for id in ["drum-note", "drum-velocity"] {
                 let control = ctx
-                    .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((id, row))))
+                    .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((id, row))))
                     .unwrap();
                 assert!(
                     area.contains_rect(control) && clip.contains_rect(control),

@@ -21,11 +21,11 @@ fn palette_over_mml_owns_help_and_escape_restores_mml_help() {
     a.piano_roll.open = true;
     a.mml_input.open = true;
     let frame = |a: &mut crate::app::App, raw| {
-        let _ = c.run(raw, |c| {
+        let _ = crate::egui_frame::headless(c.run_pass(raw, |c| {
             let saved = crate::view::modal::begin(a, c);
             crate::view::modal::end(a, c, saved);
             super::observe(a, c);
-        });
+        }));
     };
     frame(&mut a, Default::default());
     assert_eq!(a.help.target, Target::Mml);
@@ -71,7 +71,7 @@ fn help_headings_and_arrangement_colors_identify_the_active_editor() {
         (Target::Scene, "Scene"),
     ] {
         a.help.target = target;
-        let output = c.run(
+        let output = crate::egui_frame::headless(c.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -79,10 +79,10 @@ fn help_headings_and_arrangement_colors_identify_the_active_editor() {
                 )),
                 ..Default::default()
             },
-            |c| {
-                egui::CentralPanel::default().show(c, |ui| super::body(&mut a, ui));
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| super::body(&mut a, ui));
             },
-        );
+        ));
         let texts: Vec<_> = output
             .shapes
             .iter()

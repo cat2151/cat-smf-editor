@@ -52,7 +52,7 @@ fn key(key: egui::Key, pressed: bool) -> egui::Event {
 }
 
 fn render(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -61,8 +61,8 @@ fn render(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> egui:
             events,
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 fn press(app: &mut App, ctx: &egui::Context, keys: &[egui::Key]) {
@@ -88,7 +88,7 @@ fn click(app: &mut App, ctx: &egui::Context, pos: egui::Pos2, button: egui::Poin
 }
 
 fn pane(ctx: &egui::Context, slot: usize) -> egui::Rect {
-    ctx.read_response(egui::Id::new(("track-overview-pane", slot)))
+    ctx.read_response(egui::Id::unique(("track-overview-pane", slot)))
         .unwrap()
         .rect
 }

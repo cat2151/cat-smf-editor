@@ -26,9 +26,9 @@ fn placements(name: &str) -> Vec<(&'static str, crate::store::layout::Spec)> {
 fn settle(c: &egui::Context, context: &str) -> (usize, usize) {
     let (rendered, outputs) = c.data(|d| {
         (
-            d.get_temp::<Vec<egui::ViewportId>>(egui::Id::new("workspace-rendered"))
+            d.get_temp::<Vec<egui::ViewportId>>(egui::Id::unique("workspace-rendered"))
                 .unwrap_or_default(),
-            d.get_temp::<Vec<egui::ViewportId>>(egui::Id::new("workspace-outputs"))
+            d.get_temp::<Vec<egui::ViewportId>>(egui::Id::unique("workspace-outputs"))
                 .unwrap_or_default(),
         )
     });
@@ -36,7 +36,7 @@ fn settle(c: &egui::Context, context: &str) -> (usize, usize) {
         .iter()
         .map(|id| {
             c.data(|d| {
-                d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::new(("workspace-commands", *id)))
+                d.get_temp::<Vec<egui::ViewportCommand>>(egui::Id::unique(("workspace-commands", *id)))
             })
             .map_or(0, |v| v.len())
         })

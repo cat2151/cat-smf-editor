@@ -62,12 +62,12 @@ fn ime_enter_commits_search_only_then_enter_selects_and_escape_does_not_open_an_
     frame(
         &mut app,
         &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Enabled)],
+        vec![],
     );
     frame(
         &mut app,
         &ctx,
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit("めたん".into()))],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "めたん".into(), active_range_chars: None })],
     );
     frame(
         &mut app,
@@ -203,9 +203,9 @@ fn automatic_queue_caches_each_style_clears_wait_labels_and_reopening_plays_with
         cat_smf_editor::smf_io::encode(&app.loaded.as_ref().unwrap().music).unwrap(),
         before
     );
-    let output = ctx.run(egui::RawInput::default(), |ctx| {
-        crate::view::show(&mut app, ctx)
-    });
+    let output = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+        crate::view::show(&mut app, ui)
+    }));
     for voice in &app.voicevox.catalog.voices {
         assert!(output.shapes.iter().any(
             |s| matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == voice.label())

@@ -217,7 +217,7 @@ fn playback_fixed_values_automation_precedence_and_repeat_draft() {
 #[test]
 fn keyboard_edit_confirm_cancel_do_not_reach_score() {
     fn key(app: &mut App, ctx: &egui::Context, key: egui::Key) {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key,
@@ -232,7 +232,7 @@ fn keyboard_edit_confirm_cancel_do_not_reach_score() {
                 crate::view::commands::route(app, ctx);
                 show(app, ctx);
             },
-        );
+        ));
     }
     let mut app = crate::view::tests::app(tracks::new_song());
     let ctx = egui::Context::default();
@@ -308,7 +308,7 @@ fn rendered_dual_values_and_bar_drag_preserve_the_bipolar_center() {
     app.macro_editor.session = Some(s);
     let ctx = egui::Context::default();
     let frame = |app: &mut App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -318,7 +318,7 @@ fn rendered_dual_values_and_bar_drag_preserve_the_bipolar_center() {
                 ..Default::default()
             },
             |ctx| show(app, ctx),
-        )
+        ))
     };
     frame(&mut app, vec![]);
     frame(&mut app, vec![]);

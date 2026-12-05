@@ -291,7 +291,7 @@ mod tests {
                 scale,
                 8.0,
             );
-            let out = c.run(
+            let out = crate::egui_frame::headless(c.run_ui(
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -299,8 +299,8 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         comments(
                             ui.painter(),
                             loaded,
@@ -311,7 +311,7 @@ mod tests {
                         );
                     });
                 },
-            );
+            ));
             for (tick, label) in [(1920, "I"), (2400, "V7")] {
                 let texts: Vec<_> = out
                     .shapes
@@ -324,8 +324,8 @@ mod tests {
                 assert_eq!(texts.len(), 1);
                 assert!((texts[0].x - offset - axis.x(tick)).abs() < 0.01);
             }
-            let raw = c.run(egui::RawInput::default(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let raw = crate::egui_frame::headless(c.run_ui(egui::RawInput::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     comments(
                         ui.painter(),
                         loaded,
@@ -335,7 +335,7 @@ mod tests {
                         Color32::WHITE,
                     );
                 });
-            });
+            }));
             assert!(!raw.shapes.iter().any(|s| matches!(&s.shape, egui::epaint::Shape::Text(t) if ["Isus4", "I", "V7"].contains(&t.galley.text()))));
         }
     }

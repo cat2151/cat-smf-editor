@@ -7,7 +7,7 @@ fn press(a: &mut App, c: &egui::Context, k: Key) {
 fn cursor_count(a: &mut App, c: &egui::Context) -> usize {
     frame(a, c, Pane::Song.viewport(), vec![]);
     let shapes = c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
             "workspace-shapes",
             Pane::Song.viewport(),
         )))
@@ -110,7 +110,7 @@ fn song_starts_at_candidates_and_filter_keeps_f_and_ime_input() {
         &mut a,
         &c,
         Pane::Song.viewport(),
-        egui::Id::new((Pane::Song.title(), "query")),
+        egui::Id::unique((Pane::Song.title(), "query")),
     );
     assert!(!a.patterns.workspace.song_cell.placing);
     press(&mut a, &c, Key::F);
@@ -119,7 +119,7 @@ fn song_starts_at_candidates_and_filter_keeps_f_and_ime_input() {
         &mut a,
         &c,
         Pane::Song.viewport(),
-        vec![egui::Event::Ime(egui::ImeEvent::Preedit("あ".into()))],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: "あ".into(), active_range_chars: None })],
     );
     press(&mut a, &c, Key::Enter);
     assert!(!a.patterns.workspace.song_cell.placing);
@@ -128,7 +128,7 @@ fn song_starts_at_candidates_and_filter_keeps_f_and_ime_input() {
         &mut a,
         &c,
         Pane::Song.viewport(),
-        vec![egui::Event::Ime(egui::ImeEvent::Disabled)],
+        vec![egui::Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None })],
     );
     press(&mut a, &c, Key::Escape);
     assert!(mode::workspace_open(&a));
@@ -144,7 +144,7 @@ fn song_drop_selects_the_part_and_cell_for_repeated_keyboard_placement() {
         &c,
         Pane::Song,
         arrange::part(Pane::Song, PatternOrScene::Pattern(first)),
-        egui::Id::new((Pane::Song.title(), "cell", 1usize, 5u64)),
+        egui::Id::unique((Pane::Song.title(), "cell", 1usize, 5u64)),
     );
     assert!(a.patterns.workspace.song_cell.placing);
     assert_eq!(cursor_count(&mut a, &c), 1);

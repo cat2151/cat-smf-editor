@@ -38,7 +38,7 @@ pub(crate) fn press(
     ctx: &egui::Context,
     keys: &[(egui::Key, egui::Modifiers)],
 ) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -67,8 +67,8 @@ pub(crate) fn press(
                 .collect(),
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    );
+        |ui| crate::view::show(app, ui),
+    ));
 }
 
 pub(super) fn w_then(app: &mut crate::app::App, ctx: &egui::Context, key: egui::Key) {
@@ -208,7 +208,7 @@ fn unequal_event_density_scrolls_from_either_pane_without_idle_drift() {
     app.loaded.as_mut().unwrap().refresh();
     let ctx = egui::Context::default();
     let render = |app: &mut crate::app::App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -217,8 +217,8 @@ fn unequal_event_density_scrolls_from_either_pane_without_idle_drift() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     split::go(&mut app, 0, 48_000);
     render(&mut app, vec![]);
@@ -253,7 +253,7 @@ fn unequal_event_density_scrolls_from_either_pane_without_idle_drift() {
     );
     render(
         &mut app,
-        vec![egui::Event::MouseWheel {
+        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: egui::vec2(0.0, -180.0),
             modifiers: egui::Modifiers::NONE,
@@ -305,7 +305,7 @@ fn horizontal_wheel_on_inactive_pane_moves_shared_offset() {
     let mut app = fixture();
     let ctx = egui::Context::default();
     let render = |app: &mut crate::app::App, events| {
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -314,8 +314,8 @@ fn horizontal_wheel_on_inactive_pane_moves_shared_offset() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        );
+            |ui| crate::view::show(app, ui),
+        ));
     };
     app.track_view.split = Some([0, 1]);
     render(&mut app, vec![]);
@@ -325,7 +325,7 @@ fn horizontal_wheel_on_inactive_pane_moves_shared_offset() {
     );
     render(
         &mut app,
-        vec![egui::Event::MouseWheel {
+        vec![egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
             unit: egui::MouseWheelUnit::Point,
             delta: egui::vec2(-180.0, 0.0),
             modifiers: egui::Modifiers::NONE,

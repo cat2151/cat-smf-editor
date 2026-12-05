@@ -69,8 +69,8 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
         for event in &events {
             if let egui::Event::Ime(event) = event {
                 match event {
-                    egui::ImeEvent::Preedit(text) => state.composing = !text.is_empty(),
-                    egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => state.composing = false,
+                    egui::ImeEvent::Preedit { text, .. } => state.composing = !text.is_empty(),
+                    egui::ImeEvent::Commit(_) => state.composing = false,
                     _ => {}
                 }
             }
@@ -112,13 +112,13 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
     if !fresh {
         super::clear(ctx);
     }
-    crate::view::presentation::modal(ctx, egui::Id::new("same-measure-input")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("same-measure-input")).show(ctx, |ui| {
         ui.heading(if state.range.is_some() {
             "Generate same measures"
         } else {
             "Insert same measure"
         });
-        let id = egui::Id::new("same-measure-number");
+        let id = egui::Id::unique("same-measure-number");
         ctx.memory_mut(|m| m.request_focus(id));
         let response = ui.add(
             egui::TextEdit::singleline(&mut state.query)

@@ -3,7 +3,7 @@ use egui::PointerButton::{Primary, Secondary};
 
 fn snapshot(f: &Fixture) -> Snapshot {
     f.ctx
-        .data(|d| d.get_temp(egui::Id::new((f.screen, "snapshot"))))
+        .data(|d| d.get_temp(egui::Id::unique((f.screen, "snapshot"))))
         .unwrap()
 }
 
@@ -115,7 +115,7 @@ fn all_registered_bar_adapters_share_click_range_and_wheel_zoom() {
         let prior = snapshot(&f).end_x;
         f.frame(vec![
             egui::Event::PointerMoved(pos),
-            egui::Event::MouseWheel {
+            egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, 40.0),
                 modifiers: Default::default(),
@@ -163,7 +163,7 @@ fn all_registered_bar_adapters_draw_the_range_over_content_without_zooming_until
     }
     fn forecast(f: &Fixture) -> Option<egui::Rect> {
         f.ctx
-            .data(|d| d.get_temp::<Option<egui::Rect>>(egui::Id::new((f.screen, "forecast"))))
+            .data(|d| d.get_temp::<Option<egui::Rect>>(egui::Id::unique((f.screen, "forecast"))))
             .flatten()
     }
     for (screen, pane) in Fixture::cases().filter(|(s, _)| s.has_bars()) {

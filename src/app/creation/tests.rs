@@ -11,10 +11,9 @@ fn empty() -> App {
 }
 
 fn key(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            modifiers,
-            events: vec![egui::Event::Key {
+            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
                 key,
                 modifiers,
                 pressed: true,
@@ -23,12 +22,11 @@ fn key(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) {
             }],
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    );
-    let _ = ctx.run(
+        |ui| crate::view::show(app, ui),
+    ));
+    let _ = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
-            modifiers,
-            events: vec![egui::Event::Key {
+            events: vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key {
                 key,
                 modifiers,
                 pressed: false,
@@ -38,8 +36,8 @@ fn key(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) {
             ..Default::default()
         },
         // A release pass also runs work deferred behind the busy modal.
-        |ctx| crate::view::show(app, ctx),
-    );
+        |ui| crate::view::show(app, ui),
+    ));
 }
 
 #[test]
@@ -153,7 +151,7 @@ fn plus_is_below_tracks_and_click_selects_and_plays_appended_track() {
     app.edit_start = Default::default();
     let ctx = egui::Context::default();
     let render = |app: &mut App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -162,8 +160,8 @@ fn plus_is_below_tracks_and_click_selects_and_plays_appended_track() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     render(&mut app, vec![]);
     let output = render(&mut app, vec![]);

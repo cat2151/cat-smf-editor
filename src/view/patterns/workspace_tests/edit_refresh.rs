@@ -5,7 +5,7 @@ use super::*;
 fn shapes(a: &mut App, c: &egui::Context, p: Pane) -> Vec<egui::epaint::ClippedShape> {
     frame(a, c, p.viewport(), vec![]);
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new((
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
             "workspace-shapes",
             p.viewport(),
         )))
@@ -17,7 +17,7 @@ fn shapes(a: &mut App, c: &egui::Context, p: Pane) -> Vec<egui::epaint::ClippedS
 fn minimap_notes(a: &mut App, c: &egui::Context, p: Pane) -> usize {
     let shapes = shapes(a, c, p);
     let map = c
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::new((p.title(), "minimap"))))
+        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique((p.title(), "minimap"))))
         .unwrap();
     shapes
         .iter()

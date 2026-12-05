@@ -117,7 +117,7 @@ pub(crate) fn menu(a: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::Play,
-        egui::Id::new("Play"),
+        egui::Id::unique("Play"),
         "Play",
     )
     .collapsible(false)

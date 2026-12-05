@@ -15,32 +15,32 @@ fn focused_viewport_wins_and_help_focus_keeps_last_live_target() {
     let mut a = app();
     let c = egui::Context::default();
     a.piano_roll.open = true;
-    let _ = c.run(Default::default(), |c| observe(&mut a, c));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| observe(&mut a, c)));
     assert_eq!(a.help.target, Target::Piano);
     let song = crate::view::patterns::workspace::Pane::Song.viewport();
     crate::view::patterns::edit_tests::add_container(&mut a);
-    let _ = c.run(viewport_input(song), |c| {
+    let _ = crate::egui_frame::headless(c.run_pass(viewport_input(song), |c| {
         observe(&mut a, c);
         assert_eq!(owner(&a, c), Screen::Song);
-    });
+    }));
     assert_eq!(a.help.target, Target::Song);
-    let _ = c.run(viewport_input(super::viewport()), |c| {
+    let _ = crate::egui_frame::headless(c.run_pass(viewport_input(super::viewport()), |c| {
         observe(&mut a, c);
         assert_eq!(owner(&a, c), Screen::Help);
-    });
+    }));
     assert_eq!(a.help.target, Target::Song);
     a.edit_tracks(|m| {
         m.tracks.truncate(1);
         Ok(())
     })
     .unwrap();
-    let _ = c.run(
+    let _ = crate::egui_frame::headless(c.run_pass(
         egui::RawInput {
             focused: false,
             ..Default::default()
         },
         |c| observe(&mut a, c),
-    );
+    ));
     assert_eq!(a.help.target, Target::Piano);
 }
 
@@ -50,15 +50,18 @@ fn timeline_front_window_selects_content_and_overview_takes_input() {
     a.piano_roll.open = true;
     a.tempo_curve.open = true;
     let c = egui::Context::default();
-    let _ = c.run(Default::default(), |c| {
-        egui::Window::new("Tempo curve").show(c, |ui| {
-            ui.label("curve");
-        });
-    });
-    let _ = c.run(Default::default(), |c| observe(&mut a, c));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| {
+        // The id the curve's own window gives itself.
+        egui::Window::new("Tempo curve")
+            .id(egui::Id::unique("Tempo curve"))
+            .show(c, |ui| {
+                ui.label("curve");
+            });
+    }));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| observe(&mut a, c)));
     assert_eq!(a.help.target, Target::Tempo);
     a.track_overview.open = true;
-    let _ = c.run(Default::default(), |c| observe(&mut a, c));
+    let _ = crate::egui_frame::headless(c.run_pass(Default::default(), |c| observe(&mut a, c)));
     assert_eq!(a.help.target, Target::Overview);
 }
 
@@ -69,7 +72,7 @@ fn help_keys_never_dispatch_editing_or_spectrum_close() {
     a.piano_roll.open = true;
     let c = egui::Context::default();
     for key in [Key::Escape, Key::F1, Key::Space, Key::R] {
-        let _ = c.run(
+        let _ = crate::egui_frame::headless(c.run_pass(
             egui::RawInput {
                 viewports: viewport_input(super::viewport()).viewports,
                 viewport_id: super::viewport(),
@@ -83,7 +86,7 @@ fn help_keys_never_dispatch_editing_or_spectrum_close() {
                 ..Default::default()
             },
             |c| crate::view::commands::route(&mut a, c),
-        );
+        ));
         assert!(a.piano_roll.open);
         assert!(a.playback.active.is_none() && a.playback.pending.is_none());
     }

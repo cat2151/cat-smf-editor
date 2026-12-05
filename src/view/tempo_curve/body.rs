@@ -99,7 +99,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, prepared: &Arc<Music>) -> O
             .id_salt("tempo-curve")
             .scroll_bar_rect(scrollbar.shrink2(egui::vec2(crate::view::timeline_zoom::BUTTON, 0.0)))
             .auto_shrink([false, false])
-            .drag_to_scroll(false)
+            .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
             .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible);
         if let Some(tick) = following.tick() {
             state.viewport.pending_scroll = None;
@@ -139,7 +139,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, prepared: &Arc<Music>) -> O
                 rect,
                 crate::view::command_input::preview_id(
                     ui.ctx(),
-                    egui::Id::new("tempo-curve-points"),
+                    egui::Id::unique("tempo-curve-points"),
                 ),
                 egui::Sense::click_and_drag(),
             );
@@ -211,7 +211,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, prepared: &Arc<Music>) -> O
         }
         state.viewport.horizontal.finish(
             output.inner_rect.shrink2(egui::vec2(HIT, 0.0)),
-            output.state.offset.x,
+            output.state.clamped_offset().x,
         );
         state.viewport.horizontal_pages(
             ui,

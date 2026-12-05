@@ -159,7 +159,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
     crate::view::presentation::window(
         ctx,
         crate::view::commands::Screen::DrumInput,
-        egui::Id::new("kit-note-picker"),
+        egui::Id::unique("kit-note-picker"),
         "Note",
     )
     .open(&mut open)
@@ -183,8 +183,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
         let area = egui::ScrollArea::vertical()
             .animated(false)
             .max_height(320.0);
-        let mut selected_rect = None;
-        let scroll = area.show(ui, |ui| {
+        let _scroll = area.show(ui, |ui| {
             for note in &notes {
                 let selected = p.selected == Some(note.note);
                 let r = ui
@@ -195,12 +194,12 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
                             .selected(selected),
                     )
                     .on_hover_text(&note.name);
-                if selected {
-                    selected_rect = Some(r.rect);
+                if selected && reveal {
+                    r.scroll_to_me(Some(egui::Align::Center));
                 }
                 #[cfg(test)]
                 ctx.data_mut(|d| {
-                    d.insert_temp(egui::Id::new(("kit-picker-note", note.note)), r.rect)
+                    d.insert_temp(egui::Id::unique(("kit-picker-note", note.note)), r.rect)
                 });
                 if r.clicked() {
                     p.selected = Some(note.note);
@@ -211,23 +210,8 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
                 }
             }
         });
-        if reveal && let Some(r) = selected_rect {
-            // Use the actual viewport rather than the padded clipping rect.
-            let desired = (scroll.state.offset.y + r.center().y - scroll.inner_rect.center().y)
-                .clamp(
-                    0.0,
-                    (scroll.content_size.y - scroll.inner_rect.height()).max(0.0),
-                );
-            if (desired - scroll.state.offset.y).abs() > 1.0 {
-                let mut state = scroll.state;
-                state.offset.y = desired;
-                state.store(ctx, scroll.id);
-                p.reveal = true;
-                ctx.request_repaint();
-            }
-        }
         #[cfg(test)]
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("kit-picker-clip"), scroll.inner_rect));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("kit-picker-clip"), _scroll.inner_rect));
         ui.horizontal(|ui| {
             preview |= ui
                 .add_enabled(p.selected.is_some(), egui::Button::new("Space · 試聴"))

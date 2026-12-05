@@ -244,7 +244,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
     for event in ctx.input(|i| i.events.clone()) {
         if let egui::Event::Ime(event) = event {
             a.drum_editor.kit.composing =
-                matches!(event, egui::ImeEvent::Enabled | egui::ImeEvent::Preedit(_));
+                matches!(event, egui::ImeEvent::Preedit { text, .. } if !text.is_empty());
         }
     }
     if pane.is_none() {

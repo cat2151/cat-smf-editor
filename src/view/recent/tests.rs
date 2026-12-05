@@ -76,7 +76,7 @@ pub(super) fn press(
     key: Key,
     modifiers: Modifiers,
 ) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -91,8 +91,8 @@ pub(super) fn press(
             }],
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 #[test]
@@ -279,13 +279,13 @@ fn fitting_list_keeps_all_columns_visible_and_overflow_stays_inside_screen() {
             ..Default::default()
         };
         for _ in 0..3 {
-            let _ = ctx.run(input(), |ctx| {
+            let _ = crate::egui_frame::headless(ctx.run_pass(input(), |ctx| {
                 show(&mut app, ctx);
-            });
+            }));
         }
-        let out = ctx.run(input(), |ctx| {
+        let out = crate::egui_frame::headless(ctx.run_pass(input(), |ctx| {
             show(&mut app, ctx);
-        });
+        }));
         let text: Vec<_> = out
             .shapes
             .iter()

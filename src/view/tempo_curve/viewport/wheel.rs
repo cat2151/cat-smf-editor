@@ -27,7 +27,6 @@ impl Viewport {
                 i.smooth_scroll_delta.x
             };
             i.smooth_scroll_delta = egui::Vec2::ZERO;
-            i.raw_scroll_delta = egui::Vec2::ZERO;
             delta
         });
         if enabled && delta != 0.0 {

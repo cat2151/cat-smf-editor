@@ -12,7 +12,7 @@ fn new_song() -> App {
 }
 
 fn frame(app: &mut App, ctx: &egui::Context, keys: &[Key]) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -32,8 +32,8 @@ fn frame(app: &mut App, ctx: &egui::Context, keys: &[Key]) -> egui::FullOutput {
                 .collect(),
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 #[test]
@@ -102,9 +102,9 @@ fn new_song_pattern_starts_with_instrument_choice_and_cancel_preserves_music() {
 fn pattern_choice_does_not_create_a_placeholder_native_window() {
     let mut app = new_song();
     let ctx = egui::Context::default();
-    let output = ctx.run(Default::default(), |ctx| {
+    let output = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         choose(&mut app, ctx, Style::Pattern)
-    });
+    }));
     assert!(app.patterns.confirming_creation());
     assert!(!output
         .viewport_output
@@ -251,7 +251,7 @@ fn both_style_choices_work_with_the_mouse() {
             .expect("style choice is visible")
             + egui::vec2(4.0, 4.0);
         for pressed in [true, false] {
-            let _ = ctx.run(
+            let _ = crate::egui_frame::headless(ctx.run_ui(
                 egui::RawInput {
                     events: vec![
                         egui::Event::PointerMoved(position),
@@ -264,8 +264,8 @@ fn both_style_choices_work_with_the_mouse() {
                     ],
                     ..Default::default()
                 },
-                |ctx| crate::view::show(&mut app, ctx),
-            );
+                |ui| crate::view::show(&mut app, ui),
+            ));
         }
         frame(&mut app, &ctx, &[]);
         assert!(app.edit_style.is_none());

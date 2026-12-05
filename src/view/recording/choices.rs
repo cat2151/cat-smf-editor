@@ -17,7 +17,7 @@ fn choose<T: Copy + PartialEq>(
         for &v in all {
             if ui.selectable_label(v == current, label(v)).clicked() {
                 chosen = Some(v);
-                ui.close_menu();
+                ui.close();
             }
         }
     })
@@ -39,7 +39,7 @@ pub(super) fn container(ui: &mut egui::Ui, s: &mut Session) {
         for (i, sound) in s.sounds.iter().enumerate() {
             if ui.selectable_label(i == s.selected, &sound.name).clicked() {
                 clicked = (i != s.selected).then_some(Button::Sound(i));
-                ui.close_menu();
+                ui.close();
             }
         }
         if ui
@@ -48,7 +48,7 @@ pub(super) fn container(ui: &mut egui::Ui, s: &mut Session) {
             .clicked()
         {
             clicked = Some(Button::NewSound);
-            ui.close_menu();
+            ui.close();
         }
     })
     .response

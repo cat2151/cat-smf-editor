@@ -25,7 +25,7 @@ fn frame(app: &mut App, ctx: &egui::Context, focused: bool) -> egui::FullOutput 
         .get_mut(&egui::ViewportId::ROOT)
         .unwrap()
         .focused = Some(focused);
-    ctx.run(input, |ctx| super::super::show(app, ctx))
+    crate::egui_frame::headless(ctx.run_pass(input, |ctx| super::super::show(app, ctx)))
 }
 
 #[test]
@@ -69,7 +69,7 @@ fn every_window_restores_independent_positions_after_exit_and_close_reopen() {
                     modifiers: Default::default(),
                 });
             }
-            let _ = ctx.run(
+            let _ = crate::egui_frame::headless(ctx.run_pass(
                 egui::RawInput {
                     events,
                     screen_rect: Some(egui::Rect::from_min_size(
@@ -79,7 +79,7 @@ fn every_window_restores_independent_positions_after_exit_and_close_reopen() {
                     ..Default::default()
                 },
                 |ctx| super::super::show(&mut app, ctx),
-            );
+            ));
         }
         frame(&mut app, &ctx, true);
         let moved = app.config.drum_windows[kind.key()];
@@ -140,7 +140,7 @@ fn kit_size_survives_resize_close_and_restart() {
                 modifiers: Default::default(),
             });
         }
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_pass(
             egui::RawInput {
                 events,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -150,7 +150,7 @@ fn kit_size_survives_resize_close_and_restart() {
                 ..Default::default()
             },
             |ctx| super::super::show(&mut app, ctx),
-        );
+        ));
     }
     frame(&mut app, &ctx, true);
     let resized = ctx.memory(|m| m.area_rect(Kind::Kit.id())).unwrap();
@@ -193,10 +193,10 @@ fn default_kit_has_only_a_small_margin_after_step_sixteen() {
         frame(&mut app, &ctx, true);
     }
     let last = ctx.data(|d| {
-        d.get_temp::<egui::Rect>(egui::Id::new(("kit-cell", 0u8, 15usize)))
+        d.get_temp::<egui::Rect>(egui::Id::unique(("kit-cell", 0u8, 15usize)))
             .unwrap()
     });
-    let clip = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new("kit-clip")).unwrap());
+    let clip = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("kit-clip")).unwrap());
     let gap = clip.right() - last.right();
     assert!(
         (0.0..=24.0).contains(&gap),
@@ -209,8 +209,8 @@ fn both_titles_follow_focus_and_browser_ownership_without_coloring_contents() {
     for kind in [Kind::Drums, Kind::Kit] {
         let mut app = fixture(kind);
         let ctx = egui::Context::default();
-        ctx.style_mut(|s| s.animation_time = 0.0);
-        let original = ctx.style();
+        ctx.global_style_mut(|s| s.animation_time = 0.0);
+        let original = ctx.global_style();
         let mut title_colors = Vec::new();
         for (focused, browser) in [(true, false), (false, false), (true, true), (true, false)] {
             app.player_selection.open = browser;
@@ -218,7 +218,7 @@ fn both_titles_follow_focus_and_browser_ownership_without_coloring_contents() {
             for _ in 0..2 {
                 output = frame(&mut app, &ctx, focused);
             }
-            assert_eq!(ctx.style(), original);
+            assert_eq!(ctx.global_style(), original);
             // The title is the filled rectangle at the top of the window.
             let rect = ctx.memory(|m| m.area_rect(kind.id())).unwrap();
             let color = output
@@ -267,15 +267,15 @@ fn shell_restores_content_style_and_modal_ownership_for_both_kinds() {
     for kind in [Kind::Drums, Kind::Kit] {
         let mut app = fixture(kind);
         let ctx = egui::Context::default();
-        let original = ctx.style();
-        let _ = ctx.run(Default::default(), |ctx| {
+        let original = ctx.global_style();
+        let _ = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
             kind.show(&mut app, ctx, None, &mut true, |_, ui| {
                 assert_eq!(ui.style(), &original);
             });
-            assert_eq!(ctx.style(), original);
+            assert_eq!(ctx.global_style(), original);
             crate::view::modal::mark_owned(ctx);
             assert!(!super::super::title::active(&app, ctx));
-        });
+        }));
     }
 }
 

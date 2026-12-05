@@ -7,10 +7,10 @@ fn new_song() -> App {
 }
 
 fn complete(app: &mut App, ctx: &egui::Context, drawn: bool) {
-    let _ = ctx.run(Default::default(), |ctx| {
+    let _ = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         app.frame_started(ctx);
         app.frame_completed(ctx, drawn);
-    });
+    }));
 }
 
 #[test]
@@ -49,11 +49,11 @@ fn readiness_without_event_list_does_not_emit_and_a_layout_retry_does_not_dispat
     complete(&mut app, &ctx, false);
     complete(&mut app, &ctx, false);
     assert!(app.edit_style.is_none());
-    let _ = ctx.run(Default::default(), |ctx| {
+    let _ = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         app.frame_completed(ctx, true);
         app.frame_started(ctx);
         assert!(app.edit_style.is_none());
-    });
+    }));
     complete(&mut app, &ctx, true);
     assert!(app.edit_style.is_some());
 }

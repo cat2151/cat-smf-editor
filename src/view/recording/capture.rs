@@ -353,19 +353,16 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
         ctx,
         viewport(),
         builder,
-        |a, ctx, class| {
+        |a, ui, class| {
+            let ctx = &ui.ctx().clone();
             let _span = crate::frame_trace::span("capture/ui");
             if auditioning(a, s) {
                 ctx.request_repaint();
             }
-            if class == egui::ViewportClass::Embedded {
+            if class == egui::ViewportClass::EmbeddedWindow {
                 let position = position(a, s);
                 let tempo = super::super::patterns::timing::cursor_map(a);
-                egui::Window::new(&title)
-                    .id(egui::Id::new(PLACE))
-                    .show(ctx, |ui| {
-                        clicked = rows::list(ui, s, position, tempo.as_ref())
-                    });
+                clicked = rows::list(ui, s, position, tempo.as_ref());
                 return;
             }
             if crate::view::alt_f4::closes(ctx) {
@@ -385,7 +382,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
             } else {
                 let position = position(a, s);
                 let tempo = super::super::patterns::timing::cursor_map(a);
-                egui::CentralPanel::default().show(ctx, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     clicked = rows::list(ui, s, position, tempo.as_ref())
                 });
             }
@@ -413,12 +410,13 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
 }
 
 #[cfg(test)]
-pub(super) fn test_ui(a: &mut App, s: &mut Session, ctx: &egui::Context) {
+pub(super) fn test_ui(a: &mut App, s: &mut Session, ui: &mut egui::Ui) {
+    let ctx = &ui.ctx().clone();
     if !filter::owns_keys(ctx) {
         keys(a, s, &ctx.input(|i| i.events.clone()));
     }
     let mut clicked = None;
-    egui::CentralPanel::default().show(ctx, |ui| {
+    egui::CentralPanel::default().show(ui, |ui| {
         let tempo =
             cat_smf_editor::score::audition_timing::TempoMap::constant(s.division, 120.0).unwrap();
         clicked = rows::list(ui, s, None, Some(&tempo));

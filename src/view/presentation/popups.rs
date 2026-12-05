@@ -23,14 +23,19 @@ pub(crate) fn menu_button<R>(
 }
 
 pub(crate) fn popup_below_widget<R>(
-    ui: &egui::Ui,
     id: egui::Id,
     response: &egui::Response,
     behavior: egui::PopupCloseBehavior,
     body: impl FnOnce(&mut egui::Ui) -> R,
 ) -> Option<R> {
-    egui::popup_below_widget(ui, id, response, behavior, |ui| {
-        super::claim(ui.ctx(), true);
-        body(ui)
-    })
+    egui::Popup::from_response(response)
+        .id(id)
+        .open_memory(None)
+        .close_behavior(behavior)
+        .show(|ui| {
+            ui.set_min_width(response.rect.width());
+            super::claim(ui.ctx(), true);
+            body(ui)
+        })
+        .map(|shown| shown.inner)
 }

@@ -3,7 +3,7 @@ use cat_smf_editor::{model::Music, smf_io};
 use egui::{Key, Modifiers};
 
 fn frame(app: &mut App, ctx: &egui::Context) -> egui::FullOutput {
-    ctx.run(Default::default(), |ctx| crate::view::show(app, ctx))
+    crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| crate::view::show(app, ui)))
 }
 
 fn text(output: &egui::FullOutput) -> Vec<String> {
@@ -68,7 +68,7 @@ fn music() -> Music {
 }
 
 fn press(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) -> egui::FullOutput {
-    ctx.run(
+    crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             events: vec![egui::Event::Key {
                 key,
@@ -79,8 +79,8 @@ fn press(app: &mut App, ctx: &egui::Context, key: Key, modifiers: Modifiers) -> 
             }],
             ..Default::default()
         },
-        |ctx| crate::view::show(app, ctx),
-    )
+        |ui| crate::view::show(app, ui),
+    ))
 }
 
 fn five_tracks() -> Music {
@@ -169,7 +169,7 @@ fn layout_retry_cannot_advance_loading_and_input_cannot_edit_old_song() {
     let ctx = egui::Context::default();
     request(&mut app, path.clone(), true);
     let song = app.song_id;
-    let _ = ctx.run(Default::default(), |ctx| {
+    let _ = crate::egui_frame::headless(ctx.run_pass(Default::default(), |ctx| {
         advance(&mut app, ctx);
         assert!(matches!(
             app.opening.job.as_ref().unwrap().phase,
@@ -181,7 +181,7 @@ fn layout_retry_cannot_advance_loading_and_input_cannot_edit_old_song() {
             app.opening.job.as_ref().unwrap().phase,
             Phase::Read
         ));
-    });
+    }));
     press(&mut app, &ctx, Key::N, Modifiers::CTRL);
     assert_eq!(app.song_id, song);
     assert!(!crate::view::busy::pending(&app));

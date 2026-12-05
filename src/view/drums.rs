@@ -79,6 +79,17 @@ pub struct State {
     error: Option<String>,
 }
 
+/// How far this frame's wheel events turned vertically, in their own units; only the sign is used.
+pub(crate) fn wheel_y(i: &egui::InputState) -> f32 {
+    i.events
+        .iter()
+        .map(|e| match e {
+            egui::Event::MouseWheel { delta, .. } => delta.y,
+            _ => 0.0,
+        })
+        .sum()
+}
+
 pub fn add_track(app: &mut App) {
     if let Err(error) = create_track(app) {
         app.load_error = Some(error);

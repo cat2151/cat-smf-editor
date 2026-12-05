@@ -10,7 +10,7 @@ fn maximized_curve_covers_the_event_map_to_the_bottom_edge() {
     }
     let layer = egui::LayerId::new(
         egui::Order::Middle,
-        egui::Id::new("parameter-curve-maximized"),
+        egui::Id::unique("parameter-curve-maximized"),
     );
     for pos in [egui::pos2(650.0, 780.0), egui::pos2(650.0, 798.0)] {
         assert_eq!(ctx.layer_id_at(pos), Some(layer), "{pos:?}");

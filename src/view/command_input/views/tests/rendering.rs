@@ -12,7 +12,7 @@ fn draw(a: &mut App, c: &egui::Context, view: View) -> Vec<String> {
     let mut labels = vec![];
     for _ in 0..3 {
         labels.clear();
-        let output = c.run(
+        let output = crate::egui_frame::headless(c.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -21,7 +21,7 @@ fn draw(a: &mut App, c: &egui::Context, view: View) -> Vec<String> {
                 ..Default::default()
             },
             |ctx| preview::show(a, ctx, &mut state, view),
-        );
+        ));
         for s in &output.shapes {
             text(&s.shape, &mut labels);
         }

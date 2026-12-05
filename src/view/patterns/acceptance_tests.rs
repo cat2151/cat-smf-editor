@@ -97,7 +97,7 @@ fn acceptance_native_current_smf_notes_drums_pa() {
     assert!(a.load_error.is_none(), "{:?}", a.load_error);
     let c = egui::Context::default();
     let key = |a: &mut App, k| {
-        let _ = c.run(
+        let _ = crate::egui_frame::headless(c.run_pass(
             egui::RawInput {
                 events: vec![egui::Event::Key {
                     key: k,
@@ -109,7 +109,7 @@ fn acceptance_native_current_smf_notes_drums_pa() {
                 ..Default::default()
             },
             |ctx| commands::route(a, ctx),
-        );
+        ));
     };
     a.select_track(0);
     key(&mut a, Key::P);
@@ -156,7 +156,12 @@ fn acceptance_song_pa_plays_placements_once_and_rebuilds_seek() {
     let c = egui::Context::default();
     press(&mut a, &c, Key::P);
     press(&mut a, &c, Key::A);
-    let p = a.playback.pending.as_ref().expect("p/a prepares Song");
+    // Closing the menu lets egui run a second pass, which may already start what `a` prepared.
+    assert!(
+        a.playback.pending.is_some() || a.playback.active.is_some(),
+        "p/a plays Song"
+    );
+    let p = transport::prepare(&a, Mode::AllTracks).unwrap();
     let voiced = p
         .parts
         .iter()
@@ -338,17 +343,18 @@ pub(super) fn framed_step(a: &mut App) -> Option<usize> {
         ..Default::default()
     };
     for _ in 0..2 {
-        let _ = ctx.run(input(), |c| crate::view::drums::show(a, c));
+        let _ =
+            crate::egui_frame::headless(ctx.run_pass(input(), |c| crate::view::drums::show(a, c)));
     }
     let cells = ctx
         .data(|d| {
-            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::new(
+            d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
                 "drum-grid-bounds",
             ))
         })
         .unwrap()
         .2;
-    let framed = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new("drum-playing")));
+    let framed = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("drum-playing")));
     framed.map(|f| {
         (0..cells.len())
             .find(|&i| f.contains_rect(cells[i]))

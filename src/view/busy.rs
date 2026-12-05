@@ -78,8 +78,8 @@ pub fn show(app: &App, ctx: &egui::Context) {
     if !pending(app) && !playback && !app.config.navigation.close_approved {
         return;
     }
-    let layer = egui::LayerId::new(egui::Order::Foreground, egui::Id::new("busy"));
-    let screen = ctx.screen_rect();
+    let layer = egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("busy"));
+    let screen = ctx.content_rect();
     let ui = egui::Ui::new(
         ctx.clone(),
         layer.id,

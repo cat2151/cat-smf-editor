@@ -39,8 +39,9 @@ pub(crate) fn show(a: &mut App, ctx: &egui::Context) {
             .with_active(false)
             .with_position([x, y])
             .with_inner_size([width, height]);
-        presentation::Native::Dock.show(a, ctx, id, builder, |a, ctx, class| {
-            let embedded = class == egui::ViewportClass::Embedded;
+        presentation::Native::Dock.show(a, ctx, id, builder, |a, ui, class| {
+            let ctx = &ui.ctx().clone();
+            let embedded = class == egui::ViewportClass::EmbeddedWindow;
             if !embedded && let Some(target) = target {
                 crate::store::layout::monitors::apply(ctx, &dock.title, target);
             }
@@ -51,13 +52,9 @@ pub(crate) fn show(a: &mut App, ctx: &egui::Context) {
             crate::view::commands::route(a, ctx);
             presentation::layers(a, ctx);
             if embedded {
-                egui::Window::new(&dock.title)
-                    .id(egui::Id::new(("dock-window", index)))
-                    .default_pos([x, y])
-                    .default_size([width, height])
-                    .show(ctx, |ui| panes(a, ui, index, &dock.node));
+                panes(a, ui, index, &dock.node);
             } else {
-                egui::CentralPanel::default().show(ctx, |ui| panes(a, ui, index, &dock.node));
+                egui::CentralPanel::default().show(ui, |ui| panes(a, ui, index, &dock.node));
             }
             for view in &views {
                 finish(a, ctx, *view);

@@ -71,7 +71,7 @@ pub(crate) fn end(a: &mut App, ctx: &egui::Context, input: Option<egui::InputSta
         return;
     };
     if origin.viewport != ctx.viewport_id() {
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("modal-suspended"), false));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("modal-suspended"), false));
         a.command_input = state;
         clear(ctx);
         return;

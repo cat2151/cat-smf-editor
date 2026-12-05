@@ -152,7 +152,7 @@ pub(super) fn collect(s: Screen, out: &mut Vec<Command>) {
 }
 pub(super) fn show(a: &mut App, ctx: &egui::Context) {
     let mut action = None;
-    crate::view::presentation::modal(ctx, egui::Id::new("first-pattern")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("first-pattern")).show(ctx, |ui| {
         if let Some(p) = &mut a.patterns.first {
             if p.initial {
                 ui.heading("楽器を選んでください");
@@ -172,7 +172,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
                 #[cfg(test)]
                 ctx.data_mut(|d| {
                     d.insert_temp(
-                        egui::Id::new(("first-pattern-button", confirm)),
+                        egui::Id::unique(("first-pattern-button", confirm)),
                         response.rect,
                     )
                 });

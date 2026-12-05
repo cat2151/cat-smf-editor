@@ -87,7 +87,7 @@ fn text(output: &egui::FullOutput, text: &str) -> Option<egui::Pos2> {
 }
 
 fn window(ctx: &egui::Context) -> bool {
-    ctx.memory(|m| m.area_rect(egui::Id::new("Mixer (m)")).is_some())
+    ctx.memory(|m| m.area_rect(egui::Id::unique("Mixer (m)")).is_some())
 }
 
 /// What the user can observe after each step of one input sequence.

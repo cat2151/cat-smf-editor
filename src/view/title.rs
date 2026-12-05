@@ -29,7 +29,7 @@ fn text(app: &App) -> String {
 
 pub(super) fn update(app: &App, ctx: &egui::Context) {
     let title = text(app);
-    let id = egui::Id::new("window-title");
+    let id = egui::Id::unique("window-title");
     let changed = ctx.data_mut(|data| {
         if data.get_temp::<String>(id).as_ref() == Some(&title) {
             false
@@ -73,7 +73,7 @@ mod tests {
             "cat-smf-editor · song-2.mid · Song title · 2tracks"
         );
         let ctx = egui::Context::default();
-        let output = ctx.run(egui::RawInput::default(), |ctx| update(&app, ctx));
+        let output = crate::egui_frame::headless(ctx.run_pass(egui::RawInput::default(), |ctx| update(&app, ctx)));
         assert!(output
             .viewport_output
             .values()

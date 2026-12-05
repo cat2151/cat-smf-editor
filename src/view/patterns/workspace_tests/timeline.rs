@@ -2,12 +2,12 @@ use super::*;
 use crate::play::{playback::Mode, transport};
 
 fn rect(c: &egui::Context, name: &str) -> egui::Rect {
-    c.data(|d| d.get_temp(egui::Id::new((Pane::Song.title(), name))))
+    c.data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), name))))
         .unwrap()
 }
 
 fn cell_rect(c: &egui::Context, measure: u64) -> egui::Rect {
-    c.data(|d| d.get_temp(egui::Id::new((Pane::Song.title(), "cell", 0usize, measure))))
+    c.data(|d| d.get_temp(egui::Id::unique((Pane::Song.title(), "cell", 0usize, measure))))
         .expect("rendered measure")
 }
 
@@ -20,7 +20,7 @@ fn song_zoom_out_shrinks_cells_and_reveals_more_measures_without_changing_scene(
     let before = cell_rect(&c, 1);
     let scene_before = c
         .data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new((Pane::Scene.title(), "cell", 0usize, 1u64)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Scene.title(), "cell", 0usize, 1u64)))
         })
         .unwrap();
     let saved = bytes(&a);
@@ -38,7 +38,7 @@ fn song_zoom_out_shrinks_cells_and_reveals_more_measures_without_changing_scene(
     assert!(distant.right() < rect(&c, "zoom").right());
     let scene_after = c
         .data(|d| {
-            d.get_temp::<egui::Rect>(egui::Id::new((Pane::Scene.title(), "cell", 0usize, 1u64)))
+            d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Scene.title(), "cell", 0usize, 1u64)))
         })
         .unwrap();
     assert_eq!(scene_before.size(), scene_after.size());
@@ -226,7 +226,7 @@ fn song_timeline_keyboard_zoom_and_repeat_commands_preserve_cell_navigation() {
     let row = rect(&c, "repeat");
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
         })
         .unwrap();
     assert!(
@@ -319,14 +319,14 @@ fn song_minimap_pans_cells_live_and_repeat_tracks_the_scrolled_cells() {
 fn measure_under(a: &mut App, c: &egui::Context, x: f32) -> u64 {
     for m in 1..1000u64 {
         c.data_mut(|d| {
-            d.remove::<egui::Rect>(egui::Id::new((Pane::Song.title(), "cell", 0usize, m)))
+            d.remove::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "cell", 0usize, m)))
         });
     }
     frame(a, c, Pane::Song.viewport(), vec![]);
     (1..1000u64)
         .find(|&m| {
             c.data(|d| {
-                d.get_temp::<egui::Rect>(egui::Id::new((Pane::Song.title(), "cell", 0usize, m)))
+                d.get_temp::<egui::Rect>(egui::Id::unique((Pane::Song.title(), "cell", 0usize, m)))
             })
             .is_some_and(|r| r.left() <= x && x < r.right())
         })
@@ -347,7 +347,7 @@ fn song_wheel_zoom_keeps_the_measure_under_the_pointer_through_full_zoom_out() {
                 id,
                 vec![
                     egui::Event::PointerMoved(pos),
-                    egui::Event::MouseWheel {
+                    egui::Event::MouseWheel { phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel,
                         unit: egui::MouseWheelUnit::Point,
                         delta: egui::vec2(0.0, delta),
                         modifiers: Default::default(),

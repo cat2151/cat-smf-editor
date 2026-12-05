@@ -23,13 +23,13 @@ column = [{views}]
 
 /// `id` showed a window of its own since the last call.
 fn opened(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
         .is_some()
 }
 
 /// The Song's transport button was drawn since the last call.
 fn drawn(c: &egui::Context) -> bool {
-    let id = egui::Id::new((Pane::Song.title(), "transport"));
+    let id = egui::Id::unique((Pane::Song.title(), "transport"));
     c.data_mut(|d| {
         let seen = d.get_temp::<egui::Rect>(id).is_some();
         d.remove::<egui::Rect>(id);
@@ -39,7 +39,7 @@ fn drawn(c: &egui::Context) -> bool {
 
 fn shapes(c: &egui::Context, id: egui::ViewportId) -> usize {
     c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", id)))
     })
     .map_or(0, |s| s.len())
 }
@@ -73,7 +73,7 @@ fn taking_the_song_out_of_the_layout_brings_its_window_back() {
     assert!(opened(&c, Pane::Song.viewport()));
     assert!(drawn(&c));
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-visible", Pane::Song.viewport()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", Pane::Song.viewport()))))
         .unwrap_or(false));
 }
 
@@ -195,7 +195,7 @@ fn a_dialog_opened_in_the_pane_holds_its_dock_window() {
         Some(ViewKind::Song)
     );
     frame(&mut a, &c, dock(), vec![]);
-    let field = egui::Id::new(("arrangement-field", "arrangement-name"));
+    let field = egui::Id::unique(("arrangement-field", "arrangement-name"));
     assert!(c.data(|d| d.get_temp::<egui::Rect>(field)).is_some());
     assert!(!opened(&c, Pane::Song.viewport()));
     // Neither a key nor a press reaches the mixer below.
@@ -261,7 +261,7 @@ fn play_opened_from_the_pane_shows_in_its_dock_window_over_disabled_panes() {
     frame(&mut a, &c, ROOT, vec![]);
     frame(&mut a, &c, ROOT, vec![]);
     let shapes = c.data(|d| {
-        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", dock())))
+        d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique(("workspace-shapes", dock())))
     });
     assert!(format!("{shapes:?}").contains("Song start"));
     // As in the main window, the pane beside the Song takes no press under the Play window.

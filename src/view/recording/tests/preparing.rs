@@ -122,7 +122,7 @@ fn the_settings_window_fits_the_shown_rows() {
     let measure = |a: &mut App| {
         let mut size = egui::Vec2::ZERO;
         let s = a.patterns.recording.session.as_mut().unwrap();
-        let _ = ctx.run(
+        let _ = crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -130,10 +130,10 @@ fn the_settings_window_fits_the_shown_rows() {
                 )),
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| size = companions::settings(ui, s));
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| size = companions::settings(ui, s));
             },
-        );
+        ));
         size
     };
     // Free hides the loop length; Loop shows it one row lower.

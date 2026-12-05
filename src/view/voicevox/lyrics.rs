@@ -162,7 +162,7 @@ pub(crate) fn keep_ime_enter(app: &mut App, ctx: &egui::Context) {
     let mut ime = *composing;
     for event in &events {
         match event {
-            Event::Ime(ImeEvent::Preedit(text)) => {
+            Event::Ime(ImeEvent::Preedit { text, .. }) => {
                 *composing = !text.is_empty();
                 ime |= *composing;
             }
@@ -170,7 +170,6 @@ pub(crate) fn keep_ime_enter(app: &mut App, ctx: &egui::Context) {
                 *composing = false;
                 ime = true;
             }
-            Event::Ime(ImeEvent::Disabled) => *composing = false,
             _ => {}
         }
     }
@@ -207,7 +206,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let mut area = crate::view::presentation::area(
         ctx,
         crate::view::commands::Screen::Lyrics,
-        egui::Id::new("voicevox-lyrics"),
+        egui::Id::unique("voicevox-lyrics"),
     )
     .order(egui::Order::Foreground);
     area = match editing.rect {

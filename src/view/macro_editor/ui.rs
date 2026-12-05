@@ -17,7 +17,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         crate::view::presentation::window(
             ctx,
             crate::view::commands::Screen::MacroEditor,
-            egui::Id::new("macro-editor"),
+            egui::Id::unique("macro-editor"),
             &s.title,
         )
         .collapsible(false)
@@ -143,7 +143,7 @@ fn step_toast(ctx: &egui::Context, keyboard: &mut keyboard::State, anchor: Optio
     };
     let painter = ctx.layer_painter(egui::LayerId::new(
         egui::Order::Foreground,
-        egui::Id::new("macro-step-toast"),
+        egui::Id::unique("macro-step-toast"),
     ));
     let accent = egui::Color32::from_rgb(0x66, 0xd9, 0xef);
     let text = painter.layout_no_wrap(
@@ -153,7 +153,7 @@ fn step_toast(ctx: &egui::Context, keyboard: &mut keyboard::State, anchor: Optio
     );
     let padding = egui::vec2(10.0, 6.0);
     let size = text.size() + padding * 2.0;
-    let screen = ctx.screen_rect().shrink(6.0);
+    let screen = ctx.content_rect().shrink(6.0);
     let position = egui::pos2(
         (anchor.x + 8.0).clamp(screen.left(), (screen.right() - size.x).max(screen.left())),
         (anchor.y - 8.0 - size.y).clamp(screen.top(), (screen.bottom() - size.y).max(screen.top())),

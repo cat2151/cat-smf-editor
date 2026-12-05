@@ -56,8 +56,8 @@ pub fn keep_ime(app: &mut App, ctx: &egui::Context) {
         if let egui::Event::Ime(e) = e {
             ime = true;
             match e {
-                egui::ImeEvent::Preedit(text) => p.composing = !text.is_empty(),
-                egui::ImeEvent::Commit(_) | egui::ImeEvent::Disabled => p.composing = false,
+                egui::ImeEvent::Preedit { text, .. } => p.composing = !text.is_empty(),
+                egui::ImeEvent::Commit(_) => p.composing = false,
                 _ => {}
             }
         }

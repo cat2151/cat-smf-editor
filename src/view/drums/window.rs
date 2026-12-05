@@ -19,7 +19,7 @@ impl Kind {
     }
 
     pub(super) fn id(self) -> egui::Id {
-        egui::Id::new(self.key())
+        egui::Id::unique(self.key())
     }
 
     fn position(self, config: &Store) -> Option<Pos2> {
@@ -56,7 +56,7 @@ impl Kind {
             Self::Kit => "Drum kit",
             Self::Melody => "Step sequencer",
         };
-        let width = (ctx.screen_rect().width() - 32.0).max(1.0);
+        let width = (ctx.content_rect().width() - 32.0).max(1.0);
         let builder = crate::view::presentation::window(
             ctx,
             crate::view::commands::Screen::Drums,
@@ -73,27 +73,30 @@ impl Kind {
                 .scroll([false, false])
                 .min_width(width.min(320.0))
                 .default_width(width.min(1080.0)),
-            Self::Kit | Self::Melody => builder.default_size([790.0, 500.0]).min_width(280.0),
+            // Wide enough for the kit's sixteen steps.
+            Self::Kit | Self::Melody => builder.default_size([820.0, 500.0]).min_width(280.0),
         };
         if let Some(position) = self.position(&app.config) {
             builder = builder.default_pos(position);
         }
+        // The window's outer size, title bar included, as egui's default size takes it.
         if let Some(size) = app.config.drum_window_sizes.get(self.key()) {
             builder = builder.default_size(*size);
         }
         let response = builder.show(ctx, |ui| {
             ui.set_style(original.clone());
-            let available = ui.available_size();
             body(app, ui);
-            match self {
-                Self::Kit | Self::Melody => available.max(ui.min_size()),
-                Self::Drums => egui::vec2(available.x.max(ui.min_size().x), ui.min_size().y),
-            }
+            ui.max_rect()
         });
-        ctx.set_style(original);
+        ctx.set_global_style(original);
         if let Some(response) = response {
-            self.remember(&mut app.config, response.response.rect.min);
-            if let Some(size) = response.inner {
+            let rect = response.response.rect;
+            self.remember(&mut app.config, rect.min);
+            // From the room the window gives its contents, which a short body such as the kit
+            // picker does not shrink; the frame is as wide right and below as on the left.
+            if let Some(content) = response.inner {
+                let margin = content.min - rect.min;
+                let size = content.size() + margin + egui::vec2(margin.x, margin.x);
                 app.config
                     .drum_window_sizes
                     .insert(self.key().into(), size.into());

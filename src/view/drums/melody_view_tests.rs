@@ -16,11 +16,11 @@ fn playhead(color: egui::Color32) -> bool {
 }
 
 fn cell(ctx: &egui::Context, pitch: u8, step: usize) -> Option<Rect> {
-    ctx.data(|d| d.get_temp(egui::Id::new(("melody-cell", pitch, step))))
+    ctx.data(|d| d.get_temp(egui::Id::unique(("melody-cell", pitch, step))))
 }
 
 fn temp(ctx: &egui::Context, id: &str) -> Rect {
-    ctx.data(|d| d.get_temp(egui::Id::new(id)))
+    ctx.data(|d| d.get_temp(egui::Id::unique(id)))
         .unwrap_or_else(|| panic!("{id} not drawn"))
 }
 
@@ -44,7 +44,9 @@ fn click(a: &mut App, ctx: &egui::Context, pos: Pos2, button: egui::PointerButto
 fn settled() -> (App, egui::Context) {
     let mut a = fixture();
     let ctx = egui::Context::default();
-    for _ in 0..3 {
+    crate::view::style(&ctx);
+    // Past egui's window fade-in.
+    for _ in 0..15 {
         frame(&mut a, &ctx, vec![]);
     }
     (a, ctx)
@@ -156,7 +158,7 @@ fn clicking_a_note_name_sounds_it_and_moves_the_cursor_without_editing() {
 
 /// One frame at `time`: the wheel's smoothing needs the clock to advance.
 fn timed(a: &mut App, ctx: &egui::Context, time: f64, events: Vec<egui::Event>) {
-    let _ = ctx.run(
+    let _ = crate::egui_frame::headless(ctx.run_pass(
         egui::RawInput {
             time: Some(time),
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1200.0, 700.0))),
@@ -164,7 +166,7 @@ fn timed(a: &mut App, ctx: &egui::Context, time: f64, events: Vec<egui::Event>) 
             ..Default::default()
         },
         |ctx| show(a, ctx),
-    );
+    ));
 }
 
 fn zoom(a: &App) -> f32 {
@@ -211,6 +213,8 @@ fn the_zoom_bar_zooms_around_the_clicked_height() {
         vec![
             egui::Event::PointerMoved(bar.center()),
             egui::Event::MouseWheel {
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
                 unit: egui::MouseWheelUnit::Point,
                 delta: egui::vec2(0.0, 40.0),
                 modifiers: egui::Modifiers::NONE,
@@ -249,7 +253,8 @@ fn dragging_on_the_zoom_bar_fits_the_span_to_the_view() {
         frame(&mut a, &ctx, vec![egui::Event::PointerMoved(pos)]);
     }
     frame(&mut a, &ctx, vec![button(to, false)]);
-    for _ in 0..2 {
+    // Long enough for a pull back toward the previous content to show.
+    for _ in 0..20 {
         frame(&mut a, &ctx, vec![]);
     }
     // The five dragged rows now fill the view.

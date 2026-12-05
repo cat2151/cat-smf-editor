@@ -13,7 +13,7 @@ pub(super) fn show(
 ) {
     if app.drum_editor.confirm_create {
         let response =
-            crate::view::presentation::modal(ctx, egui::Id::new("drum-create")).show(ctx, |ui| {
+            crate::view::presentation::modal(ctx, egui::Id::unique("drum-create")).show(ctx, |ui| {
                 ui.label("Create a new drum track?");
                 ui.horizontal(|ui| {
                     if ui.button("Yes · Enter").clicked() {
@@ -86,10 +86,9 @@ pub(super) fn show(
                     ui.label(label);
                     let r = ui.button(format!("meas. {number}"));
                     if r.hovered() {
-                        let delta = ui.input(|i| i.raw_scroll_delta.y);
+                        let delta = ui.input(crate::view::drums::wheel_y);
                         if delta != 0.0 {
                             ui.input_mut(|i| {
-                                i.raw_scroll_delta = egui::Vec2::ZERO;
                                 i.smooth_scroll_delta = egui::Vec2::ZERO;
                             });
                             *action = Some(Op::Boundary(end, if delta > 0.0 { 1 } else { -1 }));
@@ -106,7 +105,7 @@ pub(super) fn show(
                 if ui
                     .add_enabled(
                         soloable,
-                        egui::SelectableLabel::new(!state.all_tracks, "Solo"),
+                        egui::Button::selectable(!state.all_tracks, "Solo"),
                     )
                     .on_hover_text(SOLO_HOVER)
                     .on_disabled_hover_text(SOLO_HOVER)

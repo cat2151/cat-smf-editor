@@ -80,7 +80,7 @@ fn click(app: &mut crate::app::App, ctx: &egui::Context, time: f64, pos: egui::P
 }
 
 fn minimap(ctx: &egui::Context) -> egui::Rect {
-    ctx.data(|d| d.get_temp(egui::Id::new((Timeline::PianoRoll, "minimap"))))
+    ctx.data(|d| d.get_temp(egui::Id::unique((Timeline::PianoRoll, "minimap"))))
         .unwrap()
 }
 
@@ -111,7 +111,7 @@ struct Step {
 fn observe(app: &crate::app::App, ctx: &egui::Context) -> Step {
     let centre = ctx
         .data(|d| {
-            d.get_temp::<crate::view::timeline_controls::Snapshot>(egui::Id::new((
+            d.get_temp::<crate::view::timeline_controls::Snapshot>(egui::Id::unique((
                 Timeline::PianoRoll,
                 "snapshot",
             )))
@@ -267,7 +267,7 @@ fn leaving_the_layout_brings_the_window_back() {
         |ctx: &egui::Context| {
             ["Piano roll", "piano-roll-maximized"]
                 .iter()
-                .any(|id| ctx.memory(|m| m.area_rect(egui::Id::new(id)).is_some()))
+                .any(|id| ctx.memory(|m| m.area_rect(egui::Id::unique(id)).is_some()))
         }
     };
     let mut app = two_tracks();

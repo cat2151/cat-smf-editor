@@ -163,7 +163,7 @@ impl Surface {
             );
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new("drum-playing"), self.playing));
+                .data_mut(|d| d.insert_temp(egui::Id::unique("drum-playing"), self.playing));
         } else if self.playing.is_positive() {
             ui.painter().rect_stroke(
                 self.playing.expand(2.0),
@@ -173,14 +173,14 @@ impl Surface {
             );
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new("drum-playing"), self.playing));
+                .data_mut(|d| d.insert_temp(egui::Id::unique("drum-playing"), self.playing));
         }
         if self.beacon && self.beat.is_positive() {
             let stroke = crate::view::patterns::beacon::stroke(ui.ctx());
             crate::view::patterns::beacon::frame(ui.painter(), self.beat, stroke);
             #[cfg(test)]
             ui.ctx()
-                .data_mut(|d| d.insert_temp(egui::Id::new("drum-beacon"), self.beat));
+                .data_mut(|d| d.insert_temp(egui::Id::unique("drum-beacon"), self.beat));
         }
     }
 }

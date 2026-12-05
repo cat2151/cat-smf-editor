@@ -88,14 +88,14 @@ impl State {
         }
         #[cfg(test)]
         ui.ctx().data_mut(|d| {
-            d.insert_temp(egui::Id::new((binding.screen, "minimap")), rect);
-            d.insert_temp(egui::Id::new((binding.screen, "visible")), visible);
-            d.insert_temp(egui::Id::new((binding.screen, "forecast")), forecast);
+            d.insert_temp(egui::Id::unique((binding.screen, "minimap")), rect);
+            d.insert_temp(egui::Id::unique((binding.screen, "visible")), visible);
+            d.insert_temp(egui::Id::unique((binding.screen, "forecast")), forecast);
         });
         #[cfg(test)]
         ui.ctx().data_mut(|d| {
             d.insert_temp(
-                egui::Id::new((binding.screen, "snapshot")),
+                egui::Id::unique((binding.screen, "snapshot")),
                 super::timeline_controls::Snapshot {
                     scroll: binding.scroll,
                     width: binding.width(),
@@ -105,7 +105,7 @@ impl State {
         });
         let response = ui.interact(
             rect,
-            ui.id().with((binding.screen, "timeline-minimap")),
+            ui.scope_id().with((binding.screen, "timeline-minimap")),
             egui::Sense::click_and_drag(),
         );
         if !ui.is_enabled() {
@@ -197,8 +197,8 @@ mod tests {
             drag: Some(20.0),
             ..Default::default()
         };
-        let _ = ctx.run(Default::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let _ = crate::egui_frame::headless(ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 let binding = super::super::timeline_controls::Binding {
                     screen: super::super::timeline_controls::Screen::PianoRoll,
                     axis: &1.0_f32,
@@ -217,7 +217,7 @@ mod tests {
                     )
                     .is_none());
             });
-        });
+        }));
         assert!(state.drag.is_none());
     }
 }

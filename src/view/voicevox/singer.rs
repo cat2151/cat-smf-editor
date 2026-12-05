@@ -243,13 +243,13 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         .and_then(|l| l.music.tracks.get(p.track))
         .and_then(cat_smf_editor::voicevox::voice::read);
     preview::inventory(app);
-    crate::view::presentation::modal(ctx, egui::Id::new("voicevox-singer")).show(ctx, |ui| {
+    crate::view::presentation::modal(ctx, egui::Id::unique("voicevox-singer")).show(ctx, |ui| {
         ui.set_width(400.0);
         ui.heading("VOICEVOX 歌声");
         let p = app.voicevox.singer.as_mut().unwrap();
         let response = ui.add(
             egui::TextEdit::singleline(&mut p.query)
-                .id(egui::Id::new("voicevox-singer-query"))
+                .id(egui::Id::unique("voicevox-singer-query"))
                 .desired_width(f32::INFINITY),
         );
         if p.focus {
@@ -286,7 +286,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         crate::view::list_navigation::position(ui, p.selected, indices.len());
         egui::ScrollArea::vertical()
             .auto_shrink([false, true])
-            .max_height((ctx.screen_rect().height() * 0.55).max(120.0))
+            .max_height((ctx.content_rect().height() * 0.55).max(120.0))
             .show(ui, |ui| {
                 for (row, &index) in indices.iter().enumerate() {
                     let voice = &app.voicevox.catalog.voices[index];

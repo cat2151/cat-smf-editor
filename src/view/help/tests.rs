@@ -19,7 +19,7 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
     });
     let ctx = super::native_tests::context();
     let render = |app: &mut crate::app::App, events| {
-        ctx.run(
+        crate::egui_frame::headless(ctx.run_ui(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -28,8 +28,8 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
                 events,
                 ..Default::default()
             },
-            |ctx| crate::view::show(app, ctx),
-        )
+            |ui| crate::view::show(app, ui),
+        ))
     };
     let texts = |output: &egui::FullOutput| {
         output
@@ -44,7 +44,7 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
             })
             .collect::<Vec<_>>()
     };
-    ctx.style_mut(|style| style.interaction.tooltip_delay = 0.0);
+    ctx.global_style_mut(|style| style.interaction.tooltip_delay = 0.0);
     render(&mut app, vec![]);
     let closed = render(&mut app, vec![]);
     let closed = texts(&closed);
@@ -115,7 +115,7 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
 #[test]
 fn tempo_help_groups_operations_with_distinct_colors_and_clear_area_names() {
     let ctx = egui::Context::default();
-    let output = ctx.run(
+    let output = crate::egui_frame::headless(ctx.run_ui(
         egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -123,12 +123,12 @@ fn tempo_help_groups_operations_with_distinct_colors_and_clear_area_names() {
             )),
             ..Default::default()
         },
-        |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 egui::Grid::new("grouped-tempo-help-test").show(ui, super::tempo_curve::rows);
             });
         },
-    );
+    ));
     let groups = [
         "空白: 左クリック / ドラッグ",
         "Trill text: クリック",

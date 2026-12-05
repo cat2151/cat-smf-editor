@@ -27,13 +27,13 @@ fn keyboard() -> egui::ViewportId {
 
 /// `id` showed a window of its own since the last call.
 fn opened(c: &egui::Context, id: egui::ViewportId) -> bool {
-    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::new(("window-builder", id))))
+    c.data_mut(|d| d.remove_temp::<egui::ViewportBuilder>(egui::Id::unique(("window-builder", id))))
         .is_some()
 }
 
 /// A pad was drawn since the last call.
 fn pads(c: &egui::Context) -> bool {
-    let id = egui::Id::new(("pad-rect", Pad::Row { row: 0, column: 0 }));
+    let id = egui::Id::unique(("pad-rect", Pad::Row { row: 0, column: 0 }));
     c.data_mut(|d| {
         let seen = d.get_temp::<egui::Rect>(id).is_some();
         d.remove::<egui::Rect>(id);
@@ -69,7 +69,7 @@ fn the_placed_keyboard_draws_in_its_pane_and_opens_no_window() {
     // Opening hands the keys to the pane, as a new window takes the focus.
     assert_eq!(focus::focused(&a), ViewKind::Keyboard);
     assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::new(("workspace-focus", dock()))))
+        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", dock()))))
         .unwrap_or(false));
     frame(&mut a, &c, ROOT, vec![]);
     assert!(pads(&c));

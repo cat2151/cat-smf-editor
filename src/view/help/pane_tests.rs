@@ -7,7 +7,7 @@ use eframe::egui::{self, Key, Modifiers};
 
 const ROOT: egui::ViewportId = egui::ViewportId::ROOT;
 /// A key of the event list's help and of the mixer's.
-const MAIN: &str = "移動menu";
+const MAIN: &str = "MML・ドラム / 編集menu / 反復";
 const MIXER: &str = "Track / Master選択";
 /// Shown only in help's own window, which `Esc` closes.
 const CLOSE: &str = "Esc: 閉じる";
@@ -35,7 +35,10 @@ fn dock() -> egui::ViewportId {
 fn shows(c: &egui::Context, id: egui::ViewportId, text: &str) -> bool {
     let shapes = c
         .data(|d| {
-            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::new(("workspace-shapes", id)))
+            d.get_temp::<Vec<egui::epaint::ClippedShape>>(egui::Id::unique((
+                "workspace-shapes",
+                id,
+            )))
         })
         .unwrap_or_default();
     format!("{shapes:?}").contains(text)
@@ -43,7 +46,7 @@ fn shows(c: &egui::Context, id: egui::ViewportId, text: &str) -> bool {
 
 fn opened(c: &egui::Context) -> bool {
     c.data(|d| {
-        d.get_temp::<egui::ViewportBuilder>(egui::Id::new((
+        d.get_temp::<egui::ViewportBuilder>(egui::Id::unique((
             "window-builder",
             crate::view::help::viewport(),
         )))

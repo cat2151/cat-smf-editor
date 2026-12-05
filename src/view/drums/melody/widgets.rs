@@ -95,7 +95,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
             if ui
                 .add_enabled(
                     soloable,
-                    egui::SelectableLabel::new(!state.all_tracks, "Solo"),
+                    egui::Button::selectable(!state.all_tracks, "Solo"),
                 )
                 .on_hover_text("S")
                 .clicked()
@@ -128,7 +128,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                     }
                     zoomed = super::controls::zoom_bar(ui, &mut state.melody, zoom);
                     let mut area = egui::ScrollArea::both()
-                        .drag_to_scroll(false)
+                        .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
                         .animated(false)
                         .auto_shrink([false, false])
                         .max_height(ui.available_height());
@@ -231,9 +231,9 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 }
                                 #[cfg(test)]
                                 ctx.data_mut(|d| {
-                                    d.insert_temp(egui::Id::new(("melody-cell", pitch, step)), r);
+                                    d.insert_temp(egui::Id::unique(("melody-cell", pitch, step)), r);
                                     d.insert_temp(
-                                        egui::Id::new(("melody-outside", pitch, step)),
+                                        egui::Id::unique(("melody-outside", pitch, step)),
                                         outside,
                                     );
                                 });
@@ -247,7 +247,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                 );
                                 #[cfg(test)]
                                 ctx.data_mut(|d| {
-                                    d.insert_temp(egui::Id::new(("melody-octave", pitch)), y)
+                                    d.insert_temp(egui::Id::unique(("melody-octave", pitch)), y)
                                 });
                             }
                         }
@@ -306,10 +306,10 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                             }
                         }
                     });
-                    state.melody.scroll = scroll.state.offset.y;
+                    state.melody.scroll = scroll.state.clamped_offset().y;
                     #[cfg(test)]
                     ctx.data_mut(|d| {
-                        d.insert_temp(egui::Id::new("melody-clip"), scroll.inner_rect)
+                        d.insert_temp(egui::Id::unique("melody-clip"), scroll.inner_rect)
                     });
                 });
             }

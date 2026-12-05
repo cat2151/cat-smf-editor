@@ -33,7 +33,7 @@ pub(super) fn body(
     let columns = &loaded.time_columns[track];
     let display = &loaded.display_rows[track];
     let font = egui::TextStyle::Monospace.resolve(ui.style());
-    let char_width = ui.fonts(|fonts| fonts.glyph_width(&font, '0'));
+    let char_width = ui.fonts_mut(|fonts| fonts.glyph_width(&font, '0'));
     let chars = |n: usize| n as f32 * char_width;
     let widths: Vec<f32> = if app.note_mode {
         vec![
@@ -72,7 +72,7 @@ pub(super) fn body(
     let horizontal_input = ui.input(|i| i.smooth_scroll_delta.x != 0.0 || i.pointer.any_down());
     let horizontal = ScrollArea::horizontal()
         .id_salt(("event-horizontal", track))
-        .drag_to_scroll(false)
+        .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
         .horizontal_scroll_offset(app.track_view.horizontal_offset)
         .show(ui, |ui| {
             ui.set_min_width(if app.note_mode {
@@ -114,7 +114,7 @@ pub(super) fn body(
                 .max(ui.spacing().interact_size.y);
             let mut scroll = ScrollArea::vertical()
                 .id_salt(("events", app.generation, track, app.note_mode))
-                .drag_to_scroll(false)
+                .scroll_source(egui::scroll_area::ScrollSource::SCROLL_BAR | egui::scroll_area::ScrollSource::MOUSE_WHEEL)
                 .auto_shrink([false, false]);
             let stride = height + ui.spacing().item_spacing.y;
             let viewport = ui.available_height().max(height);
@@ -357,8 +357,8 @@ pub(super) fn body(
                 },
             );
             if row_count > 0 {
-                let first = (output.state.offset.y / stride) as usize;
-                let last = ((output.state.offset.y + output.inner_rect.height()) / stride) as usize;
+                let first = (output.state.clamped_offset().y / stride) as usize;
+                let last = ((output.state.clamped_offset().y + output.inner_rect.height()) / stride) as usize;
                 let tick = |row: usize| {
                     crate::cursor::split::row_tick_loaded(loaded, app.note_mode, track, row)
                 };
@@ -389,7 +389,7 @@ pub(super) fn body(
                     || active && (app.reset_scroll || focus.is_some()))
             {
                 // The shared time is the row under the viewport center.
-                let middle = (output.state.offset.y + viewport * 0.5) / stride;
+                let middle = (output.state.clamped_offset().y + viewport * 0.5) / stride;
                 let row = (middle.floor() as usize).min(row_count - 1);
                 app.track_view.scroll_tick =
                     crate::cursor::split::row_tick_loaded(loaded, app.note_mode, track, row);
@@ -403,7 +403,7 @@ pub(super) fn body(
             .contains(ui.ctx().pointer_hover_pos().unwrap_or_default())
             && horizontal_input
     {
-        app.track_view.horizontal_offset = horizontal.state.offset.x;
+        app.track_view.horizontal_offset = horizontal.state.clamped_offset().x;
     }
     if selecting_repeat {
         app.playback.follow = false;

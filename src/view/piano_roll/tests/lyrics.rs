@@ -39,8 +39,8 @@ fn lyric_overlays_follow_note_starts_including_drag_and_hover() {
     let ctx = egui::Context::default();
     let origin = egui::pos2(20.0, 30.0);
     let moved = layout.notes[2].1.translate(egui::vec2(50.0, 0.0));
-    let output = ctx.run(egui::RawInput::default(), |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    let output = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             super::super::draw(
                 ui.painter(),
                 egui::Rect::from_min_size(origin, layout.size),
@@ -50,7 +50,7 @@ fn lyric_overlays_follow_note_starts_including_drag_and_hover() {
                 &[],
             );
         });
-    });
+    }));
     let texts: Vec<_> = output
         .shapes
         .iter()

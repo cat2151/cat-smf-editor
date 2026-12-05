@@ -119,13 +119,13 @@ fn a_placed_grid_draws_notes_when_layout_arrives_after_session_restore() {
         .unwrap();
         let ctx = egui::Context::default();
         for _ in 0..2 {
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| pane(&mut restored, ui));
-            });
+            let _ = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| pane(&mut restored, ui));
+            }));
         }
         assert!(is_open(&restored) && melody::active(&restored));
         assert!(ctx
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::new("melody-clip")))
+            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip")))
             .is_some());
         let measure = playback::measure(&restored).unwrap();
         let notes = cat_smf_editor::score::step_notes::notes(
