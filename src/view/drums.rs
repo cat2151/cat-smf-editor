@@ -176,6 +176,7 @@ fn ensure(app: &mut App) -> Result<(), String> {
 }
 
 type Catalog = [Vec<PatchReference>; 4];
+pub(crate) use catalog::prepare_in_background as prepare_catalog_in_background;
 pub(crate) use pattern::input;
 pub(crate) fn prepare(app: &mut App) -> Result<(Patch, Catalog), String> {
     let catalog = catalog::load(app)?;

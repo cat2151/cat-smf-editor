@@ -48,6 +48,24 @@ pub(super) fn default_of(row: usize, entries: &[PatchReference]) -> &PatchRefere
         .unwrap_or(&entries[0])
 }
 
+/// Builds cmrt's catalog from its portable/ files (fetched from cat-music-patterns if needed)
+/// when absent, off the UI thread. `load` uses the Surge XT catalog until it exists.
+pub(crate) fn prepare_in_background() {
+    std::thread::spawn(|| {
+        use cmrt_tui_core::patch_catalog_cache::portable;
+        match portable::prepare_with_cmrt_config() {
+            Ok(portable::Prepared::Existing) => {}
+            Ok(portable::Prepared::Converted(summary)) => {
+                eprintln!("{}", summary.log_line());
+                for error in &summary.conversion.version_errors {
+                    crate::store::error_log::write("portable-catalog", error);
+                }
+            }
+            Err(error) => crate::store::error_log::write("portable-catalog", &format!("{error:#}")),
+        }
+    });
+}
+
 pub(super) fn load(app: &mut App) -> Result<[Vec<PatchReference>; 4], String> {
     let home = dirs::config_local_dir().ok_or("local applicationフォルダがありません")?;
     let paths = [

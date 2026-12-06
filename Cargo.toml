@@ -14,6 +14,8 @@ mascot-render-protocol = { path = "../mascot-render-server/crates/mascot-render-
 mmlabc-to-smf = { git = "https://github.com/cat2151/mmlabc-to-smf-rust.git", package = "mmlabc-to-smf", features = ["cli"] }
 cmrt-chord = { path = "../clap-mml-render-tui/chord" }
 cmrt-patches = { path = "../clap-mml-render-tui/patches" }
+# Builds cmrt's catalog from its portable/ files when absent.
+cmrt-tui-core = { path = "../clap-mml-render-tui/tui-core" }
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "web_screen_reader", "x11"] }
 # eframe's own winit, for the message hook that tells Alt+F4 from the × button.
 winit = "0.30"
@@ -40,6 +42,11 @@ ureq = "3"
 voicevox-voices = { path = "voicevox-voices" }
 tempfile = "3"
 zip = { version = "9", default-features = false, features = ["deflate"] }
+
+# cmrt-tui-core and cmrt-patches take the server crates from git; use the same local checkout.
+[patch."https://github.com/cat2151/clap-mml-play-server"]
+cmrt-core = { path = "../clap-mml-play-server/core-lib" }
+cmrt-server-config = { path = "../clap-mml-play-server/server-config" }
 
 [features]
 default = []

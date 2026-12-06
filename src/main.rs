@@ -64,6 +64,7 @@ fn run() -> eframe::Result<()> {
         }
         return Ok(());
     }
+    view::drums::prepare_catalog_in_background();
     let mut app = app::App::bootstrap(player, mid);
     app.lifecycle.enable_native_cache_cleanup(cache);
     let _settings_span = cat_smf_editor::startup_trace::span("window_settings");
