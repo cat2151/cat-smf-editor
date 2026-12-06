@@ -88,9 +88,10 @@ fn another_plugins_entry_or_no_table_keeps_the_patch() {
 #[ignore = "reads cmrt's patch catalog cache and ../cat-music-patterns; no audio"]
 fn installed_tracking_percussion_leaves_the_percussion_row() {
     let home = dirs::config_local_dir().unwrap();
-    let catalog =
-        parse(&std::fs::read(home.join("clap-mml-render-tui/patch-catalog/catalog.json")).unwrap())
-            .unwrap();
+    let catalog = parse(
+        &std::fs::read(home.join("clap-mml-render-tui/patch-catalog/cache/catalog.json")).unwrap(),
+    )
+    .unwrap();
     let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../cat-music-patterns")
         .join(PITCH_TRACKING_FILE);

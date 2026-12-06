@@ -51,7 +51,7 @@ pub(super) fn default_of(row: usize, entries: &[PatchReference]) -> &PatchRefere
 pub(super) fn load(app: &mut App) -> Result<[Vec<PatchReference>; 4], String> {
     let home = dirs::config_local_dir().ok_or("local applicationフォルダがありません")?;
     let paths = [
-        home.join("clap-mml-render-tui/patch-catalog/catalog.json"),
+        home.join("clap-mml-render-tui/patch-catalog/cache/catalog.json"),
         home.join("cat-plugin-player/patch-catalog/surge-xt.json"),
     ];
     let bytes = if let Some(path) = paths.iter().find(|p| p.is_file()) {
@@ -163,14 +163,13 @@ pub(super) fn rows(
 /// The table cached by cmrt or cat-plugin-player, else the shared one. Without a table
 /// every percussion patch stays on its row.
 fn pitch_tracking_table(home: &std::path::Path) -> Option<PitchTrackingTable> {
-    let cached = ["clap-mml-render-tui", "cat-plugin-player"]
-        .iter()
-        .map(|app| {
-            home.join(app)
-                .join("patch-catalog")
-                .join(PITCH_TRACKING_FILE)
-        })
-        .find_map(|path| PitchTrackingTable::parse(&std::fs::read(path).ok()?).ok());
+    let cached = [
+        "clap-mml-render-tui/patch-catalog/cache",
+        "cat-plugin-player/patch-catalog",
+    ]
+    .iter()
+    .map(|dir| home.join(dir).join(PITCH_TRACKING_FILE))
+    .find_map(|path| PitchTrackingTable::parse(&std::fs::read(path).ok()?).ok());
     let result = cached.ok_or(()).or_else(|()| {
         let agent = ureq::Agent::new_with_config(
             ureq::Agent::config_builder()
