@@ -6,7 +6,7 @@ use crate::{
 use cat_smf_editor::{
     model::{Event, Track},
     score::audition_timing::TempoMap,
-    uapmd_project::export::{self, Layer, Part},
+    uapmd_project::export::{self, Layer, Part, Singer},
 };
 
 pub(crate) fn dialog(app: &mut App) {
@@ -65,6 +65,16 @@ pub(super) fn bytes(app: &App) -> Result<Vec<u8>, String> {
     } else {
         transport::prepare(app, Mode::AllTracks).ok_or("Could not prepare project performance")?
     };
+    let singers: Vec<_> = crate::play::sung::prerender::scores(app, &prepared)
+        .into_iter()
+        .filter(|(_, score)| score.notes.iter().any(|note| note.key.is_some()))
+        .map(|(track, score)| Singer {
+            track,
+            character: score.voice.name,
+            style: score.voice.style_name,
+            notes: score.notes,
+        })
+        .collect();
     let tempo = TempoMap::new(music, 0);
     // A PPQN timeline keeps the source's tempo map. SMPTE performances use a
     // constant 120 BPM timeline; their absolute event times are preserved.
@@ -108,6 +118,7 @@ pub(super) fn bytes(app: &App) -> Result<Vec<u8>, String> {
             continue;
         }
         let solo = patch.layers.iter().any(|l| l.settings.solo);
+        let singing = singers.iter().any(|singer| singer.track == owner);
         let volume = f64::from(crate::play::track_volume::read(&music.tracks[owner])?);
         let mut layers = vec![];
         for layer in &patch.layers {
@@ -146,17 +157,19 @@ pub(super) fn bytes(app: &App) -> Result<Vec<u8>, String> {
                 plugin,
                 state: layer.instrument.clone(),
                 volume: f64::from(settings.gain()?),
-                muted: settings.mute || (solo && !settings.solo),
+                muted: singing || settings.mute || (solo && !settings.solo),
             });
         }
         if patch.effects.is_empty() {
             parts.extend(layers.into_iter().map(|layer| Part {
+                source_track: owner,
                 layers: vec![layer],
                 effects: vec![],
                 volume,
             }));
         } else {
             parts.push(Part {
+                source_track: owner,
                 layers,
                 effects: patch.effects,
                 volume,
@@ -169,11 +182,15 @@ pub(super) fn bytes(app: &App) -> Result<Vec<u8>, String> {
         master,
         parts,
         &app.audition.master().effects,
+        &cat_smf_editor::smf_io::encode(music)?,
+        &singers,
         &mut roots,
     )
 }
 
 #[cfg(test)]
 mod effects_tests;
+#[cfg(test)]
+mod source_tests;
 #[cfg(test)]
 mod tests;

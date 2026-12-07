@@ -99,3 +99,30 @@ extern "C" __declspec(dllexport) const char* smfe_write_project(const char* dire
       catch (...) { result = "Unknown project export failure"; }
     return result.c_str();
 }
+
+// A clip's events as UAPMD holds them after loading it, whatever file format
+// it was saved in; lets a reader detect clip edits across a resave.
+extern "C" __declspec(dllexport) const char* smfe_clip_events(const char* path) noexcept {
+    static thread_local std::string result;
+    try {
+        auto info = uapmd::MidiClipReader::readAnyFormat(std::filesystem::u8path(path));
+        if (!info.success) throw std::runtime_error(info.error);
+        auto events = choc::value::createEmptyArray();
+        for (size_t offset = 0; offset < info.ump_data.size();) {
+            auto count = static_cast<size_t>(std::max(1, umppi::Ump(info.ump_data[offset]).getSizeInInts()));
+            auto event = choc::value::createEmptyArray();
+            event.addArrayElement(static_cast<int64_t>(info.ump_tick_timestamps.at(offset)));
+            for (size_t word = offset; word < offset + count && word < info.ump_data.size(); ++word)
+                event.addArrayElement(static_cast<int64_t>(info.ump_data[word]));
+            events.addArrayElement(event);
+            offset += count;
+        }
+        result = choc::json::toString(choc::value::createObject("",
+            "tick_resolution", static_cast<int64_t>(info.tick_resolution), "events", events));
+    } catch (const std::exception& e) {
+        result = choc::json::toString(choc::value::createObject("", "error", e.what()));
+    } catch (...) {
+        result = "{\"error\":\"Unknown clip read failure\"}";
+    }
+    return result.c_str();
+}

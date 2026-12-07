@@ -127,10 +127,13 @@ class ReleaseWorkflowTests(unittest.TestCase):
         for configured in WORKFLOW['jobs']['build']['steps']:
             self.assertNotIn('CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS', configured.get('env', {}))
 
-    def test_all_cargo_path_dependencies_have_release_checkouts(self):
+    def test_cargo_path_dependencies_are_available_in_release_checkouts(self):
         manifest = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))
         config = json.loads((ROOT / '.github/release.json').read_text(encoding='utf-8'))
         checkouts = {dep['path'] for dep in config['dependencies']}
+        tracked_files = set(subprocess.check_output(
+            ['git', 'ls-files', '-z'], cwd=ROOT
+        ).decode('utf-8').split('\0'))
         tables = [manifest]
         tables.extend(manifest.get('target', {}).values())
         for table in tables:
@@ -139,9 +142,17 @@ class ReleaseWorkflowTests(unittest.TestCase):
                     if not isinstance(dependency, dict) or 'path' not in dependency:
                         continue
                     with self.subTest(dependency=name):
-                        parts = Path(dependency['path']).parts
-                        self.assertEqual(parts[0], '..')
-                        self.assertIn(parts[1], checkouts)
+                        path = Path(os.path.normpath(dependency['path']))
+                        self.assertFalse(path.anchor, f'Expected a relative Cargo path: {path}')
+                        if path.parts[:1] == ('..',):
+                            self.assertGreaterEqual(len(path.parts), 2, f'Expected a sibling checkout: {path}')
+                            self.assertIn(path.parts[1], checkouts, f'Missing release checkout for {path}')
+                        else:
+                            crate_manifest = path / 'Cargo.toml'
+                            self.assertIn(crate_manifest.as_posix(), tracked_files,
+                                          f'Project checkout is missing {crate_manifest}')
+                            self.assertTrue((ROOT / crate_manifest).is_file(),
+                                            f'Working tree is missing {crate_manifest}')
 
     def test_mascot_source_change_rebuilds_and_records_revision(self):
         config = json.loads((ROOT / '.github/release.json').read_text(encoding='utf-8'))

@@ -52,7 +52,7 @@ pub(super) fn default_of(row: usize, entries: &[PatchReference]) -> &PatchRefere
 /// when absent, off the UI thread. `load` uses the Surge XT catalog until it exists.
 pub(crate) fn prepare_in_background() {
     std::thread::spawn(|| {
-        use cmrt_tui_core::patch_catalog_cache::portable;
+        use cmrt_catalog_portable as portable;
         match portable::prepare_with_cmrt_config() {
             Ok(portable::Prepared::Existing) => {}
             Ok(portable::Prepared::Converted(summary)) => {

@@ -17,8 +17,7 @@ package名とexe名が一致する、Windows MSVC向けの単一バイナリア�
   素材も`refs/heads/main`を一度SHA解決し、他依存と同じcheckout・notes・再ビルド判定へ渡す。素材はZIPへ同梱しない。
   MML・コード入力はplayerのshared入力UI・変換経路を使い、TUIのchord変換とGit依存のMML変換器を利用する。
   `cmrt-core`はpath identity用に`default-features = false`で参照し、MMLアプリ本体やhost機能はビルドしない。
-- `verified_sha`: 任意の、手元で確認した依存版の基準。上流mainを固定する値ではない。
-  一致は依存版の一致を意味し、配布するexeの手動確認済みを意味しない。
+- `verified_sha`: 任意の、手元で確認した依存版との比較に使うSHA。checkout先は `ref` の解決結果で決まる。
 - `build_script`: アプリrootから呼ぶPowerShellスクリプト。ビルドと固有の検査を担当する。
 - `package_files`: exe以外に同梱するファイル。ZIPではbasenameを使うため、同名ファイルを指定しない。
 - `notes_dependency_order`: 本文の依存commit一覧の表示順。全依存のpathを一度ずつ指定する。
@@ -116,4 +115,22 @@ GitHub runnerの新規checkoutでの完走は別途必要で、既存ローカ�
 両repoの`publish=false`を新規runnerで実行する。run ID、app/依存SHAとbuild/CRT/test/ZIPを確認する。
 ZIPの起動・既存SMFの読込と試聴は人間が確認する。実際のRelease公開成功、ZIPとnotesのrevisionは
 別の確認であり、非公開runの成功を公開成功として扱わない。commit/push・Actions起動・公開は別途明示許可を要する。
+
+### UAPMDの更新を取り込む
+
+定期Releaseは `atsushieno/uapmd` の `refs/heads/main` を一度SHAに解決し、そのcheckoutでビルドとテストを行う。
+Release本文には実際のSHAと `verified_sha` との一致・不一致を記録する。一致は手元で確認した依存版との一致を示す。
+
+1. ローカル追従時はPlayerの `.github/workflows/release.yml` にある `UAPMD_VERIFIED_SHA` を確認し、
+   既定の兄弟checkoutとCMakeが参照するUAPMDのHEADを照合する。共有build driverを通してeditorのReleaseビルドとテストを実行し、
+   確認したSHAを `.github/release.json` の `verified_sha` に記録する。
+2. 補修は、Releaseで解決されたPlayerの `shared/host.cmake` から適用される。置換条件のエラーで停止したら、
+   診断に出た補修名・対象ファイル・上流SHAをもとに、Player側の補修の説明書と上流差分を確認する。
+   上流で修正済みなら撤去条件を検証する。補修を更新する場合は、補修箇所外の変更が生成ソースに残ることと、
+   置換条件が崩れたときに生成ソースの更新前に停止することをPlayer側で確認する。
+3. `python -B -m unittest discover -s scripts -p 'test_release_workflow.py'` で、
+   両アプリのリリース本文が基準と一致する場合・異なる場合の両方を確認する。
+   共有補修を変更した場合、公開ビルドに反映されるのは、その変更を含むPlayerのSHAがReleaseで解決されたときである。
+
+上流追従と補修の設計判断は [ADR 0003](adr/0003-shared-host-player-selection.md#uapmdの更新と共有補修) に記録する。
 

@@ -73,3 +73,17 @@ effectsがないtrackは初版のレイヤー別trackを維持する。
 UMP group数の制限により、track effectsを共有できるのは1trackあたり16レイヤーまでとする。
 それを超える場合は情報を落として保存せず、保存エラーにする。
 編集用SMF・cache・起動時復元の形式は引き続き変更せず、既存のuapmdzは再出力で更新できるため、一度限りの移行は不要である。
+
+## 編集用SMFを同梱する
+
+- 決定者: user（編集用SMFを生のバイナリのままextensionへ入れる。repl側で編集された後は、同梱SMFを使わずエラーにする）
+
+「保存側の目的と段階的な対応」で省いた編集用pattern/scene構造・独自meta event・歌い手の情報を、repl-plugin-playerで開いたときにも使えるようにする。
+演奏用clipへの変換では表せないため、編集用SMFを`smf_io::encode`の結果のまま`extensions/org.cat2151.cat-smf-editor.source/source.mid`へ入れる。
+SMFをJSONなどへ変換して入れる案は、repl側で同じ解読をもう1つ持つことになり、zipのdeflateも効きにくいので採らない。
+
+replで編集して再保存すると、UAPMDは解釈しないextensionをそのまま写すため、同梱SMFが演奏用clipと食い違ったまま残る。
+これを検出するため、`source.json`に演奏用clipのhash（`export::clips_sha256`）を入れ、読む側は照合して一致しなければ同梱SMFを使わない。
+hashは`clips/`のファイルのバイト列でなく、UAPMDがclipを読んだ後のevent列から計算する。replは編集していなくても再保存で`.mid`を`.midi2`へ別名で書き直し、clip名のFlex Data metadata textを足すため、ファイルのバイト列では未編集の再保存も食い違いになる。
+UAPMDのtrackはSMFのtrackと1対1でない（layerごとに分けることがある）ので、`source.json`の`tracks`に、UAPMDのtrack順でそれぞれが鳴らすSMFのtrack番号を入れる。track idにSMFのtrack番号を埋める案は、意味が名前から読めないので採らない。
+repl側の編集をSMFへ書き戻す案は、replが当アプリの編集モデルを持つことになるため採らない。

@@ -761,10 +761,10 @@ source = "git+https://github.com/cat2151/cat-self-update#1beb5ab76fa34bbec048d45
 name = "cat-smf-editor"
 version = "0.1.0"
 dependencies = [
+ "cmrt-catalog-portable",
  "cmrt-chord",
  "cmrt-core",
  "cmrt-patches",
- "cmrt-tui-core",
  "cpal 0.15.3",
  "dirs",
  "dunce",
@@ -991,6 +991,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "cmrt-catalog-portable"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cmrt-patches",
+ "cmrt-render-core",
+ "cmrt-runtime",
+ "cmrt-tui-core",
+ "serde",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
 name = "cmrt-chord"
 version = "0.1.0"
 dependencies = [
@@ -1124,7 +1138,6 @@ dependencies = [
  "rodio",
  "serde",
  "serde_json",
- "ureq",
  "windows-sys 0.61.2",
 ]
 
