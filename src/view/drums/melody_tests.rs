@@ -173,7 +173,7 @@ fn keyboard_only_open_move_place_extend_shorten_page_undo_and_close() {
     assert_eq!((melody::pitch(&a), melody::step(&a)), (60, 0));
     plain(&mut a, &ctx, Key::L);
     plain(&mut a, &ctx, Key::K);
-    plain(&mut a, &ctx, Key::Space);
+    plain(&mut a, &ctx, Key::F);
     // 480 ticks per quarter: a 16th step is 120 ticks.
     assert_eq!(notes(&a), [(61, 120, 240, 100)]);
     assert_eq!(a.audition.auditioned, [61]);
@@ -200,7 +200,7 @@ fn keyboard_only_open_move_place_extend_shorten_page_undo_and_close() {
     assert!(is_open(&a) && melody::active(&a));
     assert_eq!((melody::pitch(&a), melody::step(&a)), (61, 1));
     // Removing covers the whole note.
-    plain(&mut a, &ctx, Key::Space);
+    plain(&mut a, &ctx, Key::F);
     assert_eq!(notes(&a), []);
     // Octaves and rows.
     shift(&mut a, &ctx, Key::K);
@@ -217,7 +217,7 @@ fn keyboard_only_open_move_place_extend_shorten_page_undo_and_close() {
         plain(&mut a, &ctx, Key::L);
     }
     assert_eq!(melody::step(&a), 15);
-    plain(&mut a, &ctx, Key::Space);
+    plain(&mut a, &ctx, Key::F);
     shift(&mut a, &ctx, Key::L);
     assert_eq!(notes(&a), [(47, 1800, 1920, 100)]);
     plain(&mut a, &ctx, Key::Escape);

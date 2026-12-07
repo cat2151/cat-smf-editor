@@ -16,6 +16,7 @@ pub(super) enum Op {
     Close,
     Help,
     Toggle,
+    PlayLast,
     Scope,
     Loop,
     Boundary(bool, i32),
@@ -77,7 +78,8 @@ pub(crate) fn collect(app: &App, screen: Screen, out: &mut Vec<Command>) {
             add("drum.page-next", &[Key::PageDown], Op::Page(true));
             add("drum.page-prev", &[Key::PageUp], Op::Page(false));
             add("drum.activate", &[Key::Enter], Op::Activate);
-            add("drum.toggle", &[Key::F, Key::Space], Op::Toggle);
+            add("drum.toggle", &[Key::F], Op::Toggle);
+            add("play.last", &[Key::Space], Op::PlayLast);
             add("drum.mute", &[Key::M], Op::Mute(app.drum_editor.row));
             add("drum.scope", &[Key::S], Op::Scope);
             add("drum.loop", &[Key::R], Op::Loop);
@@ -173,6 +175,13 @@ pub(super) fn apply(app: &mut App, op: Op) {
                 app.drum_editor.field = 2;
             }
             activate(app)
+        }
+        Op::PlayLast => {
+            s.loop_enabled = false;
+            s.owned_range = None;
+            s.kit.preview = None;
+            crate::play::playback::start(app, app.playback.last);
+            Ok(())
         }
         Op::Scope if !playback::soloable(app) => Ok(()),
         Op::Scope => {

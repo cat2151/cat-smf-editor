@@ -65,10 +65,11 @@ pub(crate) fn collect(a: &App, screen: Screen, out: &mut Vec<Command>) {
         &[(Key::H, none), (Key::ArrowLeft, none)],
         Action::Move(0, -1),
     );
+    add("melody.toggle", &[(Key::F, none)], Action::Toggle);
     add(
-        "melody.toggle",
-        &[(Key::F, none), (Key::Space, none)],
-        Action::Toggle,
+        "play.last",
+        &[(Key::Space, none)],
+        Action::Common(Op::PlayLast),
     );
     add(
         "melody.extend",

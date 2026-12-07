@@ -88,7 +88,12 @@ pub(crate) fn collect(a: &App, screen: Screen, out: &mut Vec<Command>) {
             Action::Move(0, -1),
         ),
         ("kit.activate", vec![Key::Enter], Action::Activate),
-        ("kit.toggle", vec![Key::F, Key::Space], Action::Toggle),
+        ("kit.toggle", vec![Key::F], Action::Toggle),
+        (
+            "play.last",
+            vec![Key::Space],
+            Action::Common(super::super::commands::Op::PlayLast),
+        ),
         ("kit.query", vec![Key::Slash], Action::Query),
         ("kit.mute", vec![Key::M], Action::Mute),
         (

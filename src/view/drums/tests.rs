@@ -132,12 +132,14 @@ fn drums_input_blocks_background_commands_and_stale_palette_targets() {
     let page = app.drum_editor.page;
     press(&mut app, &ctx, Key::PageDown);
     press(&mut app, &ctx, Key::J);
+    press(&mut app, &ctx, Key::Space);
     assert_eq!(app.drum_editor.page, page);
     assert_eq!(app.drum_editor.row, 1);
     assert!(!app.playback.open);
+    assert!(app.playback.pending.is_none());
     assert!(commands::definitions(&app, Screen::DrumInput)
         .iter()
-        .all(|c| !matches!(c.id.as_str(), "drum.play" | "app.undo")));
+        .all(|c| !matches!(c.id.as_str(), "play.last" | "app.undo")));
 }
 
 #[test]
@@ -228,7 +230,7 @@ fn fast_toggle_visual_navigation_and_scoped_silent_loops_survive_edits() {
             .collect::<Vec<_>>(),
         vec![1]
     );
-    press(&mut app, &ctx, Key::Space);
+    press(&mut app, &ctx, Key::F);
     assert!(playback::measure(&app).unwrap().active(
         &app.loaded.as_ref().unwrap().music.tracks[1],
         0,
@@ -328,7 +330,7 @@ fn twelve_step_measures_bound_keyboard_and_wheel_changes_repeat_end() {
     }
     assert_eq!(app.drum_editor.field, 14);
     app.drum_editor.field = 13;
-    press(&mut app, &ctx, Key::Space);
+    press(&mut app, &ctx, Key::F);
     assert!(playback::measure(&app).unwrap().active(
         &app.loaded.as_ref().unwrap().music.tracks[1],
         0,

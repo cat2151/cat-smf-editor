@@ -60,7 +60,7 @@ fn kit_keyboard_audition_steps_pages_default_hit_velocity_undo_and_close() {
     }
     assert_eq!(a.drum_editor.kit.note, Some(5));
     assert_eq!(a.audition.auditioned, [0]);
-    key(&mut a, &ctx, Key::Space, egui::Modifiers::NONE);
+    key(&mut a, &ctx, Key::F, egui::Modifiers::NONE);
     assert_eq!(a.drum_editor.field, 2);
     key(&mut a, &ctx, Key::F10, egui::Modifiers::SHIFT);
     assert!(a.drum_editor.kit.menu);

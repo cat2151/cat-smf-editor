@@ -9,6 +9,7 @@ use egui::Modifiers;
 const ROOT: egui::ViewportId = egui::ViewportId::ROOT;
 mod effects;
 mod layers;
+mod playback;
 const KINDS: [Kind; 3] = [Kind::Drums, Kind::Kit, Kind::Melody];
 
 /// The grid above a mixer in a dock window.
