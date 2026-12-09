@@ -1,8 +1,10 @@
-//! VOICEVOX の歌い手の一覧と、名前から style への解決。
+//! VOICEVOX の歌い手の解決と、歌唱入力の分割。
 //!
-//! HTTP と合成は各 app が持つ。ここは `/singers` の本文だけを受け取るので、
+//! HTTP と合成は各 app が持つ。歌い手の解決は `/singers` の本文を受け取るので、
 //! HTTP client の版や TLS の有無を app ごとに選べる。
 use serde::{Deserialize, Serialize};
+
+pub mod phrase;
 
 /// engine の既定の port（VOICEVOX 本体と同じ）。cat-smf-editor の `settings.toml` に
 /// `voicevox_port` が無いときに使う。

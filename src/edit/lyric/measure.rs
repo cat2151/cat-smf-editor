@@ -7,29 +7,10 @@ use crate::{
     score::note_view::{note_on, NoteView},
 };
 
-/// Small kana that join the previous character into one mora.
-const SMALL: &str = "ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ";
+use voicevox_voices::phrase::moras;
 
 /// The added notes of a range without notes: eighth notes at this velocity.
 const VELOCITY: u8 = 100;
-
-/// One mora per character, except that small kana join the one before. Whitespace only separates.
-pub fn moras(text: &str) -> Vec<String> {
-    let mut moras: Vec<String> = Vec::new();
-    let mut joinable = false;
-    for c in text.chars() {
-        if c.is_whitespace() {
-            joinable = false;
-            continue;
-        }
-        match moras.last_mut() {
-            Some(last) if joinable && SMALL.contains(c) => last.push(c),
-            _ => moras.push(c.to_string()),
-        }
-        joinable = true;
-    }
-    moras
-}
 
 /// Gives the moras of `text` to the note ticks in `range` (start inclusive, end exclusive) in order,
 /// overwriting their lyrics; a chord's tick counts once. Notes past the last mora keep their lyrics.
