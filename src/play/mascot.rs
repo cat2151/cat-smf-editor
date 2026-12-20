@@ -1,7 +1,7 @@
 //! Latest playback state only. HTTP never runs on the UI/audio threads.
 use crate::app::App;
-use mascot_render_protocol::{now_unix_ms, PlaybackRequest};
-use std::sync::{mpsc, Arc, Mutex};
+use mascot_render_protocol::{PlaybackRequest, now_unix_ms};
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 mod server;
 

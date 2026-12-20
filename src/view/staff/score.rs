@@ -270,9 +270,11 @@ mod tests {
     fn guide_chords_use_spacing_even_at_empty_onsets_and_with_own_key() {
         use cat_smf_editor::{edit, score::chord_guide};
         let mut music = edit::tracks::new_song();
-        music.tracks[0].events = vec![edit::meta_input::Kind::KeySignature
-            .event(0, "D minor")
-            .unwrap()];
+        music.tracks[0].events = vec![
+            edit::meta_input::Kind::KeySignature
+                .event(0, "D minor")
+                .unwrap(),
+        ];
         chord_guide::add(&mut music).unwrap();
         for (tick, text) in [(0, "Isus4"), (1920, "I"), (2400, "V7")] {
             edit::insert(

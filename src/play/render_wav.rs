@@ -3,7 +3,7 @@
 use crate::{
     app::App,
     play::{
-        audition::offline::{Instruments, CHANNELS},
+        audition::offline::{CHANNELS, Instruments},
         playback::Mode,
         sung::audition::stored,
         transport::Prepared,

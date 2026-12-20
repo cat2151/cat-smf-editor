@@ -65,12 +65,16 @@ fn defaults_smpte_invalid_and_exact_fractions() {
     let map = time.map(0).unwrap();
     assert_eq!(map.warnings.len(), 3);
     assert_eq!(map.position(480).to_string(), "1:2:0");
-    assert!(MusicalTime::new(&music(1, 0xe728, vec![vec![]]))
-        .map(0)
-        .is_none());
-    assert!(MusicalTime::new(&music(1, 0, vec![vec![]]))
-        .map(0)
-        .is_none());
+    assert!(
+        MusicalTime::new(&music(1, 0xe728, vec![vec![]]))
+            .map(0)
+            .is_none()
+    );
+    assert!(
+        MusicalTime::new(&music(1, 0, vec![vec![]]))
+            .map(0)
+            .is_none()
+    );
     let time = MusicalTime::new(&music(1, 3, vec![vec![meter(0, 4, 3)]]));
     assert_eq!(time.map(0).unwrap().position(2).to_string(), "1:2:1/2");
     let time = MusicalTime::new(&music(

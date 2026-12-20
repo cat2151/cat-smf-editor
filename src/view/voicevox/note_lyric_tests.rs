@@ -1,8 +1,8 @@
 use crate::app::App;
 use crate::view::{
     edit_menu::lyric_tests::{settle, wav},
-    note_edit::{tests::editing, Field},
-    palette::tests::{choose, frame, listed, open, press, query, worded, WORDING},
+    note_edit::{Field, tests::editing},
+    palette::tests::{WORDING, choose, frame, listed, open, press, query, worded},
     tests::app,
 };
 use cat_smf_editor::edit::lyric::text_at;

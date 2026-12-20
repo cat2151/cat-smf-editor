@@ -68,8 +68,11 @@ fn curve_path_cpu_cost() {
                     .sum::<usize>();
                 black_box(primitives);
             }
-            println!("segments={segments} visible={visible_segments} path={count} vertices={vertices} build_ms={:.3} tessellate_ms={:.3}",
-                build * 1000.0 / 60.0, tessellate * 1000.0 / 60.0);
+            println!(
+                "segments={segments} visible={visible_segments} path={count} vertices={vertices} build_ms={:.3} tessellate_ms={:.3}",
+                build * 1000.0 / 60.0,
+                tessellate * 1000.0 / 60.0
+            );
         }
     }
 }

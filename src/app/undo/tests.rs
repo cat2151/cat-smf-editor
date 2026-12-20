@@ -51,12 +51,13 @@ fn snapshots_restore_exact_events_and_noops_and_failures_do_not_record() {
     let first = bytes(&app);
     duration(&mut app, 600);
     app.edit_music(|_| Ok(())).unwrap();
-    assert!(app
-        .edit_music(|music| {
+    assert!(
+        app.edit_music(|music| {
             music.tracks.clear();
             Err("failed edit".into())
         })
-        .is_err());
+        .is_err()
+    );
     app.undo_music().unwrap();
     assert_eq!(bytes(&app), first);
     app.undo_music().unwrap();
@@ -107,10 +108,11 @@ fn save_undo_and_file_switch_have_correct_history_and_dirty_state() {
     app.load_mid_unchecked(path);
     assert!(!app.undo.available());
     assert!(!app.saved.dirty());
-    assert!(root
-        .canonicalize()
-        .unwrap()
-        .starts_with(std::env::temp_dir().canonicalize().unwrap()));
+    assert!(
+        root.canonicalize()
+            .unwrap()
+            .starts_with(std::env::temp_dir().canonicalize().unwrap())
+    );
     std::fs::remove_dir_all(root).unwrap();
 }
 

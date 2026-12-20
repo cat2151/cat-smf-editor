@@ -1,11 +1,11 @@
 //! MML 入力中の試聴: 歌う track では、1音の歌声が無ければ track の音色で鳴らして裏で歌わせ、
 //! 次に同じ音を鳴らすときは歌声で鳴らす。
-use super::flow_tests::{key, new_song, palette, SINGER};
+use super::flow_tests::{SINGER, key, new_song, palette};
 use crate::app::App;
 use crate::view::{edit_menu::lyric_tests::settle, palette::tests::frame};
 use eframe::egui::{self, Key, Modifiers};
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// `i` in measure 2, which holds no note, and one MML character, with the frame its audition
 /// waits for.

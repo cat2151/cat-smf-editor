@@ -96,7 +96,7 @@ fn deleting_the_loop_pattern_stops_the_phrase_and_the_switch_waits() {
 
 #[test]
 fn deleting_another_pattern_keeps_the_keyboard_and_its_phrase() {
-    use cat_smf_editor::score::pattern::{operations, Catalog};
+    use cat_smf_editor::score::pattern::{Catalog, operations};
     let (mut a, track) = container();
     let mut other = 0;
     a.edit_tracks(|m| {
@@ -115,10 +115,12 @@ fn deleting_another_pattern_keeps_the_keyboard_and_its_phrase() {
     assert!(a.patterns.recording.is_open());
     assert!(phrase::looping(session(&a)));
     let music = &a.loaded.as_ref().unwrap().music;
-    assert!(Catalog::read(music)
-        .unwrap()
-        .patterns
-        .contains_key(&pattern));
+    assert!(
+        Catalog::read(music)
+            .unwrap()
+            .patterns
+            .contains_key(&pattern)
+    );
 }
 
 #[test]

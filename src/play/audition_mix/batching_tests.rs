@@ -137,14 +137,16 @@ fn empty_device_request_does_not_process_effects_or_advance_the_clock() {
         }),
     )];
     let mut mixer = Mixer::new(48000, 2, 1, None);
-    assert!(mixer
-        .render_block(
-            &mut renders,
-            &Command::default(),
-            0,
-            &AtomicBool::new(false)
-        )
-        .is_empty());
+    assert!(
+        mixer
+            .render_block(
+                &mut renders,
+                &Command::default(),
+                0,
+                &AtomicBool::new(false)
+            )
+            .is_empty()
+    );
     assert!(sizes.lock().unwrap().is_empty());
     assert_eq!(mixer.elapsed, 0);
 }

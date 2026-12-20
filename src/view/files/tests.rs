@@ -330,10 +330,12 @@ fn native_close_request_opens_confirmation_and_cancel_keeps_the_app_open() {
         f.app.config.navigation.departure,
         Some(Action::Close)
     ));
-    assert!(output
-        .viewport_output
-        .values()
-        .any(|v| v.commands.contains(&egui::ViewportCommand::CancelClose)));
+    assert!(
+        output
+            .viewport_output
+            .values()
+            .any(|v| v.commands.contains(&egui::ViewportCommand::CancelClose))
+    );
     press(&mut f.app, &ctx, Key::Escape);
     assert!(f.app.config.navigation.departure.is_none());
     assert!(!f.app.config.navigation.close_approved);

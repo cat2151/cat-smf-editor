@@ -53,9 +53,11 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
     let hover = vec![egui::Event::PointerMoved(warnings + egui::vec2(4.0, 4.0))];
     render(&mut app, hover.clone());
     let hovered = render(&mut app, hover);
-    assert!(texts(&hovered)
-        .iter()
-        .any(|(t, _)| t.contains("拍子が不正です")));
+    assert!(
+        texts(&hovered)
+            .iter()
+            .any(|(t, _)| t.contains("拍子が不正です"))
+    );
     assert!(!app.help_open, "warnings are read without opening help");
     render(
         &mut app,
@@ -158,10 +160,11 @@ fn tempo_help_groups_operations_with_distinct_colors_and_clear_area_names() {
         "表示範囲と倍率",
         "画面",
     ] {
-        assert!(!output
-            .shapes
-            .iter()
-            .any(|s| matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text()==heading)));
+        assert!(
+            !output.shapes.iter().any(
+                |s| matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text()==heading)
+            )
+        );
     }
     assert!(
         output

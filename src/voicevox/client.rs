@@ -1,5 +1,5 @@
 //! VOICEVOX engine の REST API。
-use super::{Voice, QUERY_SPEAKER};
+use super::{QUERY_SPEAKER, Voice};
 use std::time::Duration;
 
 pub struct Client {

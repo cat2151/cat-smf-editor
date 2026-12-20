@@ -1,7 +1,7 @@
 use super::*;
 #[test]
 pub(super) fn pattern_parameter_curves_keep_local_ticks_baselines_and_other_bodies() {
-    use cat_smf_editor::score::pattern::{automation as storage, Catalog};
+    use cat_smf_editor::score::pattern::{Catalog, automation as storage};
     let (mut a, source, id) = crate::view::patterns::edit_tests::fixture();
     let _instrument = crate::test_support::instrument::install(&mut a, source);
     crate::view::patterns::library::edit(&mut a, id).unwrap();

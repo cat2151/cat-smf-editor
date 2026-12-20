@@ -2,7 +2,7 @@
 //! viewport id by creating its state, and a frame hands every such state to the backend, which
 //! opens a native window for an id the frame did not show. So these reach only the windows that
 //! `Native::show` showed in this frame or the previous one.
-use super::{native_key, NativeState};
+use super::{NativeState, native_key};
 use eframe::egui;
 
 /// An editor opened from a bound surface hands the keys back once modal windows restore.

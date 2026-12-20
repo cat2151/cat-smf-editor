@@ -4,7 +4,7 @@ use super::*;
 use cat_smf_editor::message;
 use cat_smf_editor::score::{
     musical_time::MusicalTime,
-    pattern::{editing::Context, Catalog},
+    pattern::{Catalog, editing::Context},
 };
 use std::collections::{BTreeMap, BTreeSet};
 

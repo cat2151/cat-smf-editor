@@ -100,7 +100,7 @@ fn capture_scroll_stays_where_the_user_put_it_and_clear_button_works() {
     let ctx = egui::Context::default();
     two_phrases(&mut a, &ctx);
     a.append_tracks(|music| {
-        use cat_smf_editor::score::pattern::recording::capture::{append, Note, Phrase};
+        use cat_smf_editor::score::pattern::recording::capture::{Note, Phrase, append};
         let source = Catalog::read(music)?
             .patterns
             .values()

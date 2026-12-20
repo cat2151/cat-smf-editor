@@ -1,5 +1,5 @@
 //! Frame-by-frame audio setup for an opened document; all plugins stay on the UI thread.
-use super::{output, Audition};
+use super::{Audition, output};
 use cat_smf_editor::{master_effects, score::instrument::Patch};
 
 pub struct Preparation(Option<output::Builder>);

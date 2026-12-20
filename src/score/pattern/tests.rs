@@ -117,12 +117,14 @@ fn explicit_empty_multimeasure_length_survives_storage_meter_and_track_reorder()
     assert_eq!(c.patterns[&id].length().unwrap(), 5760);
     assert_eq!(c.patterns[&id].track, 1);
     assert_eq!(c.patterns[&id].tick, 14000);
-    assert!(body::extract(
-        &parsed.tracks[1].events,
-        c.patterns[&empty].range().unwrap()
-    )
-    .unwrap()
-    .is_empty());
+    assert!(
+        body::extract(
+            &parsed.tracks[1].events,
+            c.patterns[&empty].range().unwrap()
+        )
+        .unwrap()
+        .is_empty()
+    );
     assert_eq!(c.patterns[&empty].length().unwrap(), 1920);
 }
 #[test]
@@ -143,25 +145,29 @@ fn failed_storage_and_placement_edits_are_atomic_and_unknown_meta_survives() {
     let before = crate::smf_io::encode(&m).unwrap();
     assert!(operations::relocate(&mut m, b, container, 1920).is_err());
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
-    assert!(operations::resize(
-        &mut m,
-        id,
-        vec![Meter {
-            numerator: 3,
-            exponent: 2,
-            ticks: 1440
-        }]
-    )
-    .is_err());
+    assert!(
+        operations::resize(
+            &mut m,
+            id,
+            vec![Meter {
+                numerator: 3,
+                exponent: 2,
+                ticks: 1440
+            }]
+        )
+        .is_err()
+    );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
-    assert!(grid::place(
-        &mut m,
-        None,
-        lane,
-        2,
-        Some(PatternOrScene::Pattern(u64::MAX))
-    )
-    .is_err());
+    assert!(
+        grid::place(
+            &mut m,
+            None,
+            lane,
+            2,
+            Some(PatternOrScene::Pattern(u64::MAX))
+        )
+        .is_err()
+    );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     operations::delete(&mut m, b).unwrap();
     assert!(m.tracks[t].events.iter().any(|e| e.data == unknown.data));

@@ -4,8 +4,8 @@ use crate::{
     app::App,
     play::{
         audio_sequence::Sequence,
-        audition::offline::{without_plugins, Instruments},
-        sung::{audition::stored, Take},
+        audition::offline::{Instruments, without_plugins},
+        sung::{Take, audition::stored},
     },
 };
 use cat_smf_editor::message;
@@ -17,7 +17,7 @@ use eframe::egui;
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
-    sync::{atomic::AtomicBool, atomic::Ordering, mpsc, Arc},
+    sync::{Arc, atomic::AtomicBool, atomic::Ordering, mpsc},
     thread::JoinHandle,
     time::{Duration, Instant, SystemTime},
 };

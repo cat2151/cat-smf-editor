@@ -164,13 +164,14 @@ fn same_measure_invalid_cancel_stale_and_collision_do_not_mutate_or_leak() {
         press(&mut a, &c, Key::Enter);
         type_number(&mut a, &c, value);
         assert!(crate::view::modal::is_open(&a));
-        assert!(a
-            .command_input
-            .same_measure
-            .as_ref()
-            .unwrap()
-            .error
-            .is_some());
+        assert!(
+            a.command_input
+                .same_measure
+                .as_ref()
+                .unwrap()
+                .error
+                .is_some()
+        );
         assert_eq!(bytes(&a), before);
         assert!(!a.undo.available());
         assert!(!a.playback.open);

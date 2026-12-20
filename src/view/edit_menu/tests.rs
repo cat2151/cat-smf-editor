@@ -1,8 +1,8 @@
 use crate::view::{
     edit_menu::Command,
     note_edit::{
-        tests::{chord_song, editing, enter, render},
         Field,
+        tests::{chord_song, editing, enter, render},
     },
     tests::app,
 };

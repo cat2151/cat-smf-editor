@@ -160,9 +160,11 @@ fn palette_to_timeout_saves_edits_and_requires_a_fresh_enter_after_the_lock() {
     assert_eq!(outlined.len(), 9);
     let (white, outline) = outlined.split_last().unwrap();
     assert_eq!(white.fallback_color, Color32::WHITE);
-    assert!(outline
-        .iter()
-        .all(|text| text.override_text_color == Some(Color32::BLACK)));
+    assert!(
+        outline
+            .iter()
+            .all(|text| text.override_text_color == Some(Color32::BLACK))
+    );
     let bottom_right = white.pos + white.galley.size();
     assert!((bottom_right - egui::pos2(1184.0, 784.0)).length() <= 1.0);
     app.edit_tracks(|music| tracks::rename(&mut music.tracks[2], "Challenge edit"))

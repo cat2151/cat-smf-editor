@@ -101,10 +101,12 @@ fn midi2_notes_keep_long_ticks_and_state_references_survive_smf() {
             sha256: imported_state::digest(&[3, 1, 4])
         }
     );
-    assert!(crate::smf_io::encode(&restored)
-        .unwrap()
-        .windows(3)
-        .all(|v| v != [3, 1, 4]));
+    assert!(
+        crate::smf_io::encode(&restored)
+            .unwrap()
+            .windows(3)
+            .all(|v| v != [3, 1, 4])
+    );
 }
 
 #[test]

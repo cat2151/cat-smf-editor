@@ -188,11 +188,13 @@ fn scene_jump_uses_the_right_song_occurrence_and_local_measure() {
         crate::view::patterns::timing::pattern_tick(&a, first).unwrap(),
         7680
     );
-    assert!(scene::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .scenes
-        .iter()
-        .any(|s| s.id == scene_id));
+    assert!(
+        scene::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .scenes
+            .iter()
+            .any(|s| s.id == scene_id)
+    );
 }
 
 #[test]

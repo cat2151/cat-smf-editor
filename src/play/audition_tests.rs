@@ -71,7 +71,7 @@ fn default_device_auditions_duration_and_can_stop() {
 }
 #[test]
 fn an_audition_with_a_take_sounds_its_piece_through_the_mixer_until_stopped() {
-    use cat_smf_editor::voicevox::score::{one_note, LEAD_FRAMES};
+    use cat_smf_editor::voicevox::score::{LEAD_FRAMES, one_note};
     let score = one_note(60, 4);
     let total = score.total_frames() as usize * 512;
     let samples = (0..total).flat_map(|n| [n as f32, 0.0]).collect();

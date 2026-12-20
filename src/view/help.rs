@@ -110,7 +110,7 @@ pub(crate) fn view_rows(ui: &mut egui::Ui) {
     );
 }
 
-pub(crate) use context::{input, observe, observe_recording, State};
+pub(crate) use context::{State, input, observe, observe_recording};
 pub(crate) use window::{lift, pane, restore, show, summon, viewport};
 mod context;
 mod overlays;

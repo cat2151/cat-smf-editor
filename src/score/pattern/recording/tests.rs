@@ -1,6 +1,6 @@
 use super::*;
 use crate::edit;
-use crate::score::pattern::{body, Catalog};
+use crate::score::pattern::{Catalog, body};
 fn ms(n: u64) -> Duration {
     Duration::from_millis(n)
 }
@@ -95,10 +95,12 @@ fn existing_container_and_pattern_bytes_survive_long_recording() {
     assert_eq!(c.patterns[&existing].meters.len(), 1);
     assert_eq!(c.patterns[&id].meters.len(), 2); // Exact end boundary has no extra bar.
     for event in original {
-        assert!(m.tracks[t]
-            .events
-            .iter()
-            .any(|e| e.tick == event.tick && e.status == event.status && e.data == event.data));
+        assert!(
+            m.tracks[t]
+                .events
+                .iter()
+                .any(|e| e.tick == event.tick && e.status == event.status && e.data == event.data)
+        );
     }
 }
 

@@ -1,7 +1,7 @@
 use super::melody_tests::{fixture, frame, plain};
 use super::*;
 use cat_smf_editor::score::harmony::Set;
-use egui::{epaint::Shape, Pos2, Rect};
+use egui::{Pos2, Rect, epaint::Shape};
 
 /// The playhead's orange, as drawn through the window's opacity.
 fn playhead(color: egui::Color32) -> bool {

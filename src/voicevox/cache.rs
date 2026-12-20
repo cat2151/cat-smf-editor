@@ -1,5 +1,5 @@
 //! 歌わせた WAV を、譜面・style・rate の hash で保存して使い回す。
-use super::{pcm, score::Score, QUERY_SPEAKER};
+use super::{QUERY_SPEAKER, pcm, score::Score};
 use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::path::{Path, PathBuf};

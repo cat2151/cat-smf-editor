@@ -1,7 +1,7 @@
 //! One measure of approximate MML, using the sibling mmlabc-to-smf-rust dialect.
 use super::{
-    score::{self, Note},
     Palette,
+    score::{self, Note},
 };
 use crate::app::Loaded;
 use cat_smf_editor::score::musical_time::Position;
@@ -123,7 +123,7 @@ fn split<'a>(notes: impl Iterator<Item = &'a Note>, ppqn: u16) -> Vec<Vec<&'a No
 mod syntax;
 use syntax::cell;
 #[cfg(test)]
-use syntax::{length, Length};
+use syntax::{Length, length};
 
 /// Rebuild this measure only. Keep each track contiguous, order its voices high-first,
 /// and order active track groups by highest pitch, with silent groups at the bottom.

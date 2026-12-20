@@ -1,6 +1,6 @@
 use super::*;
 use cat_smf_editor::message;
-use cat_smf_editor::score::pattern::{automation, operations, Catalog};
+use cat_smf_editor::score::pattern::{Catalog, automation, operations};
 pub(crate) fn move_to(a: &mut App, id: u64, container: u64) -> Result<(), String> {
     let loaded = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
     let catalog = Catalog::read(&loaded.music)?;

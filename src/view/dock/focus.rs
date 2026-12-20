@@ -1,11 +1,31 @@
 //! Which pane holds the keyboard. One pane of all windows has it.
-use super::{focus_step, Host, Layout, ViewKind};
+use super::{Host, Layout, ViewKind, focus_step};
 use crate::app::App;
 use crate::view::commands::Screen;
 use crate::view::patterns::workspace::{self, Pane};
 use eframe::egui;
 
+/// The layout in use: each window's tree as last drawn. A dock window the file does not name is
+/// titled by the views it holds now.
 pub(crate) fn root(a: &App) -> Layout {
+    let mut layout = written(a);
+    let (trees, generation) = (&a.pane_tiles, a.layout.generation);
+    if let Some(node) = trees.current(Host::Root, generation, &layout.root) {
+        layout.root = node.clone();
+    }
+    for (index, dock) in layout.docks.iter_mut().enumerate() {
+        if let Some(node) = trees.current(Host::Dock(index), generation, &dock.node) {
+            dock.node = node.clone();
+            if !dock.named {
+                dock.title = crate::store::layout::window_title(&dock.node);
+            }
+        }
+    }
+    layout
+}
+
+/// The layout as the file writes it, or the built-in one for the edit mode.
+pub(crate) fn written(a: &App) -> Layout {
     a.layout
         .spec
         .resolve(a.note_mode, a.track_view.split.is_some())
@@ -87,7 +107,7 @@ pub(crate) fn focused(a: &App) -> ViewKind {
 
 /// Help shows the keys of the view that last had the focus, and the piano plays by mouse beside
 /// the keyboard, which keeps the keys; neither takes the focus.
-pub(super) fn takes_focus(view: ViewKind) -> bool {
+pub(crate) fn takes_focus(view: ViewKind) -> bool {
     !matches!(view, ViewKind::Help | ViewKind::Piano)
 }
 

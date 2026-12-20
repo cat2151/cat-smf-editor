@@ -226,9 +226,10 @@ fn a_container_added_elsewhere_joins_the_keyboard_without_taking_the_selection()
     assert_eq!(s.sounds.len(), 2);
     assert_eq!(s.sounds[1].container, Some(id));
     assert_eq!(s.selected, 0);
-    assert!(a
-        .audition
-        .live_patches
-        .iter()
-        .any(|(t, _)| *t == s.sounds[1].track));
+    assert!(
+        a.audition
+            .live_patches
+            .iter()
+            .any(|(t, _)| *t == s.sounds[1].track)
+    );
 }

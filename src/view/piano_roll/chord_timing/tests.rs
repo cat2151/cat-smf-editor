@@ -1,5 +1,5 @@
 use crate::view::{
-    commands::{owner, Screen},
+    commands::{Screen, owner},
     note_edit::tests::render,
     piano_roll::tests::press,
     tests::app,

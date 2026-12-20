@@ -1,6 +1,6 @@
 //! Curves a track holds, drawn over its pane on the overview's time axis.
 use super::*;
-use crate::view::tempo_curve::{Axis, Roll, CURVE};
+use crate::view::tempo_curve::{Axis, CURVE, Roll};
 use cat_smf_editor::edit::parameter_curve::{self, Curve};
 use cat_smf_editor::score::macro_curve;
 

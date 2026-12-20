@@ -89,9 +89,10 @@ fn curve_changes_reflow_notes_and_invalid_interval_rolls_back_the_app_edit() {
     assert_eq!(trill::read(music).unwrap(), before);
     let bytes = cat_smf_editor::smf_io::encode(music).unwrap();
     let generation = app.generation;
-    assert!(app
-        .edit_music(|music| trill::set_interval(music, 1, 1, 1e-12))
-        .is_err());
+    assert!(
+        app.edit_music(|music| trill::set_interval(music, 1, 1, 1e-12))
+            .is_err()
+    );
     assert_eq!(app.generation, generation);
     assert_eq!(
         cat_smf_editor::smf_io::encode(&app.loaded.as_ref().unwrap().music).unwrap(),
@@ -109,22 +110,28 @@ fn opening_curve_detects_trills_even_with_existing_references_and_reopening_keep
     );
     reference_tempo::initialize(&mut song).unwrap();
     let mut app = app(song);
-    assert!(trill::read(&app.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .is_empty());
+    assert!(
+        trill::read(&app.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .is_empty()
+    );
     // A normal piano roll doesn't initialize trills.
     let (ctx, _) = opened_in(&mut app, 1);
-    assert!(trill::read(&app.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .is_empty());
+    assert!(
+        trill::read(&app.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .is_empty()
+    );
     press(&mut app, &ctx, egui::Key::R);
     app.select_track(0);
     press(&mut app, &ctx, egui::Key::R);
     let prepared = super::super::trills::prepare(&mut app).unwrap();
     let regions = trill::read(&prepared).unwrap();
-    assert!(trill::read(&app.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .is_empty());
+    assert!(
+        trill::read(&app.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .is_empty()
+    );
     assert!(!app.undo.available());
     assert_eq!(regions.len(), 1);
     assert!((regions[0].metadata.interval_seconds - 0.025).abs() < 1e-12);
@@ -179,9 +186,11 @@ fn both_curve_panels_start_and_end_labels_open_editor_without_editing_curve() {
             );
             assert!(app.trill_edit.is_some(), "{label}, panel {panel}");
             assert_eq!(app.generation, generation);
-            assert!(tempo_curve::read(&app.loaded.as_ref().unwrap().music)
-                .unwrap()
-                .is_none());
+            assert!(
+                tempo_curve::read(&app.loaded.as_ref().unwrap().music)
+                    .unwrap()
+                    .is_none()
+            );
         }
     }
 }

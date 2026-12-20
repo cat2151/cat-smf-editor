@@ -1,6 +1,6 @@
 //! The playing position over the arrangement cells.
 use super::*;
-use crate::view::timeline_repeat::{TickAxis, PLAYHEAD};
+use crate::view::timeline_repeat::{PLAYHEAD, TickAxis};
 
 /// Content x of the playing position, while this pane's own arrangement plays.
 pub(super) fn x(a: &App, c: &scene::Collection, p: Pane, stride: f32, label: f32) -> Option<f32> {

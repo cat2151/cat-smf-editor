@@ -4,7 +4,7 @@ use crate::{
     patch_reference::Source,
     patch_roots::{self, Roots},
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 type Add<'a> = dyn FnMut(String, Vec<u8>) -> Result<(), String> + 'a;
 

@@ -1,19 +1,18 @@
 //! 再生の前に、歌う track を VOICEVOX で WAV にする。engine の起動と合成は別 thread で行う。
-use super::{take, Take};
+use super::{Take, take};
 use crate::{app::App, play::transport::Prepared};
 use cat_smf_editor::message;
 use cat_smf_editor::voicevox::{
-    cache,
+    Voice, cache,
     engine::{self, Engine, Failure},
     is_singer,
-    score::{self, one_note, Score},
-    Voice,
+    score::{self, Score, one_note},
 };
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
     Arc,
+    atomic::{AtomicBool, Ordering},
 };
 use std::thread::JoinHandle;
 

@@ -3,7 +3,7 @@ mod metadata;
 use super::scalar_curve::{self, ScalarPoint};
 use crate::message;
 pub use metadata::{
-    create, group_event, owned, read, write, Collection, Group, GROUP_PREFIX, PREFIX,
+    Collection, GROUP_PREFIX, Group, PREFIX, create, group_event, owned, read, write,
 };
 use serde::{Deserialize, Serialize};
 

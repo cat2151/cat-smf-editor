@@ -98,9 +98,11 @@ fn mascot_toggle_is_searchable_and_keyboard_executable() {
         &mut a.palette.search,
         &a.palette.history,
     );
-    assert!(results
-        .iter()
-        .any(|&i| a.palette.commands[i].id == "mascot.playback"));
+    assert!(
+        results
+            .iter()
+            .any(|&i| a.palette.commands[i].id == "mascot.playback")
+    );
     press(&mut a, &ctx, Key::Escape);
     assert!(a.mascot.enabled);
 }

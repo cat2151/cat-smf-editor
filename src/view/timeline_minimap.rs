@@ -207,15 +207,17 @@ mod tests {
                     end: 100,
                     zoom_range: None,
                 };
-                assert!(state
-                    .show_on(
-                        ui,
-                        egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(0.0, 20.0)),
-                        &binding,
-                        None,
-                        |_, _| panic!("empty overview has no background")
-                    )
-                    .is_none());
+                assert!(
+                    state
+                        .show_on(
+                            ui,
+                            egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(0.0, 20.0)),
+                            &binding,
+                            None,
+                            |_, _| panic!("empty overview has no background")
+                        )
+                        .is_none()
+                );
             });
         }));
         assert!(state.drag.is_none());

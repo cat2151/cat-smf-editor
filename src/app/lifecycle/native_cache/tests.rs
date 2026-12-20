@@ -1,5 +1,5 @@
 use super::*;
-use cat_smf_editor::native_library::{shim_hash, SHIM_NAME};
+use cat_smf_editor::native_library::{SHIM_NAME, shim_hash};
 use std::{fs, path::Path};
 
 fn write_shim(cache: &Path, hash: &str) -> PathBuf {

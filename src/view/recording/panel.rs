@@ -1,6 +1,6 @@
 //! The phrase loop switch, and while the phrase repeats, an LED patch display with browse.
 use super::phrase::{self, Looper};
-use super::window::{Button, BUTTON};
+use super::window::{BUTTON, Button};
 use super::*;
 
 const LED_ON: egui::Color32 = egui::Color32::from_rgb(0xff, 0x40, 0x20);

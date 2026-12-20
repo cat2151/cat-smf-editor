@@ -1,6 +1,6 @@
 //! The keyboard placed in a pane draws and records there instead of in a window of its own.
 use super::*;
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::dock::{ViewKind, focus, window};
 use cat_smf_editor::score::pattern::recording::Pad;
 
 const ROOT: egui::ViewportId = egui::ViewportId::ROOT;
@@ -68,9 +68,10 @@ fn the_placed_keyboard_draws_in_its_pane_and_opens_no_window() {
     assert!(a.patterns.recording.is_open(), "{:?}", a.load_error);
     // Opening hands the keys to the pane, as a new window takes the focus.
     assert_eq!(focus::focused(&a), ViewKind::Keyboard);
-    assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", dock()))))
-        .unwrap_or(false));
+    assert!(
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", dock()))))
+            .unwrap_or(false)
+    );
     frame(&mut a, &c, ROOT, vec![]);
     assert!(pads(&c));
     assert!(!opened(&c, keyboard()));

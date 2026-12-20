@@ -219,10 +219,11 @@ fn without_native_windows_the_dock_is_a_window_inside_the_main_one() {
     let output = at(&mut a, &c, 1.0, vec![]);
     let inside = c.memory(|m| m.area_rect(egui::Id::unique(super::viewport(0))));
     assert!(inside.is_some());
-    assert!(output
-        .shapes
-        .iter()
-        .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "Master effects")));
+    assert!(
+        output.shapes.iter().any(
+            |s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "Master effects")
+        )
+    );
     let keys = |pressed| egui::Event::Key {
         key: Key::M,
         physical_key: None,

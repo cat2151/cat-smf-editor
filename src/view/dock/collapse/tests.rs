@@ -175,9 +175,10 @@ fn a_short_side_strip_truncates_its_title() {
     assert!(strip.contains_rect(rotated_bounds(&title)));
 }
 
-/// The way each toggle on the top two lines points, left to right, as `<`, `>` or `v`.
+/// The way each toggle on the top two lines points, left to right and then top to bottom, as
+/// `<`, `>` or `v`.
 fn arrows(c: &egui::Context, id: egui::ViewportId) -> String {
-    let mut tips: Vec<(f32, char)> = chevrons(c, id)
+    let mut tips: Vec<(f32, f32, char)> = chevrons(c, id)
         .into_iter()
         .filter(|p| egui::Rect::from_points(p).top() < 60.0)
         .map(|p| {
@@ -189,11 +190,12 @@ fn arrows(c: &egui::Context, id: egui::ViewportId) -> String {
             } else {
                 '>'
             };
-            (egui::Rect::from_points(&p).center().x, way)
+            let center = egui::Rect::from_points(&p).center();
+            (center.x.round(), center.y, way)
         })
         .collect();
-    tips.sort_by(|a, b| a.0.total_cmp(&b.0));
-    tips.into_iter().map(|(_, way)| way).collect()
+    tips.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    tips.into_iter().map(|(_, _, way)| way).collect()
 }
 
 #[test]

@@ -212,9 +212,11 @@ fn automatic_queue_caches_each_style_clears_wait_labels_and_reopening_plays_with
     }
     let mut commands = Vec::new();
     super::collect(&app, crate::view::commands::Screen::Singer, &mut commands);
-    assert!(!commands
-        .iter()
-        .any(|c| c.id == "singer-preview" || c.key_label().contains("F5")));
+    assert!(
+        !commands
+            .iter()
+            .any(|c| c.id == "singer-preview" || c.key_label().contains("F5"))
+    );
     press(&mut app, &ctx, Key::Escape);
     assert!(app.voicevox.catalog.preview.playback.is_none());
     app.voicevox.prerender.sing = Some(|_, _| panic!("cache missed"));

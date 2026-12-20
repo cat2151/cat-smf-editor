@@ -62,8 +62,8 @@ fn independent_multibar_playback_keeps_controls_and_rebuilds_seek_from_pattern_i
     );
 }
 #[test]
-fn shared_container_voice_membership_move_patch_changes_and_undo_affect_all_and_only_its_references(
-) {
+fn shared_container_voice_membership_move_patch_changes_and_undo_affect_all_and_only_its_references()
+ {
     let (mut a, source, p1) = crate::view::patterns::edit_tests::fixture();
     let c = Catalog::read(&a.loaded.as_ref().unwrap().music).unwrap();
     let p2 = *c.patterns.keys().find(|&&id| id != p1).unwrap();
@@ -149,9 +149,11 @@ fn shared_container_voice_membership_move_patch_changes_and_undo_affect_all_and_
     assert_eq!(p.parts.len(), 1);
     assert_eq!(p.parts[0].1, patch);
     assert!(p.parts[0].2.notes.iter().all(|n| n.pitch == 67));
-    assert!(crate::play::playback::parts(&a, Mode::AllTracks)
-        .iter()
-        .all(|p| p.0 != dest));
+    assert!(
+        crate::play::playback::parts(&a, Mode::AllTracks)
+            .iter()
+            .all(|p| p.0 != dest)
+    );
 }
 #[test]
 fn pattern_scene_auditions_follow_conductor_at_the_song_cursor() {

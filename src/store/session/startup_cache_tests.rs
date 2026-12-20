@@ -115,7 +115,11 @@ fn startup_session_cache_restores_layers_and_reaches_audio_without_player() {
             app.audition.pump();
             std::thread::sleep(Duration::from_millis(1));
         }
-        println!("warm={warm}: session restored={restored:?}, first output callback={:?}; layers=2; explicit player {}", start.elapsed(), if warm { "invalid (cache-only)" } else { "real" });
+        println!(
+            "warm={warm}: session restored={restored:?}, first output callback={:?}; layers=2; explicit player {}",
+            start.elapsed(),
+            if warm { "invalid (cache-only)" } else { "real" }
+        );
         app.state_cache.save().unwrap();
         app.audition.reset();
     }

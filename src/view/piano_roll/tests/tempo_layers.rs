@@ -110,9 +110,11 @@ fn opening_and_navigating_a_song_without_reference_metadata_does_not_initialize_
     let map = app.piano_roll.viewport.minimap_state.rect.unwrap();
     click(&mut app, &ctx, 11.0, map.center(), false);
     assert_eq!(fingerprint(&app), before);
-    assert!(reference_tempo::read(&app.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .is_empty());
+    assert!(
+        reference_tempo::read(&app.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .is_empty()
+    );
 }
 
 #[test]

@@ -1,5 +1,5 @@
 //! Every frame the output streams deliver, kept whole for tests that judge a playback.
-use super::{registry, Queue};
+use super::{Queue, registry};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Weak};
 

@@ -1,13 +1,13 @@
 //! Faster-than-realtime rendering into memory, through the playback mixer, without a device.
-use super::{mix::Mixer, Command, Part};
+use super::{Command, Part, mix::Mixer};
 use crate::play::{
     audio_sequence::Sequence,
-    audition_native::{settle::Settle, Native},
+    audition_native::{Native, settle::Settle},
     layer_render::Render,
 };
 use cat_smf_editor::message;
 use cat_smf_editor::{chain::Chain, master_effects, score::instrument::Patch};
-use std::sync::{atomic::AtomicBool, atomic::Ordering, Arc};
+use std::sync::{Arc, atomic::AtomicBool, atomic::Ordering};
 
 pub const CHANNELS: usize = 2;
 #[cfg(test)]

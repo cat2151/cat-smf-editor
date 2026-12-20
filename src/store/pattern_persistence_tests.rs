@@ -4,7 +4,7 @@ use cat_smf_editor::{
     edit,
     score::{
         note_view::note_on,
-        pattern::{body, Catalog},
+        pattern::{Catalog, body},
         same_measure,
     },
 };
@@ -156,19 +156,23 @@ fn acceptance_fixture_loads_real_tracks_and_prepares_only_song_placements() {
     assert_eq!(c.patterns.len(), 3);
     let sequence =
         crate::play::transport::prepare(&app, crate::play::playback::Mode::AllTracks).unwrap();
-    assert!(sequence
-        .parts
-        .iter()
-        .all(|(track, _, _)| !c.sources.contains(track)));
+    assert!(
+        sequence
+            .parts
+            .iter()
+            .all(|(track, _, _)| !c.sources.contains(track))
+    );
     let melody = &sequence.parts.iter().find(|part| part.0 == 1).unwrap().2;
     assert_eq!(
         melody.notes.iter().map(|n| n.pitch).collect::<Vec<_>>(),
         vec![67, 60]
     );
-    assert!(sequence
-        .parts
-        .iter()
-        .filter(|part| part.0 != 1)
-        .all(|part| part.2.notes.is_empty()));
+    assert!(
+        sequence
+            .parts
+            .iter()
+            .filter(|part| part.0 != 1)
+            .all(|part| part.2.notes.is_empty())
+    );
     assert_eq!(std::fs::read(path).unwrap(), before);
 }

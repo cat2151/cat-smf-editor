@@ -1,7 +1,7 @@
 use super::*;
 use crate::score::{
     note_view::note_on,
-    pattern::{automation, operations, Catalog},
+    pattern::{Catalog, automation, operations},
     scene::arrangement::{self as grid, PatternOrScene},
 };
 fn fixture() -> (Music, usize, u64) {
@@ -90,15 +90,17 @@ fn song_export_is_flat_lossless_and_keeps_settings_and_exact_parameter_windows()
             .count(),
         4
     );
-    assert!(flat
-        .tracks
-        .iter()
-        .flat_map(|t| &t.events)
-        .all(|e| !arrangement_meta(e)));
-    assert!(flat
-        .tracks
-        .iter()
-        .all(|t| t.events.last().unwrap().tick == 7680));
+    assert!(
+        flat.tracks
+            .iter()
+            .flat_map(|t| &t.events)
+            .all(|e| !arrangement_meta(e))
+    );
+    assert!(
+        flat.tracks
+            .iter()
+            .all(|t| t.events.last().unwrap().tick == 7680)
+    );
     assert_eq!(
         flat.tracks[1]
             .events

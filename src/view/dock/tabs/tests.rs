@@ -2,9 +2,10 @@
 //! to the first, hidden ones stopping, and the keys moving between them.
 use super::*;
 use crate::view::commands::{self, Screen};
+use crate::view::dock::Host;
 use crate::view::dock::window::viewport;
 use crate::view::patterns::workspace_tests::{frame, key, verification_song};
-use eframe::egui::{Key, Modifiers};
+use eframe::egui::{self, Key, Modifiers};
 
 const ROOT: egui::ViewportId = egui::ViewportId::ROOT;
 const CTRL: Modifiers = Modifiers::CTRL.plus(Modifiers::COMMAND);
@@ -145,7 +146,13 @@ fn a_closed_tab_gives_way_to_the_first_one() {
     assert!(!a.piano_roll.open);
     assert_eq!(shown(&a, &views), ViewKind::EventList);
     redraw(&mut a, &c);
-    assert_eq!(a.pane_tabs.stored(&views), ViewKind::EventList);
+    // The tree itself turned back to the first tab.
+    let tree = a.pane_tiles.held(Host::Root).unwrap().tree();
+    let fronts: Vec<ViewKind> = crate::view::dock::tiles::groups(tree)
+        .iter()
+        .filter_map(|group| group.active(tree))
+        .collect();
+    assert_eq!(fronts, [ViewKind::EventList]);
 }
 
 #[test]

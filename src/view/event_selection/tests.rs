@@ -81,15 +81,19 @@ fn selected_note_delete_is_one_undo_step_and_repeat_uses_note_duration() {
     assert_eq!(actions::ticks(&app), Some((0, 480)));
     frame(&mut app, &ctx, egui::Key::S);
     frame(&mut app, &ctx, egui::Key::D);
-    assert!(!app.loaded.as_ref().unwrap().music.tracks[0]
-        .events
-        .iter()
-        .any(cat_smf_editor::score::note_view::note_on));
+    assert!(
+        !app.loaded.as_ref().unwrap().music.tracks[0]
+            .events
+            .iter()
+            .any(cat_smf_editor::score::note_view::note_on)
+    );
     app.undo_music().unwrap();
-    assert!(app.loaded.as_ref().unwrap().music.tracks[0]
-        .events
-        .iter()
-        .any(cat_smf_editor::score::note_view::note_on));
+    assert!(
+        app.loaded.as_ref().unwrap().music.tracks[0]
+            .events
+            .iter()
+            .any(cat_smf_editor::score::note_view::note_on)
+    );
     assert!(!app.undo.available());
 }
 
@@ -111,10 +115,12 @@ fn menu_repeat_and_initialization_work_from_keyboard() {
     frame(&mut app, &ctx, egui::Key::S);
     frame(&mut app, &ctx, egui::Key::I);
     assert!(!app.mml_input.open);
-    assert!(app.loaded.as_ref().unwrap().music.tracks[0]
-        .events
-        .iter()
-        .all(|e| e.tick == 0));
+    assert!(
+        app.loaded.as_ref().unwrap().music.tracks[0]
+            .events
+            .iter()
+            .all(|e| e.tick == 0)
+    );
     app.undo_music().unwrap();
     assert_eq!(
         app.loaded.as_ref().unwrap().music.tracks[0]

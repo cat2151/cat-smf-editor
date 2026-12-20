@@ -1,4 +1,4 @@
-use super::commands::{apply, Action};
+use super::commands::{Action, apply};
 use super::*;
 use egui::Color32;
 pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {

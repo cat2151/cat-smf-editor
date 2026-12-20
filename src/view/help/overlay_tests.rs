@@ -128,9 +128,11 @@ fn help_headings_and_arrangement_colors_identify_the_active_editor() {
         }
         if target == Target::Mml {
             // Confirm and cancel already carry their keys on the overlay buttons.
-            assert!(!texts
-                .iter()
-                .any(|t| matches!(t.galley.text(), "Enter" | "Esc")));
+            assert!(
+                !texts
+                    .iter()
+                    .any(|t| matches!(t.galley.text(), "Enter" | "Esc"))
+            );
         }
     }
 }

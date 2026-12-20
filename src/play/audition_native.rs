@@ -4,7 +4,7 @@ use cat_smf_editor::{
     chain::Chain,
     chain_settings::Settings,
     master_effects,
-    score::layer_track::{same_except_bypass, Patch},
+    score::layer_track::{Patch, same_except_bypass},
 };
 
 pub struct Native {
@@ -174,7 +174,7 @@ impl Native {
         plan: &super::automation::OwnerPlan,
     ) -> Result<Vec<super::automation::LayerBindings>, String> {
         use super::automation::{Binding, LayerBindings};
-        use cat_smf_editor::score::automation::{validate_parameter, ParameterSpec};
+        use cat_smf_editor::score::automation::{ParameterSpec, validate_parameter};
         let mut result: Vec<LayerBindings> = Vec::new();
         for curve in &plan.curves {
             let layer = self

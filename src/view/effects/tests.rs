@@ -186,10 +186,12 @@ fn mixer_opens_the_master_chain_whose_edits_reach_conductor_metadata() {
     plain(&mut app, &ctx, egui::Key::Delete);
     plain(&mut app, &ctx, egui::Key::Delete);
     assert!(app.audition.master().effects.is_empty());
-    assert!(!app.loaded.as_ref().unwrap().music.tracks[0]
-        .events
-        .iter()
-        .any(|e| e.status == 0xff && e.meta_type == 0x7f));
+    assert!(
+        !app.loaded.as_ref().unwrap().music.tracks[0]
+            .events
+            .iter()
+            .any(|e| e.status == 0xff && e.meta_type == 0x7f)
+    );
 }
 
 #[test]

@@ -134,10 +134,12 @@ fn direct_save_preserves_payloads_backs_up_and_detects_external_changes() {
     edited.tracks[0].events[5].data[0] = 70;
     document.remember(&path, &edited).unwrap();
     std::fs::write(&path, b"external change").unwrap();
-    assert!(document
-        .save()
-        .unwrap_err()
-        .contains("読み込んだ後に変わった"));
+    assert!(
+        document
+            .save()
+            .unwrap_err()
+            .contains("読み込んだ後に変わった")
+    );
     assert!(document.dirty());
     assert_eq!(std::fs::read(&path).unwrap(), b"external change");
     assert_eq!(std::fs::read_dir(&root).unwrap().count(), 2);

@@ -1,5 +1,5 @@
 use super::*;
-use crate::view::effects::{tests::effect, Target};
+use crate::view::effects::{Target, tests::effect};
 
 #[test]
 fn every_grid_opens_its_whole_chain_and_returns_to_the_same_cursor() {

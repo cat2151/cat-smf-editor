@@ -56,12 +56,13 @@ fn comma_t_c_and_comma_t_a_are_saved_and_t_follows_them_without_asking() {
     // Identical programs go straight to all tracks; the fixture has no player.
     press(&mut app, &ctx, egui::Key::T);
     assert!(!app.player_selection.no_notes_error);
-    assert!(app
-        .player_selection
-        .error
-        .as_deref()
-        .unwrap()
-        .contains("実行ファイル"));
+    assert!(
+        app.player_selection
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("実行ファイル")
+    );
     std::fs::remove_file(&status).unwrap();
     std::fs::remove_dir(&root).unwrap();
 }

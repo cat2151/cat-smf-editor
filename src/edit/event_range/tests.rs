@@ -78,10 +78,12 @@ fn initialization_inherits_only_whole_events_common_to_every_other_track() {
         (e.status, e.meta_type, e.data.as_slice()),
         (0xff, 0x59, &[0xff, 1][..])
     );
-    assert!(m.tracks[0]
-        .events
-        .iter()
-        .all(|e| e.tick == 0 && e.delta == 0));
+    assert!(
+        m.tracks[0]
+            .events
+            .iter()
+            .all(|e| e.tick == 0 && e.delta == 0)
+    );
     for (track, original) in m.tracks.iter().skip(1).zip(before) {
         assert_eq!(track.events.len(), original.len());
         for (e, old) in track.events.iter().zip(original) {

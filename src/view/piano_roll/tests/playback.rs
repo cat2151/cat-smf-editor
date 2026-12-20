@@ -122,7 +122,9 @@ fn click_auditions_the_beat_without_editing_and_focuses_the_clicked_split_track(
     let active = app.playback.active.as_ref().unwrap();
     assert_eq!(active.sources.len(), 3);
     assert!((active.end - 0.5).abs() < 1e-9);
-    assert!(active.sources[1..]
-        .iter()
-        .all(|(_, source)| !source.notes.is_empty()));
+    assert!(
+        active.sources[1..]
+            .iter()
+            .all(|(_, source)| !source.notes.is_empty())
+    );
 }

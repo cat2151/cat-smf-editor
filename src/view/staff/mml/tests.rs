@@ -50,9 +50,11 @@ fn approximate_lengths_group_timing_variations_and_use_only_sibling_notation() {
     for pitch in 0..=127 {
         let notes = [note(0, 73, pitch), note(73, 793, 127 - pitch)];
         let tokens = cell(&notes.iter().collect::<Vec<_>>(), 0, 1920, 480);
-        assert!(text(&tokens)
-            .chars()
-            .all(|c| "lcdefgabr+-. 0123456789".contains(c)));
+        assert!(
+            text(&tokens)
+                .chars()
+                .all(|c| "lcdefgabr+-. 0123456789".contains(c))
+        );
     }
     assert_eq!(
         length(720, 480),
@@ -92,9 +94,10 @@ fn voices_are_rebuilt_per_measure_instead_of_inheriting_old_chords() {
     let voices = split(notes.iter(), 480);
     assert_eq!(voices.len(), 3);
     assert_eq!(voices.iter().map(Vec::len).sum::<usize>(), notes.len());
-    assert!(voices.iter().all(|v| v
-        .windows(2)
-        .all(|w| w[0].end <= w[1].tick || (w[0].tick == w[1].tick && w[0].end == w[1].end))));
+    assert!(voices.iter().all(|v| {
+        v.windows(2)
+            .all(|w| w[0].end <= w[1].tick || (w[0].tick == w[1].tick && w[0].end == w[1].end))
+    }));
     let tracks = vec![notes, vec![note(0, 1920, 48)]];
     let first = rows(&tracks, Some((0, 1920)), 480, &[]);
     let next = rows(&tracks, Some((1920, 3840)), 480, &[]);

@@ -1,7 +1,7 @@
 //! A curve opened while the mixer holds the keys, through the inputs the user has.
 use super::*;
-use crate::view::commands::{owner, Screen};
-use crate::view::dock::{focus, ViewKind};
+use crate::view::commands::{Screen, owner};
+use crate::view::dock::{ViewKind, focus};
 use crate::view::patterns::workspace_tests::{command, context, frame, key};
 use egui::{Key, Modifiers};
 

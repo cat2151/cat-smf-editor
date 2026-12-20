@@ -305,9 +305,10 @@ fn wheel_snaps_velocity_and_respects_numeric_bounds_and_disabled_swing() {
         values::level(&app.loaded.as_ref().unwrap().patches[1], 1).unwrap(),
         0.0
     );
-    assert!(ctx
-        .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("drum-swing", 0usize))))
-        .is_none());
+    assert!(
+        ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("drum-swing", 0usize))))
+            .is_none()
+    );
     assert_eq!(
         app.loaded.as_ref().unwrap().patches[1]
             .drums

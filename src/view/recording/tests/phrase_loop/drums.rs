@@ -161,8 +161,14 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
     let to = length * 5 / 16 + length / 32;
     rewind(&mut a, length - Duration::from_nanos(into as u64) + to);
     let grid = egui::Context::default();
+    let step = |a: &App| {
+        let into = (session(a).clock.elapsed() - start).as_nanos() % length.as_nanos();
+        (into * 16 / length.as_nanos()) as usize
+    };
     let mut framed = None;
+    let mut played = (0, 0);
     for _ in 0..2 {
+        let before = step(&a);
         let _ = crate::egui_frame::headless(grid.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -173,6 +179,7 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
             },
             |c| crate::view::drums::show(&mut a, c),
         ));
+        played = (before, step(&a));
         let cells = grid
             .data(|d| {
                 d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
@@ -191,5 +198,11 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
             });
     }
     assert_eq!(a.patterns.editing.as_ref().map(|e| e.pattern), Some(id));
-    assert_eq!(framed, Some(5));
+    // The clock runs while the frame is drawn, so the step may change on the way.
+    let (before, after) = played;
+    let framed = framed.unwrap();
+    assert!(
+        (framed + 16 - before) % 16 <= (after + 16 - before) % 16,
+        "{framed} is outside {before}..={after}"
+    );
 }

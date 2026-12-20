@@ -92,9 +92,10 @@ fn changed_sources_plugins_and_corrupt_cache_regenerate_without_losing_good_entr
     next.save().unwrap();
     let good = std::fs::read(&path).unwrap();
     std::fs::write(root.join("organ.preset"), b"updated patch: different size").unwrap();
-    assert!(next
-        .resolve(&reference, |_| Err("generation failed".into()))
-        .is_err());
+    assert!(
+        next.resolve(&reference, |_| Err("generation failed".into()))
+            .is_err()
+    );
     assert_eq!(std::fs::read(&path).unwrap(), good);
     assert_eq!(
         next.resolve(&reference, |_| Ok(vec![3])).unwrap().state,

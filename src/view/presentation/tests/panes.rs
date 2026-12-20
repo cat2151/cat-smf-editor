@@ -2,9 +2,9 @@
 //! disables them, and the native windows retreat whichever pane has the focus.
 use super::{FAMILIES, ROOT};
 use crate::app::App;
-use crate::view::commands::{root_owner, Screen};
-use crate::view::dock::{focus, ViewKind};
-use crate::view::palette::tests::windows::{fixture, ALL};
+use crate::view::commands::{Screen, root_owner};
+use crate::view::dock::{ViewKind, focus};
+use crate::view::palette::tests::windows::{ALL, fixture};
 use crate::view::patterns::workspace_tests::{frame, key};
 use eframe::egui::{self, Modifiers, ViewportId};
 

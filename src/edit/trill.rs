@@ -5,7 +5,7 @@ use crate::{
     model::{Event, Music},
     score::{
         audition_timing::TempoMap,
-        note_view::{note_on, NoteView},
+        note_view::{NoteView, note_on},
     },
 };
 use serde::{Deserialize, Serialize};

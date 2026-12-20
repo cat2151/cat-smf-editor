@@ -1,8 +1,8 @@
 use super::{moras, replace};
 use crate::{
-    edit::lyric::{set, text_at, LYRIC},
+    edit::lyric::{LYRIC, set, text_at},
     model::{Event, Music, Track},
-    score::note_view::{note_on, NoteView},
+    score::note_view::{NoteView, note_on},
 };
 
 const MEASURE: (u64, u64) = (1920, 3840);

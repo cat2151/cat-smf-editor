@@ -1,5 +1,5 @@
 use super::*;
-use crate::view::effects::{tests::effect, Target};
+use crate::view::effects::{Target, tests::effect};
 
 fn chain_key(a: &mut App, ctx: &egui::Context, k: Key) {
     let _ = crate::egui_frame::headless(ctx.run_pass(
@@ -29,9 +29,10 @@ fn keyboard_effects_follow_the_playing_container_and_the_instrument_visibility()
             !a.effect_editor.is_open(),
             "same availability as instrument browse"
         );
-        assert!(ctx
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("keyboard-effects")))
-            .is_none());
+        assert!(
+            ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("keyboard-effects")))
+                .is_none()
+        );
         start_loop(&mut a, &ctx);
         // The synthetic effects have no player-generated preset files; create the Loop
         // before attaching them so this UI fixture does not invoke the external player.
@@ -108,7 +109,7 @@ fn keyboard_effects_button_sits_beside_the_sound_and_opens_its_chain() {
 
 #[test]
 fn a_keyboard_pane_yields_its_keys_to_the_chain_and_resumes_playing_after_close() {
-    use crate::view::dock::{focus, ViewKind};
+    use crate::view::dock::{ViewKind, focus};
     let (mut a, track) = container();
     let ctx = egui::Context::default();
     open_key(&mut a, &ctx);

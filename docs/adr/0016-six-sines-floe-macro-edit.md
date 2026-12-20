@@ -8,7 +8,7 @@
 
 Six Sines CLAP（`org.baconpaul.six-sines`）のMacro 1～6と、Floe CLAP（`com.floe-audio.floe`）のMacro 1～4を、Surge XT・Vaporizer2と同じMacro edit・Variation・Macro variation curveの対象にする。保存meta・試聴・確定の経路は0014をそのまま使う。
 
-使用判定・名前・polarity・host parameterとの対応・値域は、playerと共有する`cat-plugin-player/shared/instrument_macros.rs`の`Instrument`にまとめ、editorは`Instrument::of`だけを入口にする。3音源の判定方法はplayer ADR 0039に書いた。editorとplayerで判定を二重に持たないため。
+使用判定・名前・polarity・host parameterとの対応・値域は、playerと共有する`cat-plugin-player/shared/instrument_macros.rs`の`Instrument`にまとめ、editorは`Instrument::of`だけを入口にする。3音源の判定方法はplayer ADR 0039に書いた。editorとplayerで判定を二重に持たないため。共有の`Instrument`に足された音源はeditorでも対象になり、Altitude CLAP（`nakst.Altitude`）のMacro 1～4もこの経路で対象に入る（AIの提案をuserが承認）。
 
 - 動かすparameter: Six Sinesは`Macro N Level`（値域-1～1）、Floeは`Macro N`（0～1）。
 - Six Sinesは常にbipolar（中央0）で表示する。Surge XTと違い、API値もそのまま-1～1である。

@@ -1,16 +1,16 @@
 use crate::app::App;
 use crate::view::{
     note_edit::{
-        tests::{editing, enter, render},
         Field,
+        tests::{editing, enter, render},
     },
     tests::app,
 };
 use cat_smf_editor::edit::lyric::text_at;
 use cat_smf_editor::model::{Event, Music, Track};
 use eframe::egui;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 const SINGER: usize = 1;
 

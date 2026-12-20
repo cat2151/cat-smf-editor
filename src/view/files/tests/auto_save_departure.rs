@@ -72,10 +72,12 @@ fn failed_exit_blocks_close_and_supports_retry_discard_and_resume() {
         let original = std::fs::read(&f.first).unwrap();
         std::fs::write(&f.first, b"external change").unwrap();
         let output = super::clean_close::close_request(&mut f.app, &ctx);
-        assert!(output
-            .viewport_output
-            .values()
-            .any(|v| v.commands.contains(&egui::ViewportCommand::CancelClose)));
+        assert!(
+            output
+                .viewport_output
+                .values()
+                .any(|v| v.commands.contains(&egui::ViewportCommand::CancelClose))
+        );
         assert!(matches!(
             f.app.config.navigation.departure,
             Some(Action::Close)

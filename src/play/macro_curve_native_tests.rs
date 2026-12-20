@@ -73,11 +73,13 @@ fn saved_macro_curve_plays_to_the_end_and_restarts_without_parameter_rejection()
         let Some(owner) = prepared.active.automation.owner(*track) else {
             continue;
         };
-        assert!(!cat_smf_editor::score::macro_curve::read(
-            &app.loaded.as_ref().unwrap().music.tracks[*track]
-        )
-        .unwrap()
-        .is_empty());
+        assert!(
+            !cat_smf_editor::score::macro_curve::read(
+                &app.loaded.as_ref().unwrap().music.tracks[*track]
+            )
+            .unwrap()
+            .is_empty()
+        );
         let mut native = Native::open(48000, patch).unwrap();
         let runtime = RuntimePlan::new(owner, sequence, 0.0, 48000);
         let timeline = Timeline::new(sequence, 0.0, 48000);

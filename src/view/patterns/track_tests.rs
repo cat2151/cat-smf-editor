@@ -20,8 +20,10 @@ fn actual_tracks_keep_order_and_selection_in_both_modes_after_roundtrip() {
                 cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap(),
                 bytes
             );
-            assert!(a.loaded.as_ref().unwrap().track_titles[track]
-                .starts_with(&format!("{} ", track + 1)));
+            assert!(
+                a.loaded.as_ref().unwrap().track_titles[track]
+                    .starts_with(&format!("{} ", track + 1))
+            );
         }
     }
 }

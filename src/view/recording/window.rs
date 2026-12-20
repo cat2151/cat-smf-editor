@@ -2,7 +2,7 @@ use super::*;
 use cat_smf_editor::score::{
     drums,
     note_view::note_name,
-    pattern::recording::{pitches, Mode, Modulation, Pad, Range, Velocity, ROW_KEYS},
+    pattern::recording::{Mode, Modulation, Pad, ROW_KEYS, Range, Velocity, pitches},
 };
 use std::time::Duration;
 

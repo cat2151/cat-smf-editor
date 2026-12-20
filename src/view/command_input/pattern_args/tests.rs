@@ -128,23 +128,25 @@ fn pattern_source_is_silent_in_full_partial_repeat_and_track_delete_is_atomic() 
         assert!(!p.parts.iter().any(|p| p.0 == source));
     }
     crate::play::transport::repeat::start(&mut a, (0, 1920));
-    assert!(!a
-        .playback
-        .pending
-        .as_ref()
-        .unwrap()
-        .parts
-        .iter()
-        .any(|p| p.0 == source));
+    assert!(
+        !a.playback
+            .pending
+            .as_ref()
+            .unwrap()
+            .parts
+            .iter()
+            .any(|p| p.0 == source)
+    );
     // The Song still uses the pattern, so its container cannot go.
     let mut a = crate::view::tests::app(placed);
     let before = bytes(&a);
-    assert!(a
-        .edit_tracks(|m| {
+    assert!(
+        a.edit_tracks(|m| {
             m.tracks.remove(source);
             Ok(())
         })
-        .is_err());
+        .is_err()
+    );
     assert_eq!(bytes(&a), before);
     assert!(!a.undo.available());
     a.edit_tracks(|m| {

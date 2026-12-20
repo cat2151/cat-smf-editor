@@ -4,7 +4,7 @@ use crate::{
     model::{Event, Music},
     score::{
         musical_time::{MeterMap, MusicalTime, Position},
-        note_view::{note_on, NoteView},
+        note_view::{NoteView, note_on},
     },
 };
 use std::borrow::Cow;

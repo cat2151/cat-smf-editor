@@ -100,10 +100,12 @@ mod tests {
         );
         write(&mut restored.tracks[0], 1.0);
         assert_eq!(read(&restored.tracks[0]).unwrap(), 1.0);
-        assert!(restored.tracks[0]
-            .events
-            .iter()
-            .any(|e| e.tick == event.tick && e.status == event.status && e.data == event.data));
+        assert!(
+            restored.tracks[0]
+                .events
+                .iter()
+                .any(|e| e.tick == event.tick && e.status == event.status && e.data == event.data)
+        );
     }
     #[test]
     fn malformed_volume_is_not_silently_accepted() {

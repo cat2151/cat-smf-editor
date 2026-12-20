@@ -4,7 +4,7 @@ use cat_smf_editor::{
     chain_settings::PluginState,
     drum_kit::Kit,
     resident_ipc::Open,
-    score::drum_kit::{kick_pitch, GM_KICK},
+    score::drum_kit::{GM_KICK, kick_pitch},
     score::instrument::{Patch, ResolvedLayer},
 };
 

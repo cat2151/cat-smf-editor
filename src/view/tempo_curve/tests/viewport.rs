@@ -1,7 +1,7 @@
 use super::{circles, edit::click, music, opened_in, squares, with_curve};
 use crate::view::{
     piano_roll::tests::at,
-    tempo_curve::{Axis, Roll, Target, POINT, TEMPO},
+    tempo_curve::{Axis, POINT, Roll, TEMPO, Target},
     tests::app,
 };
 use cat_smf_editor::edit::tempo_curve::{Curve, Point};
@@ -145,9 +145,11 @@ fn full_pitch_range_does_not_change_the_overlay_height_or_tempo_axis() {
     assert_eq!(bars(&wide_output), bars(&output));
     assert_eq!(circles(&wide_output, TEMPO), circles(&output, TEMPO));
     let bottom = wide.tempo_curve.viewport.tempo_rect.unwrap().top();
-    assert!(super::note_rects(&wide_output)
-        .iter()
-        .all(|(rect, _)| rect.bottom() < bottom));
+    assert!(
+        super::note_rects(&wide_output)
+            .iter()
+            .all(|(rect, _)| rect.bottom() < bottom)
+    );
 }
 
 #[test]

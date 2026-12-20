@@ -19,10 +19,12 @@ fn song_candidate_trash_removes_body_and_all_occurrences_in_one_undo() {
     let collection = scene::read(music).unwrap();
     assert_eq!(collection.song.len(), 1);
     assert_eq!(collection.song[0].part, PatternOrScene::Scene(scene));
-    assert!(collection
-        .scenes
-        .iter()
-        .all(|s| s.cells.iter().all(|cell| cell.pattern != second)));
+    assert!(
+        collection
+            .scenes
+            .iter()
+            .all(|s| s.cells.iter().all(|cell| cell.pattern != second))
+    );
     assert_eq!(body(&a, first), first_body);
     assert_eq!(a.patterns.editing.as_ref().unwrap().pattern, first);
     assert_ne!(a.patterns.selected, Some(second));
@@ -130,10 +132,12 @@ fn deleting_the_last_pattern_and_a_stale_candidate_is_atomic() {
         );
     }
     let before = bytes(&a);
-    assert!(Catalog::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .patterns
-        .is_empty());
+    assert!(
+        Catalog::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .patterns
+            .is_empty()
+    );
     a.patterns.workspace.song_cell.choice = Some(PatternOrScene::Pattern(first));
     key(
         &mut a,
@@ -145,8 +149,10 @@ fn deleting_the_last_pattern_and_a_stale_candidate_is_atomic() {
     assert!(a.patterns.workspace.error.is_some());
     assert_eq!(bytes(&a), before);
     key(&mut a, &c, Pane::Song.viewport(), Key::Z, Modifiers::CTRL);
-    assert!(Catalog::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .patterns
-        .contains_key(&second));
+    assert!(
+        Catalog::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .patterns
+            .contains_key(&second)
+    );
 }

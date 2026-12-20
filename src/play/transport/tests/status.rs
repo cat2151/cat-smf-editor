@@ -25,9 +25,11 @@ fn total_ticks_remain_in_raw_view_and_status_but_not_notes_status() {
         assert!(status.contains("00:00.500 / 00:04.000"));
         assert!(status.contains("1|2|  0"));
         assert!(status.contains(" / "));
-        assert!(!texts
-            .iter()
-            .any(|text| matches!(*text, "Follow (f)" | "Mixer (m)" | "Stop (Shift+Space)")));
+        assert!(
+            !texts
+                .iter()
+                .any(|text| matches!(*text, "Follow (f)" | "Mixer (m)" | "Stop (Shift+Space)"))
+        );
         assert_eq!(status.contains(" · Tick "), !note_mode);
     }
 }
@@ -164,10 +166,12 @@ fn stopped_cursor_time_and_position_align_with_playback_and_refresh_after_editin
         app.loaded.as_mut().unwrap().refresh();
         app.generation += 1;
         let updated = render(&mut app, &ctx, None);
-        assert!(status_text(&updated)
-            .galley
-            .text()
-            .contains("00:04.002 / 00:08.000"));
+        assert!(
+            status_text(&updated)
+                .galley
+                .text()
+                .contains("00:04.002 / 00:08.000")
+        );
     }
 }
 
@@ -221,10 +225,12 @@ fn hour_visibility_follows_whole_song_length_and_refreshes_after_editing() {
     let ctx = egui::Context::default();
     render(&mut app, &ctx, None);
     let long = render(&mut app, &ctx, None);
-    assert!(status_text(&long)
-        .galley
-        .text()
-        .contains("00:00:00.000 / 01:02:30.000"));
+    assert!(
+        status_text(&long)
+            .galley
+            .text()
+            .contains("00:00:00.000 / 01:02:30.000")
+    );
     app.loaded.as_mut().unwrap().music.tracks[0]
         .events
         .last_mut()
@@ -232,8 +238,10 @@ fn hour_visibility_follows_whole_song_length_and_refreshes_after_editing() {
         .tick = 3840;
     app.generation += 1;
     let short = render(&mut app, &ctx, None);
-    assert!(status_text(&short)
-        .galley
-        .text()
-        .contains("Stopped 00:00.000 / 00:04.000 · 1|1|  0"));
+    assert!(
+        status_text(&short)
+            .galley
+            .text()
+            .contains("Stopped 00:00.000 / 00:04.000 · 1|1|  0")
+    );
 }

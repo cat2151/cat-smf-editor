@@ -5,7 +5,7 @@ pub(super) mod labels;
 mod playhead;
 mod scrolling;
 use drawing::{
-    cell, measure_in_block, paint_part, part_card, place_beacon, placed_fill, trash, Block,
+    Block, cell, measure_in_block, paint_part, part_card, place_beacon, placed_fill, trash,
 };
 /// A placement being dragged: its row and first measure.
 #[derive(Clone, Copy)]

@@ -131,11 +131,7 @@ pub(super) fn controls(
         ui.horizontal(|ui| {
             let button = |label: String, selected: bool| {
                 let b = egui::Button::new(label).truncate();
-                if selected {
-                    b.stroke(cursor)
-                } else {
-                    b
-                }
+                if selected { b.stroke(cursor) } else { b }
             };
             let db = level(patch, row).unwrap_or(0.0);
             let response = ui

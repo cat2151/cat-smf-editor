@@ -1,6 +1,6 @@
 use super::*;
 use cat_smf_editor::score::{
-    pattern::{operations, Catalog},
+    pattern::{Catalog, operations},
     scene::arrangement::{self as grid, PatternOrScene},
 };
 
@@ -121,9 +121,11 @@ fn unplaced_patterns_start_an_empty_song_instead_of_unrelated_tracks() {
     std::fs::write(&path, smf_io::encode(&music).unwrap()).unwrap();
     let app = boot(root.path(), Some(path));
     assert_eq!(app.playback.last, playback::Mode::Arrangement(None));
-    assert!(app.playback.active.as_ref().is_none_or(|active| active
-        .sources
-        .iter()
-        .all(|(_, sequence)| sequence.notes.is_empty())));
+    assert!(app.playback.active.as_ref().is_none_or(|active| {
+        active
+            .sources
+            .iter()
+            .all(|(_, sequence)| sequence.notes.is_empty())
+    }));
     assert!(app.load_error.is_none(), "{:?}", app.load_error);
 }

@@ -1,6 +1,6 @@
 //! Tempo layers share the note overview's time axis, with an independent song-wide BPM axis.
-use crate::view::tempo_curve::{Axis, Roll, CURVE, TEMPO};
-use cat_smf_editor::edit::reference_tempo::{ranks, Reference};
+use crate::view::tempo_curve::{Axis, CURVE, Roll, TEMPO};
+use cat_smf_editor::edit::reference_tempo::{Reference, ranks};
 use cat_smf_editor::edit::tempo_curve::Curve;
 use eframe::egui::{self, Color32};
 

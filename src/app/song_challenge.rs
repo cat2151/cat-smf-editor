@@ -141,10 +141,12 @@ mod tests {
         let loaded = app.loaded.as_ref().unwrap();
         let patch = &loaded.patches[1];
         assert!(patch.label().ends_with("/DSF/Mind Game.sfz"));
-        assert!(loaded.music.tracks[1]
-            .events
-            .iter()
-            .any(|e| { note_on(e) && e.tick == 0 && e.data[0] == drum_kit::GM_KICK }));
+        assert!(
+            loaded.music.tracks[1]
+                .events
+                .iter()
+                .any(|e| { note_on(e) && e.tick == 0 && e.data[0] == drum_kit::GM_KICK })
+        );
         app.state_cache.save().unwrap();
         let mut reopened = make_app();
         reopened.load_mid_unchecked(loaded.original.clone());

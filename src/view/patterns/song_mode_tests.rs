@@ -135,8 +135,10 @@ fn the_edited_pattern_is_headed_by_its_name_and_its_containers_layers() {
         crate::egui_frame::headless(egui::Context::default().run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| heading(&a, ui, source));
         }));
-    assert!(output
-        .shapes
-        .iter()
-        .any(|s| matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == layers)));
+    assert!(
+        output
+            .shapes
+            .iter()
+            .any(|s| matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == layers))
+    );
 }

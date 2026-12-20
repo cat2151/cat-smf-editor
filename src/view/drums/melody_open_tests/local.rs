@@ -45,9 +45,10 @@ fn current_smf_shows_ordinary_patterns_in_the_placed_grid_after_restart() {
                     egui::CentralPanel::default().show(ui, |ui| pane(&mut a, ui));
                 }));
             }
-            assert!(ctx
-                .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip")))
-                .is_some());
+            assert!(
+                ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip")))
+                    .is_some()
+            );
             checked += 1;
         }
         assert!(

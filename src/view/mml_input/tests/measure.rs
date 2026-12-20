@@ -1,7 +1,7 @@
 use super::*;
 use crate::play::transport;
 use crate::view::palette::tests::{
-    choose, listed, open as open_palette, press, query, worded, WORDING,
+    WORDING, choose, listed, open as open_palette, press, query, worded,
 };
 use cat_smf_editor::model::Event;
 

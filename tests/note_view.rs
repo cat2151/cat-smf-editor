@@ -1,6 +1,6 @@
 use cat_smf_editor::{
     model::Event,
-    score::note_view::{note_name, NoteView},
+    score::note_view::{NoteView, note_name},
 };
 
 fn event(tick: u64, status: u8, note: u8, velocity: u8) -> Event {

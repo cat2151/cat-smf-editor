@@ -1,6 +1,6 @@
 use super::*;
 use crate::view::palette::tests::{app, frame, press};
-use cat_smf_editor::score::pattern::{operations, Catalog};
+use cat_smf_editor::score::pattern::{Catalog, operations};
 fn bytes(a: &App) -> Vec<u8> {
     cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap()
 }
@@ -178,10 +178,12 @@ fn new_rows_appear_only_when_no_container_of_that_kind_is_unused() {
         ..Default::default()
     };
     library::add_container_with(&mut a, Some(patch)).unwrap();
-    assert!(!choices(&a)
-        .unwrap()
-        .iter()
-        .any(|(c, _)| *c == Choice::New(true)));
+    assert!(
+        !choices(&a)
+            .unwrap()
+            .iter()
+            .any(|(c, _)| *c == Choice::New(true))
+    );
 }
 #[test]
 fn palette_new_container_adds_one_without_patterns_beside_empty_ones_and_undoes() {

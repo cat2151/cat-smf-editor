@@ -1,6 +1,6 @@
 //! Horizontal reference segments; dragging changes only their BPM.
 use super::*;
-use cat_smf_editor::edit::reference_tempo::{ranks, Reference as Point};
+use cat_smf_editor::edit::reference_tempo::{Reference as Point, ranks};
 
 pub(super) const MISMATCH: Color32 = crate::view::timeline_minimap::tempos::REFERENCE_MISMATCH;
 

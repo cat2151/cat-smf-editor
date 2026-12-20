@@ -130,10 +130,11 @@ fn keyboard_recording_commit_round_trip_and_single_undo() {
     let b = body::extract(&music.tracks[p.track].events, p.range().unwrap()).unwrap();
     assert_eq!(b.iter().filter(|e| e.status == 0x90).count(), 2);
     assert_eq!(b.iter().filter(|e| e.status == 0x80).count(), 2);
-    assert!(b
-        .iter()
-        .filter(|e| e.status == 0x80)
-        .all(|e| e.tick - p.tick >= 480));
+    assert!(
+        b.iter()
+            .filter(|e| e.status == 0x80)
+            .all(|e| e.tick - p.tick >= 480)
+    );
     assert_eq!(a.patterns.editing.as_ref().unwrap().pattern, id);
     let work = tempfile::tempdir().unwrap();
     let path = work.path().join("recorded.mid");
@@ -266,8 +267,10 @@ fn entry_binding_is_shared_and_text_editors_keep_their_input() {
         );
     }
     for s in [Screen::Mml, Screen::ArrangementInput, Screen::Browser] {
-        assert!(!commands::definitions(&a, s)
-            .iter()
-            .any(|c| c.id == "pattern.record"));
+        assert!(
+            !commands::definitions(&a, s)
+                .iter()
+                .any(|c| c.id == "pattern.record")
+        );
     }
 }

@@ -1,5 +1,5 @@
 //! Vertical UI contracts: no pattern/scene metadata is injected into the fixture.
-use super::workspace::{choices, Pane};
+use super::workspace::{Pane, choices};
 use super::*;
 use cat_smf_editor::score::{
     pattern::Catalog,
@@ -242,10 +242,12 @@ pub(crate) fn verification_song() -> (App, egui::Context, u64, u64, u64) {
     // Clicking the candidate opened it, unbound to any placement.
     let editing = a.patterns.editing.as_ref().expect("candidate opened");
     assert_eq!((editing.pattern, editing.placement), (first, None));
-    assert!(scene::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .song_lanes
-        .is_empty());
+    assert!(
+        scene::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .song_lanes
+            .is_empty()
+    );
     candidate(&mut a, &c, Pane::Song, PatternOrScene::Scene(scene));
     row_cell(&mut a, &c, Pane::Song, 0, 1);
     key(
@@ -297,12 +299,13 @@ fn workspace_vertical_two_patterns_empty_scene_song_play_stop_and_explicit_place
         button(&mut a, &c, p, "transport");
         assert!(a.playback.pending.is_none() && a.playback.active.is_none());
     }
-    assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+    assert!(
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique((
             "workspace-focus",
             Pane::Scene.viewport()
         ))))
-        .unwrap_or(false));
+        .unwrap_or(false)
+    );
     assert_eq!(body(&a, first), first_body);
     assert_eq!(choices(&a, Pane::Scene).len(), 2);
 }

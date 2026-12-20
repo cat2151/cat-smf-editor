@@ -1,5 +1,5 @@
 use super::*;
-use zip::{write::SimpleFileOptions, ZipWriter};
+use zip::{ZipWriter, write::SimpleFileOptions};
 
 fn archive(entries: &[(&str, &[u8])]) -> Vec<u8> {
     let mut writer = ZipWriter::new(std::io::Cursor::new(Vec::new()));
@@ -53,12 +53,14 @@ fn desktop_license_keeps_existing_content_and_reuses_identical_notice() {
     fs::write(&first, b"existing desktop document").unwrap();
     let other = preserve_license(source.path(), desktop.path()).unwrap();
     assert_ne!(first, other);
-    assert!(other
-        .file_name()
-        .unwrap()
-        .to_str()
-        .unwrap()
-        .starts_with("cat-plugin-player-LICENSE-"));
+    assert!(
+        other
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .starts_with("cat-plugin-player-LICENSE-")
+    );
     assert_eq!(fs::read(&first).unwrap(), b"existing desktop document");
     assert_eq!(fs::read(&other).unwrap(), b"player notice");
     assert_eq!(
@@ -117,11 +119,13 @@ fn published_release_is_checked_before_installing() {
         fs::read(temp.path().join("LICENSE")).unwrap(),
         b"editor license"
     );
-    assert!(desktop
-        .path()
-        .join(LICENSE_DIRECTORY)
-        .join(LICENSE_NAME)
-        .is_file());
+    assert!(
+        desktop
+            .path()
+            .join(LICENSE_DIRECTORY)
+            .join(LICENSE_NAME)
+            .is_file()
+    );
     assert_eq!(fs::read_dir(temp.path()).unwrap().count(), 2);
     let output = std::process::Command::new(exe)
         .arg("--help")

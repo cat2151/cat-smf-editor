@@ -124,9 +124,10 @@ fn automation_sample_grid_is_independent_of_callback_fragmentation_and_keeps_fra
         assert_eq!(full, evaluation_points(&runtime, fragment, 12000));
     }
     assert_eq!(runtime.tick(0), runtime.owner.tempo.fractional_tick(0.123));
-    assert!(full
-        .iter()
-        .any(|(_, tick)| f64::from_bits(*tick).fract() != 0.0));
+    assert!(
+        full.iter()
+            .any(|(_, tick)| f64::from_bits(*tick).fract() != 0.0)
+    );
     let curve = &runtime.owner.curves[0];
     assert_ne!(
         curve.value_at(runtime.tick(0)),
@@ -172,37 +173,44 @@ fn automation_missing_target_stops_and_empty_curve_is_inert() {
     e.data = parameter_curve::PREFIX.to_vec();
     e.data.extend(serde_json::to_vec(&c).unwrap());
     let failed = transport::prepare(&app, Mode::AllTracks).unwrap();
-    assert!(failed
-        .active
-        .automation
-        .error
-        .as_ref()
-        .unwrap()
-        .contains("のinstrumentが変わりました"));
+    assert!(
+        failed
+            .active
+            .automation
+            .error
+            .as_ref()
+            .unwrap()
+            .contains("のinstrumentが変わりました")
+    );
     app.playback.pending = Some(failed);
     transport::advance(&mut app);
     assert!(app.playback.active.is_none() && app.playback.pending.is_none());
-    assert!(app
-        .load_error
-        .as_ref()
-        .unwrap()
-        .starts_with(&cat_smf_editor::message::automation("")));
+    assert!(
+        app.load_error
+            .as_ref()
+            .unwrap()
+            .starts_with(&cat_smf_editor::message::automation(""))
+    );
     // Empty curves are inert even when their target is unresolved.
     let loaded = app.loaded.as_mut().unwrap();
     c.points.clear();
     c.controls.clear();
     parameter_curve::write(&mut loaded.music, 1, &c).unwrap();
-    assert!(!transport::prepare(&app, Mode::AllTracks)
-        .unwrap()
-        .active
-        .automation
-        .active());
-    assert!(transport::prepare(&app, Mode::AllTracks)
-        .unwrap()
-        .active
-        .automation
-        .error
-        .is_none());
+    assert!(
+        !transport::prepare(&app, Mode::AllTracks)
+            .unwrap()
+            .active
+            .automation
+            .active()
+    );
+    assert!(
+        transport::prepare(&app, Mode::AllTracks)
+            .unwrap()
+            .active
+            .automation
+            .error
+            .is_none()
+    );
     assert!(!playback::parts(&app, Mode::AllTracks).is_empty());
 }
 
@@ -213,26 +221,30 @@ fn automation_unrelated_owner_is_playable_and_voicevox_or_conflict_is_rejected()
     loaded.music.tracks.push(loaded.music.tracks[1].clone());
     loaded.patches.push(Patch::default());
     loaded.refresh();
-    assert!(transport::prepare(&app, Mode::AllTracks)
-        .unwrap()
-        .active
-        .automation
-        .error
-        .as_ref()
-        .unwrap()
-        .contains("parameter curveが重複しています"));
+    assert!(
+        transport::prepare(&app, Mode::AllTracks)
+            .unwrap()
+            .active
+            .automation
+            .error
+            .as_ref()
+            .unwrap()
+            .contains("parameter curveが重複しています")
+    );
     let mut app = fixture();
     let loaded = app.loaded.as_mut().unwrap();
     cat_smf_editor::voicevox::voice::write(&mut loaded.music.tracks[0], Some(&Default::default()))
         .unwrap();
-    assert!(transport::prepare(&app, Mode::AllTracks)
-        .unwrap()
-        .active
-        .automation
-        .error
-        .as_ref()
-        .unwrap()
-        .contains("VOICEVOX"));
+    assert!(
+        transport::prepare(&app, Mode::AllTracks)
+            .unwrap()
+            .active
+            .automation
+            .error
+            .as_ref()
+            .unwrap()
+            .contains("VOICEVOX")
+    );
     let mut app = fixture();
     let loaded = app.loaded.as_mut().unwrap();
     loaded.music.tracks[0]
@@ -245,12 +257,14 @@ fn automation_unrelated_owner_is_playable_and_voicevox_or_conflict_is_rejected()
     let scope = transport::prepare(&app, Mode::Track).unwrap();
     assert_eq!(scope.parts.iter().map(|p| p.0).collect::<Vec<_>>(), vec![2]);
     assert!(scope.active.automation.error.is_none());
-    assert!(transport::prepare(&app, Mode::AllTracks)
-        .unwrap()
-        .active
-        .automation
-        .error
-        .is_some());
+    assert!(
+        transport::prepare(&app, Mode::AllTracks)
+            .unwrap()
+            .active
+            .automation
+            .error
+            .is_some()
+    );
 }
 
 #[test]

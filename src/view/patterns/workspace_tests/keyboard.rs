@@ -105,20 +105,22 @@ fn workspace_edit_body_returns_to_original_cell_and_rebuilds_shared_occurrences(
     );
     let pitch = body(&a, first)[0];
     let p = crate::play::arrangement::prepare(&a, Some(scene)).unwrap();
-    assert!(p
-        .parts
-        .iter()
-        .any(|p| p.2.notes.iter().any(|n| n.pitch == pitch)));
+    assert!(
+        p.parts
+            .iter()
+            .any(|p| p.2.notes.iter().any(|n| n.pitch == pitch))
+    );
     key(&mut a, &c, root, Key::Escape, Modifiers::NONE);
     assert_eq!(workspace::lane(&a, Pane::Scene), Some(lane));
     assert_eq!(a.patterns.workspace.scene_cell.measure, 1);
     assert_eq!(a.patterns.workspace.return_to, None);
-    assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+    assert!(
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique((
             "workspace-focus",
             Pane::Scene.viewport()
         ))))
-        .unwrap_or(false));
+        .unwrap_or(false)
+    );
     // Shared transport boundary: edits while Song is prepared keep Song scope,
     // sound, global tempo and all occurrences, independent of the root cursor.
     crate::play::arrangement::start(&mut a, None);
@@ -149,14 +151,15 @@ fn workspace_edit_body_returns_to_original_cell_and_rebuilds_shared_occurrences(
         .settings
         .octave = 3;
     crate::play::selection_playback::restore(&mut a, suspended);
-    assert!(a
-        .playback
-        .pending
-        .as_ref()
-        .unwrap()
-        .parts
-        .iter()
-        .all(|p| p.1.layers[0].settings.octave == 3));
+    assert!(
+        a.playback
+            .pending
+            .as_ref()
+            .unwrap()
+            .parts
+            .iter()
+            .all(|p| p.1.layers[0].settings.octave == 3)
+    );
     crate::play::transport::timeline::seek(&mut a, 0, 960);
     assert_eq!(
         a.playback.pending.as_ref().unwrap().active.mode,
@@ -236,18 +239,22 @@ fn multimeasure_block_middle_keyboard_edit_and_delete_resolve_the_placement_id()
         Key::Delete,
         Modifiers::NONE,
     );
-    assert!(scene::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .scenes
-        .iter()
-        .find(|s| s.id == ids.1)
-        .unwrap()
-        .cells
-        .is_empty());
-    assert!(Catalog::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .patterns
-        .contains_key(&ids.0));
+    assert!(
+        scene::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .scenes
+            .iter()
+            .find(|s| s.id == ids.1)
+            .unwrap()
+            .cells
+            .is_empty()
+    );
+    assert!(
+        Catalog::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .patterns
+            .contains_key(&ids.0)
+    );
 }
 #[test]
 fn shift_e_edits_the_chosen_unplaced_part_and_escape_returns_to_song() {

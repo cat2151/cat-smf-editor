@@ -1,6 +1,6 @@
 use super::*;
 use cat_smf_editor::score::pattern::{
-    event, record, recording::capture::TickNote, Definition, Kind, Record,
+    Definition, Kind, Record, event, record, recording::capture::TickNote,
 };
 mod feedback;
 mod playback;

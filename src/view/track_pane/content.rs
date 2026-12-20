@@ -2,9 +2,9 @@
 use crate::view::{pitch_keyboard::note_color, row::Span};
 use cat_smf_editor::{
     model::Event,
-    score::event_content::{decoded, parts, Part},
+    score::event_content::{Part, decoded, parts},
     score::key_signature::KeySignature,
-    score::note_view::{note_name, note_on, NoteView},
+    score::note_view::{NoteView, note_name, note_on},
 };
 use eframe::egui::Color32;
 

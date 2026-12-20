@@ -2,7 +2,7 @@
 use super::*;
 use crate::view::{timeline_minimap, timeline_repeat as repeat, timeline_zoom};
 mod axis;
-pub(super) use axis::{scene_boundaries, Cells, SceneCells};
+pub(super) use axis::{Cells, SceneCells, scene_boundaries};
 
 /// Width of a Song measure at zoom 1, and the narrowest it is drawn.
 pub(super) const CELL: f32 = 90.0;

@@ -1,7 +1,7 @@
 //! Preserve captures when undo restores an older version of the song.
 use super::*;
 use crate::model::Track;
-use crate::score::pattern::{event, PatternRecord, Record, VERSION};
+use crate::score::pattern::{PatternRecord, Record, VERSION, event};
 
 /// Copies every Capture pattern of `from` into `into`, replacing the pattern of the same id.
 /// A container `into` lacks comes along with its track events outside patterns.

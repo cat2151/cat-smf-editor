@@ -2,7 +2,7 @@
 use crate::edit::lyric::text_at;
 use crate::model::{Event, Music};
 use crate::score::audition_timing::TempoMap;
-use crate::score::note_view::{note_on, NoteView};
+use crate::score::note_view::{NoteView, note_on};
 use serde::Serialize;
 
 /// 譜面の 1 frame は 256 / 24000 秒。

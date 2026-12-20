@@ -177,16 +177,20 @@ fn discovery_prefers_override_then_adjacent_then_sibling_release_then_path() {
 
 #[test]
 fn missing_player_has_download_guide_and_explicit_invalid_path_is_not_ignored() {
-    assert!(resolve(
-        Some("X:/missing/player.exe".into()),
-        Path::new("X:/editor/editor.exe"),
-        None
-    )
-    .unwrap_err()
-    .contains("--player"));
-    assert!(resolve(None, Path::new("X:/editor/editor.exe"), None)
+    assert!(
+        resolve(
+            Some("X:/missing/player.exe".into()),
+            Path::new("X:/editor/editor.exe"),
+            None
+        )
         .unwrap_err()
-        .contains("not installed"));
+        .contains("--player")
+    );
+    assert!(
+        resolve(None, Path::new("X:/editor/editor.exe"), None)
+            .unwrap_err()
+            .contains("not installed")
+    );
     assert_eq!(
         DOWNLOAD,
         "https://github.com/cat2151/cat-plugin-player/releases"

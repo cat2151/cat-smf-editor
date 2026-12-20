@@ -1,6 +1,6 @@
 use crate::app::App;
 use crate::view::note_edit::Field;
-use crate::view::row::{beat_color, raw_preview, row, RowStyle};
+use crate::view::row::{RowStyle, beat_color, raw_preview, row};
 use cat_smf_editor::score::display_rows::DisplayRow;
 use cat_smf_editor::score::note_view::note_on;
 use eframe::egui::{self, ScrollArea};

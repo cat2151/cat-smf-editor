@@ -69,13 +69,14 @@ fn workspace_form_invalid_ime_click_cancel_and_stale_target_are_atomic() {
     key(&mut a, &c, song, Key::Enter, Modifiers::NONE);
     assert!(!a.patterns.workspace.input_open());
     assert_eq!(bytes(&a), before);
-    assert!(a
-        .patterns
-        .workspace
-        .error
-        .as_ref()
-        .unwrap()
-        .contains(cat_smf_editor::message::ARRANGEMENT_INPUT_TARGET_CHANGED));
+    assert!(
+        a.patterns
+            .workspace
+            .error
+            .as_ref()
+            .unwrap()
+            .contains(cat_smf_editor::message::ARRANGEMENT_INPUT_TARGET_CHANGED)
+    );
 }
 #[test]
 fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
@@ -119,12 +120,13 @@ fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
     // A text field takes `?` as text.
     text(&mut a, &c, song, "?");
     assert!(!a.help_open);
-    assert!(a
-        .patterns
-        .workspace
-        .selection(Pane::Song)
-        .query
-        .ends_with('?'));
+    assert!(
+        a.patterns
+            .workspace
+            .selection(Pane::Song)
+            .query
+            .ends_with('?')
+    );
     key(&mut a, &c, song, Key::Backspace, Modifiers::NONE);
     key(&mut a, &c, song, Key::E, Modifiers::NONE);
     key(&mut a, &c, song, Key::ArrowLeft, Modifiers::NONE);
@@ -170,13 +172,14 @@ fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
     let scene = Pane::Scene.viewport();
     command(&mut a, &c, scene, "scene.delete");
     assert_eq!(bytes(&a), before);
-    assert!(a
-        .patterns
-        .workspace
-        .error
-        .as_ref()
-        .unwrap()
-        .contains("使用中です"));
+    assert!(
+        a.patterns
+            .workspace
+            .error
+            .as_ref()
+            .unwrap()
+            .contains("使用中です")
+    );
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! MML 入力中の試聴を実 engine で通す。repo root の `.voicevox-engine-path`（git 管理外）に
 //! `run.exe` のパスを1行で書き、`cargo test -- --ignored voicevox` で走らせる。
-use super::flow_tests::{key, new_song, palette, SINGER};
+use super::flow_tests::{SINGER, key, new_song, palette};
 use crate::app::App;
 use crate::play::audio_sequence::{Note, Sequence};
 use crate::play::audition::offline::without_plugins;
@@ -9,7 +9,7 @@ use cat_smf_editor::voicevox::{
     cache,
     client::Client,
     pcm,
-    score::{one_note, LEAD_FRAMES},
+    score::{LEAD_FRAMES, one_note},
 };
 use eframe::egui::{self, Key, Modifiers};
 use std::sync::atomic::AtomicBool;

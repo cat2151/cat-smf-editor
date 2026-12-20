@@ -1,8 +1,8 @@
 use super::*;
 use crate::play::audio_sequence::{Note, Sequence};
 use cat_smf_editor::{host::parameters::AutomationEvent, instrument_layers::Layer};
-use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
+use std::sync::atomic::AtomicUsize;
 use std::time::{Duration, Instant};
 
 /// Holds `gain` while a pitch is down, then halves each call, like a release tail.

@@ -7,7 +7,9 @@ fn presses_sweep_velocity_up_and_down_as_cat_plugin_player() {
         .collect();
     assert_eq!(
         v,
-        [80, 86, 93, 100, 106, 113, 120, 127, 127, 121, 114, 107, 101, 94, 87, 80, 80, 86]
+        [
+            80, 86, 93, 100, 106, 113, 120, 127, 127, 121, 114, 107, 101, 94, 87, 80, 80, 86
+        ]
     );
     assert_eq!(Velocity::Range40To100.of_press(7), 100);
     assert_eq!(Velocity::V100.of_press(5), 100);
@@ -35,9 +37,11 @@ fn changes_match_the_value_at_their_time_and_stay_in_the_span() {
         changes.first(),
         Some(&(ms(1500), m.value(ms(1500)).unwrap()))
     );
-    assert!(changes
-        .iter()
-        .all(|&(at, v)| at < ms(2500) && m.value(at) == Some(v)));
+    assert!(
+        changes
+            .iter()
+            .all(|&(at, v)| at < ms(2500) && m.value(at) == Some(v))
+    );
     // Each value is new: up to 127, then down.
     assert!(changes.windows(2).all(|w| w[0].1 != w[1].1));
     assert!(changes.iter().any(|c| c.1 == 127));
@@ -55,8 +59,10 @@ fn the_sweep_holds_its_first_value_until_it_starts() {
     let m = Modulation::Sweep;
     let changes = m.changes(ms(5000), ms(4000), ms(6000));
     assert_eq!(changes.first(), Some(&(ms(4000), 0)));
-    assert!(changes[1..]
-        .iter()
-        .all(|&(at, v)| at > ms(5000) && m.value(at - ms(5000)) == Some(v)));
+    assert!(
+        changes[1..]
+            .iter()
+            .all(|&(at, v)| at > ms(5000) && m.value(at - ms(5000)) == Some(v))
+    );
     assert_eq!(changes.last().unwrap().1, 63);
 }

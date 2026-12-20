@@ -1,7 +1,7 @@
 use super::{fixtures::Fixture, *};
 use egui::{
-    epaint::Shape,
     PointerButton::{Primary, Secondary},
+    epaint::Shape,
 };
 
 fn markers(f: &Fixture) -> (f32, f32, (u64, u64)) {

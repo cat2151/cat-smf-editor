@@ -62,7 +62,7 @@ pub(super) fn container(ui: &mut egui::Ui, s: &mut Session) {
 mod creation;
 pub(super) use creation::{keys as creation_keys, show as creation};
 mod kit;
-pub(super) use kit::{poll as poll_kit, start as create_kit, KitCreation};
+pub(super) use kit::{KitCreation, poll as poll_kit, start as create_kit};
 
 /// The last press's velocity and the CC1 sent now; a click lists the choices, the modulation's
 /// only until a take is armed.

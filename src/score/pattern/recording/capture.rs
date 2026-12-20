@@ -6,7 +6,7 @@ use crate::message;
 use crate::model::{Event, Music};
 use crate::score::{
     note_view::{note_off, note_on},
-    pattern::{body, Catalog, Kind, Meter},
+    pattern::{Catalog, Kind, Meter, body},
 };
 
 /// Milliseconds from the phrase start.

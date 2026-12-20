@@ -226,9 +226,11 @@ fn generated_off_precedes_following_same_pitch_on_at_region_end() {
         .iter()
         .position(|e| e.tick == 292 && note_on(e) && e.data[0] == 60)
         .unwrap();
-    assert!(events[..i]
-        .iter()
-        .any(|e| e.tick == 292 && note_off(e) && e.data[0] == 60));
+    assert!(
+        events[..i]
+            .iter()
+            .any(|e| e.tick == 292 && note_off(e) && e.data[0] == 60)
+    );
     let view = crate::score::note_view::NoteView::new(events);
     assert_eq!(view.durations[i], Some(58));
 }

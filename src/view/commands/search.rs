@@ -70,7 +70,7 @@ impl Command {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::view::commands::{descriptions::tests::displayed, Screen};
+    use crate::view::commands::{Screen, descriptions::tests::displayed};
 
     fn matches(command: &Command, text: &str) -> bool {
         let mut query = SearchQuery::default();

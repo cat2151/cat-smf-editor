@@ -1,5 +1,5 @@
 use super::*;
-use cat_smf_editor::score::pattern::{body, operations, Catalog};
+use cat_smf_editor::score::pattern::{Catalog, body, operations};
 
 fn pattern_fixture() -> (App, u64, u64) {
     let mut music = fixture().loaded.unwrap().music;

@@ -39,7 +39,7 @@ pub struct App {
     /// The main window's pane holding the keyboard; `None` is the event list.
     pub pane_focus: Option<crate::view::dock::ViewKind>,
     pub pane_collapse: crate::view::dock::collapse::Collapsed,
-    pub pane_tabs: crate::view::dock::tabs::Shown,
+    pub pane_tiles: crate::view::dock::tiles::Trees,
     pub config: crate::store::config::Store,
     pub comma_menu: crate::view::comma_menu::State,
     pub voicevox: crate::view::voicevox::State,
@@ -154,7 +154,7 @@ impl App {
             layout: Default::default(),
             pane_focus: None,
             pane_collapse: Default::default(),
-            pane_tabs: Default::default(),
+            pane_tiles: Default::default(),
             config: Default::default(),
             comma_menu: crate::view::comma_menu::State::default(),
             voicevox: Default::default(),

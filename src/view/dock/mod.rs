@@ -1,11 +1,12 @@
 //! Pane layout: each host (the main window or a dock window) splits into weighted rows and
-//! columns whose leaves each hold one view.
-use eframe::egui::{self, Rect};
+//! columns whose leaves each hold one view. It is drawn as an `egui_tiles` tree (`tiles`) the
+//! mouse can rearrange; `focus::root` reads the rearranged tree back as a `Node`.
 
 pub(crate) mod collapse;
 pub(crate) mod focus;
 pub(crate) mod locate;
 pub(crate) mod tabs;
+pub(crate) mod tiles;
 pub(crate) mod window;
 
 #[cfg(test)]
@@ -84,6 +85,8 @@ pub(crate) enum Host {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Dock {
     pub title: String,
+    /// The file names the window; otherwise its title lists the views it holds.
+    pub named: bool,
     pub placement: crate::store::layout::placement::Placement,
     pub node: Node,
 }
@@ -240,72 +243,4 @@ pub(crate) fn focus_step(
         None => n.checked_sub(1)?,
     };
     order.get(next).copied()
-}
-
-/// Splits `rect` along `axis`, leaving `gap` between neighbours: each `folded` child takes
-/// `fixed`, and the open ones share what is left by their `weights`. With every child folded,
-/// the space after them stays empty.
-pub(crate) fn split_folded(
-    rect: Rect,
-    axis: Axis,
-    weights: &[f32],
-    folded: &[bool],
-    fixed: f32,
-    gap: f32,
-) -> Vec<Rect> {
-    let is_folded = |i: usize| folded.get(i).copied().unwrap_or(false);
-    let folds = (0..weights.len()).filter(|i| is_folded(*i)).count();
-    let total: f32 = (0..weights.len())
-        .filter(|i| !is_folded(*i))
-        .map(|i| weights[i])
-        .sum();
-    let free = (free_length(rect, axis, weights.len(), gap) - fixed * folds as f32).max(0.0);
-    let sizes: Vec<f32> = weights
-        .iter()
-        .enumerate()
-        .map(|(i, w)| {
-            if is_folded(i) {
-                fixed
-            } else {
-                free * w / total
-            }
-        })
-        .collect();
-    place(rect, axis, &sizes, gap)
-}
-
-/// The length along `axis` left for `count` children after the gaps between them.
-fn free_length(rect: Rect, axis: Axis, count: usize, gap: f32) -> f32 {
-    let length = if axis == Axis::Row {
-        rect.width()
-    } else {
-        rect.height()
-    };
-    (length - gap * count.saturating_sub(1) as f32).max(0.0)
-}
-
-/// Lays `sizes` out along `axis` from the start of `rect`, `gap` apart.
-fn place(rect: Rect, axis: Axis, sizes: &[f32], gap: f32) -> Vec<Rect> {
-    let horizontal = axis == Axis::Row;
-    let mut start = 0.0;
-    sizes
-        .iter()
-        .enumerate()
-        .map(|(i, size)| {
-            let size = *size;
-            let from = start + i as f32 * gap;
-            start += size;
-            if horizontal {
-                Rect::from_min_max(
-                    egui::pos2(rect.left() + from, rect.top()),
-                    egui::pos2(rect.left() + from + size, rect.bottom()),
-                )
-            } else {
-                Rect::from_min_max(
-                    egui::pos2(rect.left(), rect.top() + from),
-                    egui::pos2(rect.right(), rect.top() + from + size),
-                )
-            }
-        })
-        .collect()
 }

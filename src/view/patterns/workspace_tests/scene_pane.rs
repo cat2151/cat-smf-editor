@@ -1,7 +1,7 @@
 //! The Scene placed in a pane draws there instead of in a window of its own, with the same keys.
 use super::*;
 use crate::view::commands::Screen;
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::dock::{ViewKind, focus, window};
 
 const ROOT: egui::ViewportId = egui::ViewportId::ROOT;
 
@@ -82,12 +82,13 @@ fn taking_the_scene_out_of_the_layout_brings_its_window_back() {
     frame(&mut a, &c, ROOT, vec![]);
     assert!(opened(&c, Pane::Scene.viewport()));
     assert!(drawn(&c, Pane::Scene));
-    assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+    assert!(
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique((
             "workspace-visible",
             Pane::Scene.viewport()
         ))))
-        .unwrap_or(false));
+        .unwrap_or(false)
+    );
 }
 
 /// Ids are random per run, so parts are compared by name and lanes by row.

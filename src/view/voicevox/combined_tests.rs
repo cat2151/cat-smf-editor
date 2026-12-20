@@ -1,5 +1,5 @@
 use super::measure_lyrics_tests::{
-    assert_looping, lyrics, on_note, owned, singing, tracks, MEASURE,
+    MEASURE, assert_looping, lyrics, on_note, owned, singing, tracks,
 };
 use crate::view::{
     edit_menu::lyric_tests::{settle, wav},

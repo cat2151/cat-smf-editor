@@ -14,9 +14,11 @@ fn lanes_roundtrip_shared_references_overlap_atomicity_and_silence() {
     let scene = create_scene(&mut m, "A", 3, 2).unwrap();
     let c = read(&m).unwrap();
     let lanes = c.scenes[0].lanes.clone();
-    assert!(lanes
-        .iter()
-        .all(|id| !Catalog::read(&m).unwrap().tracks.contains_key(id)));
+    assert!(
+        lanes
+            .iter()
+            .all(|id| !Catalog::read(&m).unwrap().tracks.contains_key(id))
+    );
     place(
         &mut m,
         Some(scene),

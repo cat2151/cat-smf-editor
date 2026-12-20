@@ -1,7 +1,7 @@
 //! The roll placed in a pane of the main window behaves like its own window.
 use super::drag::drag;
 use super::*;
-use crate::view::commands::{owner, Screen};
+use crate::view::commands::{Screen, owner};
 use crate::view::dock::ViewKind;
 use crate::view::timeline_controls::Screen as Timeline;
 

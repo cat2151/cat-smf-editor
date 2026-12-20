@@ -1,7 +1,7 @@
 //! Placed overviews stay visible while keyboard focus moves between workspaces.
 use super::*;
 use crate::view::commands::owner;
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::dock::{ViewKind, focus, window};
 use crate::view::patterns::workspace_tests::{context, frame, key};
 use egui::Modifiers;
 
@@ -69,11 +69,7 @@ fn dock() -> egui::ViewportId {
 
 /// The window receiving the keys typed into the overview.
 fn host(place: Place) -> egui::ViewportId {
-    if place == Place::Dock {
-        dock()
-    } else {
-        ROOT
-    }
+    if place == Place::Dock { dock() } else { ROOT }
 }
 
 fn minimap(kind: Kind) -> egui::Id {

@@ -2,7 +2,7 @@
 use super::*;
 use cat_smf_editor::score::{
     note_view::note_name,
-    pattern::recording::{pitches, Mode, Pad, ROW_KEYS},
+    pattern::recording::{Mode, Pad, ROW_KEYS, pitches},
 };
 
 /// A0 and C8.

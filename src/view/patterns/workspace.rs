@@ -1,6 +1,6 @@
 //! The arrangement windows share a lifetime, but never a selected cell.
 use super::*;
-use crate::view::dock::{locate, ViewKind};
+use crate::view::dock::{ViewKind, locate};
 use cat_smf_editor::message;
 use cat_smf_editor::score::{
     pattern::Catalog,

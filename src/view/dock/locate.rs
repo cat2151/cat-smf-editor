@@ -1,5 +1,5 @@
 //! Which view a window is showing, so that ownership is decided by view rather than by window.
-use super::{focus, window, Host, ViewKind};
+use super::{Host, ViewKind, focus, window};
 use crate::app::App;
 use crate::view::patterns::workspace::Pane;
 use eframe::egui;

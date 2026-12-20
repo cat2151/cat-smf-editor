@@ -66,7 +66,7 @@ fn mx_selects_master_without_changing_track_and_navigation_keeps_track_gains_sep
 
 #[test]
 fn chain_remove_drops_one_effect_slot_until_the_chain_is_empty() {
-    use crate::view::effects::{open, tests::press, Target};
+    use crate::view::effects::{Target, open, tests::press};
     let ctx = egui::Context::default();
     let remove = |app: &mut App, target, slot| {
         open(app, target, slot);

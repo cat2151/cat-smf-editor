@@ -1,6 +1,6 @@
 use crate::{
     app::App,
-    player::selection::{open_mode, Browser},
+    player::selection::{Browser, open_mode},
     store::config::ProgramTarget,
 };
 use cat_smf_editor::{

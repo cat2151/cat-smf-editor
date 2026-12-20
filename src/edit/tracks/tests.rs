@@ -48,9 +48,11 @@ fn normal_track_does_not_inherit_drum_routing_or_its_row_instruments() {
         tracks: vec![source.clone(), source],
     };
     add(&mut music).unwrap();
-    assert!(crate::score::drums::read(&music.tracks[2])
-        .unwrap()
-        .is_none());
+    assert!(
+        crate::score::drums::read(&music.tracks[2])
+            .unwrap()
+            .is_none()
+    );
     assert_eq!(
         crate::instrument_layers::parse(&music.tracks[2])
             .unwrap()
@@ -58,10 +60,12 @@ fn normal_track_does_not_inherit_drum_routing_or_its_row_instruments() {
             .len(),
         1
     );
-    assert!(music.tracks[2]
-        .events
-        .iter()
-        .any(|e| note_on(e) && e.data[0] == 60));
+    assert!(
+        music.tracks[2]
+            .events
+            .iter()
+            .any(|e| note_on(e) && e.data[0] == 60)
+    );
 }
 
 #[test]

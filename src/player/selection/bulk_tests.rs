@@ -41,22 +41,24 @@ fn t_on_conductor_goes_bulk_when_auto_and_errors_when_current() {
     let mut app = app(identical());
     request(&mut app);
     assert!(!app.player_selection.no_notes_error);
-    assert!(app
-        .player_selection
-        .error
-        .as_deref()
-        .unwrap()
-        .contains("実行ファイル"));
+    assert!(
+        app.player_selection
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("実行ファイル")
+    );
     app.player_selection.error = None;
     app.config.program_target = crate::store::config::ProgramTarget::Current;
     request(&mut app);
     assert!(app.player_selection.no_notes_error);
-    assert!(app
-        .player_selection
-        .error
-        .as_deref()
-        .unwrap()
-        .contains("ノートがありません"));
+    assert!(
+        app.player_selection
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("ノートがありません")
+    );
 }
 
 #[test]

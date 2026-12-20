@@ -1,5 +1,5 @@
 //! Visible track or container rows and their shared performance minimap.
-use super::{kind, Kind};
+use super::{Kind, kind};
 use crate::app::App;
 use crate::view::piano_roll::{self, Layout};
 

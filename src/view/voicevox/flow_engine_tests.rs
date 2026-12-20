@@ -1,7 +1,7 @@
 //! 新規SMF からパレットだけで歌わせる流れを、実 engine で通す。repo root の
 //! `.voicevox-engine-path`（git 管理外）に `run.exe` のパスを1行で書き、
 //! `cargo test -- --ignored voicevox` で走らせる。
-use super::flow_tests::{lyrics, new_song, palette, play, DONGURI, SINGER};
+use super::flow_tests::{DONGURI, SINGER, lyrics, new_song, palette, play};
 use crate::play::audition::offline::without_plugins;
 use crate::play::playback::Mode;
 use cat_smf_editor::voicevox::{cache, client::Client, pcm, score::from_track};
@@ -132,9 +132,11 @@ fn voicevox_a_new_song_sung_from_the_palette_renders_the_engine_wav() {
         for k in 0..played * 2 {
             worst = worst.max((out[ons[n] * 2 + k] - wav[piece.start * 2 + k]).abs());
         }
-        assert!(out[(ons[n] + played) * 2..next * 2]
-            .iter()
-            .all(|v| *v == 0.0));
+        assert!(
+            out[(ons[n] + played) * 2..next * 2]
+                .iter()
+                .all(|v| *v == 0.0)
+        );
         silent += next - ons[n] - played;
         cut += piece.len().saturating_sub(next - ons[n]);
     }

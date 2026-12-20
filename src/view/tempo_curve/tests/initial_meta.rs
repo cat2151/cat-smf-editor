@@ -67,9 +67,11 @@ fn opening_writes_nothing_and_the_first_edit_writes_both_and_one_undo_removes_th
 
     edit_once(&mut app, &ctx, &output);
     assert_eq!(app.generation, generation + 1);
-    assert!(tempo_curve::read(&app.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .is_some());
+    assert!(
+        tempo_curve::read(&app.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .is_some()
+    );
     assert_eq!(
         signatures(&app),
         [

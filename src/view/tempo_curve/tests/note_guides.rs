@@ -64,9 +64,11 @@ fn guides_bracket_all_tracks_note_events_with_dim_dashes_and_gray_offs() {
                     let color =
                         egui::Color32::from_rgb(dim(base.r()), dim(base.g()), dim(base.b()));
                     assert!(segments.len() > 2);
-                    assert!(segments
-                        .iter()
-                        .all(|(p, s)| s.color == color && (p[1].y - p[0].y).abs() <= 5.01));
+                    assert!(
+                        segments
+                            .iter()
+                            .all(|(p, s)| s.color == color && (p[1].y - p[0].y).abs() <= 5.01)
+                    );
                 } else {
                     assert_eq!(segments.len(), 1);
                     assert_eq!(segments[0].1.color, super::super::note_guides::OFF_COLOR);

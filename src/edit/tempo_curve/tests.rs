@@ -1,4 +1,4 @@
-use super::{read, regenerate, write, Curve, Point, PREFIX};
+use super::{Curve, PREFIX, Point, read, regenerate, write};
 use crate::{
     model::{Event, Music, Track},
     score::audition_timing::TempoMap,

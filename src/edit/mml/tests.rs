@@ -74,11 +74,13 @@ fn chords_and_tempo_directives_insert_only_notes_and_keep_musical_time() {
             .count()
             >= 9
     );
-    assert!(chords.tracks[0]
-        .events
-        .iter()
-        .filter(|e| note_on(e))
-        .all(|e| e.tick >= 720 && e.status == 0x99));
+    assert!(
+        chords.tracks[0]
+            .events
+            .iter()
+            .filter(|e| note_on(e))
+            .all(|e| e.tick >= 720 && e.status == 0x99)
+    );
 }
 
 #[test]

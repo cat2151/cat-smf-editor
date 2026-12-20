@@ -148,13 +148,16 @@ fn singer_header_uses_character_and_style_without_hiding_effects() {
         assert!(text.contains(&"Hall"));
         if let Some(voice) = voice {
             assert!(text.contains(&voice.label().as_str()), "{text:?}");
-            assert!(!text
-                .iter()
-                .any(|s| s.contains("Organ") || s.contains("Flute")));
+            assert!(
+                !text
+                    .iter()
+                    .any(|s| s.contains("Organ") || s.contains("Flute"))
+            );
         } else {
-            assert!(text
-                .iter()
-                .any(|s| s.contains("Organ") && s.contains("Flute")));
+            assert!(
+                text.iter()
+                    .any(|s| s.contains("Organ") && s.contains("Flute"))
+            );
         }
     }
 }

@@ -1,4 +1,4 @@
-use super::{preparing, tick, App};
+use super::{App, preparing, tick};
 use crate::play::playback::Mode;
 use cat_smf_editor::score::{audition_timing::TempoMap, pattern, scene::arrangement};
 use eframe::egui;
@@ -246,7 +246,7 @@ Shift+Space  演奏停止",
 
 #[cfg(test)]
 mod tests {
-    use super::{clock, stopped_timing, total, App, Mode, TempoMap};
+    use super::{App, Mode, TempoMap, clock, stopped_timing, total};
     use crate::view::patterns::{self, workspace_tests::verification_song};
     use cat_smf_editor::score::{pattern::operations, scene::arrangement};
     use eframe::egui;

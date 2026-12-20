@@ -124,10 +124,12 @@ fn parameter_roundtrip_shape_and_unknown_events_are_preserved() {
         .map(|e| (e.tick, e.status, e.meta_type, &e.data))
         .collect();
     assert_eq!(retained, expected);
-    assert!(!music.tracks[index]
-        .events
-        .iter()
-        .any(|e| matches!(e.status & 0xf0, 0x80 | 0x90)));
+    assert!(
+        !music.tracks[index]
+            .events
+            .iter()
+            .any(|e| matches!(e.status & 0xf0, 0x80 | 0x90))
+    );
     assert_eq!(music.tracks[index].events.last().unwrap().tick, 960);
     let before = bytes(&music);
     assert_eq!(create(&mut music, 0, curve()).unwrap(), index);

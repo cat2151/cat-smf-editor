@@ -203,15 +203,16 @@ fn playback_fixed_values_automation_precedence_and_repeat_draft() {
     )
     .unwrap();
     crate::play::selection_playback::restore(&mut app, prepared);
-    assert!(app
-        .playback
-        .pending
-        .as_ref()
-        .unwrap()
-        .active
-        .automation
-        .owners
-        .is_empty());
+    assert!(
+        app.playback
+            .pending
+            .as_ref()
+            .unwrap()
+            .active
+            .automation
+            .owners
+            .is_empty()
+    );
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! Dock windows: native windows split into panes like the main window. Their layout lives in
 //! `layout.toml`, so closing one does nothing.
-use super::{focus, Node, ViewKind};
+use super::{ViewKind, focus};
 use crate::app::App;
 use crate::view::patterns::workspace::Pane;
 use crate::view::presentation;
@@ -52,9 +52,9 @@ pub(crate) fn show(a: &mut App, ctx: &egui::Context) {
             crate::view::commands::route(a, ctx);
             presentation::layers(a, ctx);
             if embedded {
-                panes(a, ui, index, &dock.node);
+                panes(a, ui, index);
             } else {
-                egui::CentralPanel::default().show(ui, |ui| panes(a, ui, index, &dock.node));
+                egui::CentralPanel::default().show(ui, |ui| panes(a, ui, index));
             }
             for view in &views {
                 finish(a, ctx, *view);
@@ -74,11 +74,11 @@ pub(crate) fn show(a: &mut App, ctx: &egui::Context) {
 }
 
 /// As in the main window, a menu or dialog over the panes leaves them disabled.
-fn panes(a: &mut App, ui: &mut egui::Ui, index: usize, node: &Node) {
+fn panes(a: &mut App, ui: &mut egui::Ui, index: usize) {
     if !presentation::panes_enabled(a, ui.ctx(), super::Host::Dock(index)) {
         ui.disable();
     }
-    crate::view::score_panes::dock(a, ui, node);
+    crate::view::score_panes::dock(a, ui, index);
 }
 
 fn pressed(event: &egui::Event) -> bool {

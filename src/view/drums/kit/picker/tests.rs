@@ -66,9 +66,11 @@ fn opening_preserves_current_note_or_chooses_nearest_available_to_36() {
             a.drum_editor.kit.picker.as_ref().unwrap().selected,
             expected
         );
-        assert!(candidates(&a)
-            .windows(2)
-            .all(|pair| pair[0].note > pair[1].note));
+        assert!(
+            candidates(&a)
+                .windows(2)
+                .all(|pair| pair[0].note > pair[1].note)
+        );
     }
     let mut a = app(vec![Some(90)]);
     a.loaded.as_mut().unwrap().patches[1]

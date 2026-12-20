@@ -30,16 +30,20 @@ fn healthy_external_server_is_never_launched_or_owned() {
 #[test]
 fn failed_launch_is_throttled() {
     let mut server = Server::default();
-    assert!(server
-        .ensure_started(|| false, || Err("missing executable".into()))
-        .is_err());
+    assert!(
+        server
+            .ensure_started(|| false, || Err("missing executable".into()))
+            .is_err()
+    );
     server
         .ensure_started(|| false, || panic!("must not retry each playback tick"))
         .unwrap();
     server.last_start = Some(Instant::now() - Duration::from_secs(6));
-    assert!(server
-        .ensure_started(|| false, || Err("retry".into()))
-        .is_err());
+    assert!(
+        server
+            .ensure_started(|| false, || Err("retry".into()))
+            .is_err()
+    );
 }
 
 #[cfg(windows)]

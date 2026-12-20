@@ -115,7 +115,7 @@ fn meta_contents_are_readable_and_invalid_payloads_are_not_fabricated() {
 
 #[test]
 fn meta_kinds_and_contents_are_separate_parts_and_notes_keep_their_pitch() {
-    use cat_smf_editor::score::event_content::{parts, Part};
+    use cat_smf_editor::score::event_content::{Part, parts};
     assert_eq!(
         parts(&event(0xff, 0x51, &[7, 0xa1, 0x20])),
         [
@@ -358,7 +358,7 @@ fn chord_guide_role_and_chord_are_readable() {
 
 #[test]
 fn pattern_container_and_pattern_read_as_separate_lines_with_the_kind() {
-    use cat_smf_editor::score::pattern::{operations, Catalog};
+    use cat_smf_editor::score::pattern::{Catalog, operations};
     let mut m = cat_smf_editor::edit::tracks::new_song();
     let source = operations::create_source(&mut m).unwrap();
     let id = operations::create(&mut m, source, None).unwrap();

@@ -112,11 +112,7 @@ fn step(at: Duration) -> u128 {
 
 fn sweep(step: u128) -> u8 {
     let phase = (step % 254) as u8;
-    if phase <= 127 {
-        phase
-    } else {
-        254 - phase
-    }
+    if phase <= 127 { phase } else { 254 - phase }
 }
 
 #[cfg(test)]

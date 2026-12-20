@@ -1,13 +1,13 @@
 //! 試聴（カーソル移動・MML 入力・鍵盤・Recent の先頭小節）で、歌う track を歌声の片で鳴らす。
 //! 歌声がまだ無ければ `None` を返し、呼び出し側は track の音色で鳴らす。
-use super::{piece, prerender, take, Take};
+use super::{Take, piece, prerender, take};
 use crate::{app::App, play::audio_sequence::Sequence};
 use cat_smf_editor::{
     model::Music,
     score::{audition_timing::TempoMap, instrument::Patch},
     voicevox::{
         cache, is_singer,
-        score::{self, one_note, FRAMES_PER_SECOND},
+        score::{self, FRAMES_PER_SECOND, one_note},
         voice,
     },
 };

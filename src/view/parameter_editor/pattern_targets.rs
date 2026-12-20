@@ -1,8 +1,8 @@
 //! Revalidate container changes before committing their persisted sound or membership.
 use super::*;
 use cat_smf_editor::score::{
-    automation::{validate_parameter, ParameterSpec},
-    pattern::{automation, Catalog},
+    automation::{ParameterSpec, validate_parameter},
+    pattern::{Catalog, automation},
 };
 pub(crate) fn validate(
     app: &mut App,

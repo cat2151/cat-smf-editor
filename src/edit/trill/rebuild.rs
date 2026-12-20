@@ -1,4 +1,4 @@
-use super::{read, write_start, Pattern, Region};
+use super::{Pattern, Region, read, write_start};
 use crate::{
     edit::{refresh_deltas, tempo_curve::Curve},
     model::{Event, Music},

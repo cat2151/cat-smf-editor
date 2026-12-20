@@ -43,13 +43,15 @@ fn basic_english_finds_help_play_and_quit_without_bypassing_confirmation() {
     assert!(!a.config.navigation.close_approved);
     assert!(a.loaded.is_some());
     open(&mut a, &c);
-    assert!(filter(
-        &a.palette.commands,
-        "quit",
-        &mut a.palette.search,
-        &a.palette.history
-    )
-    .is_empty());
+    assert!(
+        filter(
+            &a.palette.commands,
+            "quit",
+            &mut a.palette.search,
+            &a.palette.history
+        )
+        .is_empty()
+    );
     press(&mut a, &c, Key::Escape);
     press(&mut a, &c, Key::Escape);
     assert!(a.config.navigation.departure.is_none());

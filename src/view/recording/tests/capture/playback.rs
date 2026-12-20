@@ -4,7 +4,7 @@ use crate::view::recording::capture;
 fn interleaved() -> (App, egui::Context) {
     use cat_smf_editor::score::pattern::{
         operations,
-        recording::capture::{append, Note, Phrase},
+        recording::capture::{Note, Phrase, append},
     };
     let mut a = app();
     a.edit_tracks(|m| {
@@ -68,8 +68,10 @@ fn capture_plays_every_number_across_containers_and_stops_after_the_newest() {
         assert_eq!(pitches, vec![59 + sequence as u8]);
         if sequence < 3 {
             advance_after(&mut a, 2.1);
-            assert!(capture::title(&a, session(&a))
-                .ends_with(&format!("#{sequence} to #{} wait 2", sequence + 1)));
+            assert!(
+                capture::title(&a, session(&a))
+                    .ends_with(&format!("#{sequence} to #{} wait 2", sequence + 1))
+            );
             advance_after(&mut a, 3.1);
             assert!(capture::title(&a, session(&a)).ends_with("wait 1"));
             advance_after(&mut a, 4.0);

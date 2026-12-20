@@ -21,10 +21,12 @@ fn song() -> (App, u64) {
     })
     .unwrap();
     library::edit(&mut a, id).unwrap();
-    assert!(!scene::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .song
-        .is_empty());
+    assert!(
+        !scene::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .song
+            .is_empty()
+    );
     arrangement::start(&mut a, None);
     transport::advance(&mut a);
     a.playback.follow = false;
@@ -169,10 +171,12 @@ fn actual_song_keeps_the_selected_pattern_and_local_playhead_in_both_panes() {
             if let Some(first) = &first {
                 let first: &Vec<f32> = first;
                 assert_eq!(markers.len(), first.len());
-                assert!(markers
-                    .iter()
-                    .zip(first)
-                    .all(|(now, before)| (now - before).abs() <= 1.0));
+                assert!(
+                    markers
+                        .iter()
+                        .zip(first)
+                        .all(|(now, before)| (now - before).abs() <= 1.0)
+                );
             } else {
                 first = Some(markers);
             }

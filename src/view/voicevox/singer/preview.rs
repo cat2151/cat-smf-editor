@@ -5,7 +5,7 @@ use cat_smf_editor::voicevox::{cache, score};
 use std::{
     collections::HashSet,
     path::PathBuf,
-    sync::{atomic::AtomicBool, Arc},
+    sync::{Arc, atomic::AtomicBool},
 };
 mod queue;
 use queue::Queue;

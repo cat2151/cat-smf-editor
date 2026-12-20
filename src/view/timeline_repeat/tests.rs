@@ -187,16 +187,18 @@ fn completed_primary_gesture_starts_once_and_ignores_an_outside_origin() {
     assert!(state.is_none());
     assert!(frame(&ctx, &mut state, Some((90, 390)), 0.2, vec![]).is_none());
     let outside = egui::pos2(100.0, 80.0);
-    assert!(frame(
-        &ctx,
-        &mut state,
-        Some((90, 390)),
-        0.3,
-        vec![
-            press(outside, true),
-            egui::Event::PointerMoved(end),
-            press(end, false)
-        ]
-    )
-    .is_none());
+    assert!(
+        frame(
+            &ctx,
+            &mut state,
+            Some((90, 390)),
+            0.3,
+            vec![
+                press(outside, true),
+                egui::Event::PointerMoved(end),
+                press(end, false)
+            ]
+        )
+        .is_none()
+    );
 }

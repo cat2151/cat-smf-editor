@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn pattern_macro_confirm_saves_container_settings_without_rewriting_any_body() {
-    use cat_smf_editor::score::pattern::{body, Catalog};
+    use cat_smf_editor::score::pattern::{Catalog, body};
     fn signature(events: Vec<cat_smf_editor::model::Event>) -> Vec<(u64, u32, u8, u8, Vec<u8>)> {
         events
             .into_iter()

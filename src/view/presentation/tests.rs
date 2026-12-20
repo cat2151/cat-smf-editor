@@ -1,5 +1,5 @@
 use super::*;
-use crate::view::palette::tests::windows::{fixture, ALL};
+use crate::view::palette::tests::windows::{ALL, fixture};
 use crate::view::patterns::workspace_tests::{context, frame, key};
 use egui::{Key, Modifiers, ViewportId};
 const ROOT: ViewportId = ViewportId::ROOT;

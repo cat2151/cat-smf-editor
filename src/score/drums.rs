@@ -15,7 +15,7 @@ pub const NAMES: [&str; 4] = ["Kick", "Snare", "Hi-Hat", "Percussion"];
 mod measure_tests;
 mod measures;
 mod patterns;
-pub use measures::{rebuild, toggle_measure, Measure};
+pub use measures::{Measure, rebuild, toggle_measure};
 pub(crate) use patterns::{pattern_body, rebuild as rebuild_patterns};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

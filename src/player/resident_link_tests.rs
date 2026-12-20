@@ -1,5 +1,5 @@
 use super::*;
-use crate::player::selection::{open, Browser};
+use crate::player::selection::{Browser, open};
 use cat_smf_editor::{
     host::PluginKey,
     model::{Event, Music, Track},
@@ -207,12 +207,13 @@ fn the_player_starts_once_and_later_requests_only_show_a_browser() {
         app.player_selection.resident.is_none()
     });
     assert!(!loading(&app));
-    assert!(app
-        .player_selection
-        .error
-        .as_ref()
-        .unwrap()
-        .contains("closed"));
+    assert!(
+        app.player_selection
+            .error
+            .as_ref()
+            .unwrap()
+            .contains("closed")
+    );
     open(&mut app, Browser::Patch);
     assert_eq!(launched().len(), 2);
     drop(resident_ipc::connect(&launched()[1]));

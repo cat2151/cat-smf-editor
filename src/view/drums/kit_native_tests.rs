@@ -96,11 +96,13 @@ fn installed_kit_offline_save_restore_and_render_actual_notes() {
             &tempo,
             0,
         );
-        assert!(sequence
-            .events
-            .iter()
-            .filter(|e| matches!((e.word >> 20) & 15, 8 | 9))
-            .all(|e| (e.word >> 8) & 127 == u32::from(pitch)));
+        assert!(
+            sequence
+                .events
+                .iter()
+                .filter(|e| matches!((e.word >> 20) & 15, 8 | 9))
+                .all(|e| (e.word >> 8) & 127 == u32::from(pitch))
+        );
         let parts = vec![(track, patch.clone(), sequence)];
         let instruments =
             crate::play::audition::offline::Instruments::open(48000, &parts, &Default::default())

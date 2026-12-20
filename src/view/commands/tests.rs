@@ -47,9 +47,11 @@ fn closed_keys_are_not_direct_and_dialogs_block_reachability() {
     press(&mut a, &c, Key::J, Modifiers::NONE);
     assert!(!a.playback.mixer_open);
     a.config.navigation.departure = Some(crate::view::files::Action::New);
-    assert!(candidates(&a, &c)
-        .iter()
-        .all(|c| c.screen == Screen::Confirm));
+    assert!(
+        candidates(&a, &c)
+            .iter()
+            .all(|c| c.screen == Screen::Confirm)
+    );
     a.config.navigation.departure = None;
     a.help_open = true;
     assert_eq!(owner(&a, &c), Screen::Main);
@@ -78,10 +80,12 @@ fn shared_key_and_palette_use_same_layer_target_and_undo_condition() {
             .settings
             .mute
     );
-    assert!(a.loaded.as_ref().unwrap().patches[0]
-        .layers
-        .iter()
-        .all(|l| !l.settings.mute));
+    assert!(
+        a.loaded.as_ref().unwrap().patches[0]
+            .layers
+            .iter()
+            .all(|l| !l.settings.mute)
+    );
 }
 
 #[test]
@@ -144,9 +148,11 @@ fn owner_definitions_have_unique_bindings_and_dynamic_track_choices() {
             .count(),
         3
     );
-    assert!(!definitions(&a, Screen::Effects)
-        .iter()
-        .any(|c| c.id == "effect.bypass"));
+    assert!(
+        !definitions(&a, Screen::Effects)
+            .iter()
+            .any(|c| c.id == "effect.bypass")
+    );
 }
 fn in_window<R>(
     a: &mut App,
@@ -282,9 +288,11 @@ fn input_windows_offer_only_themselves_and_are_not_left_from_a_pane() {
     let c = egui::Context::default();
     a.mml_input.open = true;
     assert_eq!(owner(&a, &c), Screen::Mml);
-    assert!(candidates(&a, &c)
-        .iter()
-        .all(|x| matches!(x.screen, Screen::Mml | Screen::Global)));
+    assert!(
+        candidates(&a, &c)
+            .iter()
+            .all(|x| matches!(x.screen, Screen::Mml | Screen::Global))
+    );
     crate::view::patterns::edit_tests::add_container(&mut a);
     let song = crate::view::patterns::workspace::Pane::Song.viewport();
     assert!(!in_window(&mut a, &c, song, |a, c| run_id(
@@ -298,7 +306,7 @@ fn input_windows_offer_only_themselves_and_are_not_left_from_a_pane() {
 }
 
 fn song_focused() -> App {
-    use crate::view::dock::{focus, ViewKind};
+    use crate::view::dock::{ViewKind, focus};
     let mut a = crate::view::tests::app(cat_smf_editor::edit::tracks::new_song());
     crate::view::patterns::library::add_container_with(&mut a, None).unwrap();
     a.layout.spec = crate::store::layout::parse(

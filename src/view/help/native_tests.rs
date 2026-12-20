@@ -110,9 +110,10 @@ fn root_dialog_keeps_help_visible_and_owns_its_escape() {
             },
         ));
         assert!(a.help_open);
-        assert!(c
-            .data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique("help-builder")))
-            .is_some());
+        assert!(
+            c.data(|d| d.get_temp::<egui::ViewportBuilder>(egui::Id::unique("help-builder")))
+                .is_some()
+        );
     }
     assert!(a.config.navigation.departure.is_none());
 }

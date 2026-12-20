@@ -50,7 +50,7 @@ pub(crate) fn open(app: &mut App) {
 /// A grid opened by the user's own input takes the keys of the pane it sits in. Undo and other
 /// re-presentations leave them where they are.
 pub(crate) fn take_keys(app: &mut App) {
-    use crate::view::dock::{focus, ViewKind};
+    use crate::view::dock::{ViewKind, focus};
     if is_open(app) && focus::placed(app, ViewKind::StepSequencer) {
         focus::set(app, ViewKind::StepSequencer);
     }
@@ -97,7 +97,7 @@ pub(crate) fn display(app: &mut App) {
     };
     // Floating editors give way to the grid. Placed views keep their panes; `focus::set` hands
     // the keys among them, so an Undo leaves the keys where they are.
-    use crate::view::dock::{focus, ViewKind};
+    use crate::view::dock::{ViewKind, focus};
     let floats = |view| !focus::placed(app, view);
     let (piano, tempo, curve, mixer) = (
         floats(ViewKind::PianoRoll),

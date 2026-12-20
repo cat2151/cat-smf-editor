@@ -1,5 +1,5 @@
 //! The mixer's faders and effect rows, drawn into a floating window or a pane.
-use super::{effect_name, gain_to_db, mixer_effect_name, EFFECT_COLOR};
+use super::{EFFECT_COLOR, effect_name, gain_to_db, mixer_effect_name};
 use crate::app::App;
 use cat_smf_editor::score::layer_track::Patch;
 use eframe::egui;

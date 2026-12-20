@@ -134,8 +134,9 @@ fn both_empty_patterns_highlight_first_beat_until_a_hit_is_entered() {
         super::super::tests::press(&mut a, &c, Key::F);
         c.data_mut(|d| d.remove::<Rect>(egui::Id::unique("drum-beacon")));
         frame(&mut a, &c, 0.0, true);
-        assert!(c
-            .data(|d| d.get_temp::<Rect>(egui::Id::unique("drum-beacon")))
-            .is_none());
+        assert!(
+            c.data(|d| d.get_temp::<Rect>(egui::Id::unique("drum-beacon")))
+                .is_none()
+        );
     }
 }

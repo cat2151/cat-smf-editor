@@ -134,13 +134,14 @@ fn direct(a: &mut App, c: &egui::Context, command: &str, value: &str) {
     press(a, c, Key::Enter);
     // The modal takes focus on the frame after the palette chose the command.
     frame(a, c, vec![]);
-    assert!(a
-        .command_input
-        .insert_event
-        .as_ref()
-        .unwrap()
-        .kind
-        .is_some());
+    assert!(
+        a.command_input
+            .insert_event
+            .as_ref()
+            .unwrap()
+            .kind
+            .is_some()
+    );
     frame(a, c, vec![egui::Event::Text(value.into())]);
     press(a, c, Key::Enter);
 }
@@ -215,10 +216,12 @@ fn keyboard_insertion_is_atomic_undoable_and_suspends_shortcuts() {
             .as_ref()
             .map(|s| (s.kind, &s.query, &s.error))
     );
-    assert!(a.loaded.as_ref().unwrap().music.tracks[0]
-        .events
-        .iter()
-        .any(|e| e.meta_type == 0x59 && e.data == [255, 1]));
+    assert!(
+        a.loaded.as_ref().unwrap().music.tracks[0]
+            .events
+            .iter()
+            .any(|e| e.meta_type == 0x59 && e.data == [255, 1])
+    );
     assert!(!a.playback.open);
     assert!(a.undo.available());
     let events = &a.loaded.as_ref().unwrap().music.tracks[0].events;

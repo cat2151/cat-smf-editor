@@ -2,8 +2,8 @@
 use crate::app::App;
 use crate::play::playback::performance;
 use crate::view::patterns::library;
-use crate::view::piano_roll::{roll, Layout, ROW_HEIGHT};
-use crate::view::tests::unplaced::{singing, CONTAINER};
+use crate::view::piano_roll::{Layout, ROW_HEIGHT, roll};
+use crate::view::tests::unplaced::{CONTAINER, singing};
 
 /// The lyrics the staff writes under the container.
 fn staff(a: &App) -> Vec<(u64, String)> {

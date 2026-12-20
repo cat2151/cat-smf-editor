@@ -5,7 +5,7 @@ use eframe::egui::{self, Key, Modifiers};
 mod basic;
 mod config_files;
 mod execution;
-pub(crate) use execution::{invoke, submit, Execution, Operation, Request};
+pub(crate) use execution::{Execution, Operation, Request, invoke, submit};
 pub(crate) mod descriptions;
 mod menus;
 mod mixer;
@@ -20,7 +20,7 @@ mod boundary;
 mod keybind_tests;
 #[cfg(test)]
 mod tests;
-pub(crate) use ownership::{owner, root_idle, root_owner, Screen};
+pub(crate) use ownership::{Screen, owner, root_idle, root_owner};
 
 type Execute = dyn Fn(&mut App, &egui::Context) -> bool;
 

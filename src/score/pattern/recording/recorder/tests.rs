@@ -2,9 +2,8 @@ use super::*;
 use crate::{
     edit,
     score::pattern::{
-        body,
+        Catalog, body,
         recording::{Key, Mode, Modulation, Velocity},
-        Catalog,
     },
 };
 
@@ -163,9 +162,11 @@ fn empty_laps_and_count_in_presses_are_not_recorded() {
     );
     let mut silent = Recorder::new(480, settings(Range::Loop { measures: 1 })).unwrap();
     silent.start(ms(0));
-    assert!(silent
-        .commit(&mut edit::tracks::new_song(), None, Duration::ZERO)
-        .is_err());
+    assert!(
+        silent
+            .commit(&mut edit::tracks::new_song(), None, Duration::ZERO)
+            .is_err()
+    );
 }
 
 #[test]

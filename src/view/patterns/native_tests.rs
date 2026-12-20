@@ -208,10 +208,12 @@ fn initial_containers_save_restart_and_render_pattern_scene_song() {
                 cat_smf_editor::score::state_cache::Cache::new(Some(work.path().into()));
             restored.load_mid_unchecked(path);
             assert!(restored.load_error.is_none(), "{:?}", restored.load_error);
-            assert!(Catalog::read(&restored.loaded.as_ref().unwrap().music)
-                .unwrap()
-                .sources
-                .is_empty());
+            assert!(
+                Catalog::read(&restored.loaded.as_ref().unwrap().music)
+                    .unwrap()
+                    .sources
+                    .is_empty()
+            );
             let prepared =
                 crate::play::transport::prepare(&restored, crate::play::playback::Mode::AllTracks)
                     .unwrap();

@@ -43,10 +43,11 @@ fn event_list_is_drawn_under_the_dialog_and_on_its_closing_frame() {
     let mut app = new_song();
     let ctx = egui::Context::default();
     let first = frame(&mut app, &ctx, &[]);
-    assert!(first
-        .shapes
-        .iter()
-        .any(|s| { matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == "MBT") }));
+    assert!(
+        first.shapes.iter().any(|s| {
+            matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == "MBT")
+        })
+    );
     assert!(!first.shapes.iter().any(|s| {
         matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == "editスタイルを選んでください")
     }));
@@ -74,10 +75,11 @@ fn event_list_is_drawn_under_the_dialog_and_on_its_closing_frame() {
         .expect("style dialog");
     assert!(tracks < dialog && events < dialog);
     let output = frame(&mut app, &ctx, &[Key::Escape]);
-    assert!(output
-        .shapes
-        .iter()
-        .any(|s| { matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == "MBT") }));
+    assert!(
+        output.shapes.iter().any(|s| {
+            matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == "MBT")
+        })
+    );
 }
 
 #[test]
@@ -108,9 +110,11 @@ fn pattern_choice_does_not_create_a_placeholder_native_window() {
         choose(&mut app, ctx, Style::Pattern)
     }));
     assert!(app.patterns.confirming_creation());
-    assert!(!output
-        .viewport_output
-        .contains_key(&super::super::patterns::workspace::Pane::Song.viewport()));
+    assert!(
+        !output
+            .viewport_output
+            .contains_key(&super::super::patterns::workspace::Pane::Song.viewport())
+    );
 }
 
 fn enter_pattern(app: &mut App, ctx: &egui::Context, palette: bool) {

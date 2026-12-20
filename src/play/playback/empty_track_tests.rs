@@ -1,4 +1,4 @@
-use super::{parts, Mode};
+use super::{Mode, parts};
 use crate::{play::transport, view::tests::app};
 use cat_smf_editor::model::{Event, Music, Track};
 

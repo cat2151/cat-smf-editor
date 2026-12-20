@@ -84,7 +84,7 @@ fn moving_the_placement_moves_the_step_song_playback_frames() {
 #[test]
 fn drum_grid_keyboard_edits_hold_pattern_notes_until_the_next_hit() {
     use crate::view::palette::tests::press;
-    use cat_smf_editor::score::note_view::{note_on, NoteView};
+    use cat_smf_editor::score::note_view::{NoteView, note_on};
     use eframe::egui::Key;
 
     let (mut a, ctx, drum, id) = drum_on_song();

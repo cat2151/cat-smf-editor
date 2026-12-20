@@ -3,8 +3,8 @@ use crate::play::audio_sequence::Sequence;
 use cat_smf_editor::message;
 use cat_smf_editor::score::instrument::Patch;
 use std::sync::{
-    atomic::{AtomicU64, Ordering},
     Arc,
+    atomic::{AtomicU64, Ordering},
 };
 #[path = "audition_mix.rs"]
 mod mix;

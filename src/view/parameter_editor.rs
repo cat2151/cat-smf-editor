@@ -3,7 +3,7 @@ use crate::app::App;
 use cat_smf_editor::message;
 use cat_smf_editor::{
     edit::parameter_curve::{self, Curve, Point, Target, ValueSpace},
-    host::{parameters::Parameter, PluginKey},
+    host::{PluginKey, parameters::Parameter},
     score::instrument::Patch,
 };
 use eframe::egui;

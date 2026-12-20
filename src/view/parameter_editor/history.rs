@@ -1,5 +1,5 @@
 use super::{App, Parameter, PluginKey};
-use crate::view::selection_history::{History, AUTOMATION};
+use crate::view::selection_history::{AUTOMATION, History};
 pub(super) fn identity(plugin: &PluginKey, parameter: &Parameter) -> String {
     serde_json::to_string(&(&plugin.format, &plugin.id, &parameter.stable_id)).unwrap()
 }

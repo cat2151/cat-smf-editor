@@ -3,7 +3,7 @@ use cat_smf_editor::{
     score::{
         key_signature::KeySignatures,
         note_view::note_on,
-        pattern::{body, Catalog, Definition},
+        pattern::{Catalog, Definition, body},
         scene::Scene,
     },
 };

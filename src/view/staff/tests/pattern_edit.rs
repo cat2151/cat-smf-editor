@@ -3,7 +3,7 @@ use super::super::{notation, score};
 use crate::app::App;
 use crate::play::playback::performance as sounding;
 use crate::view::patterns::library;
-use crate::view::tests::unplaced::{fixture, CONTAINER};
+use crate::view::tests::unplaced::{CONTAINER, fixture};
 
 /// `(tick, pitch)` of the notes the staff draws for `track`.
 fn drawn(a: &App, track: usize) -> Vec<(u64, u8)> {

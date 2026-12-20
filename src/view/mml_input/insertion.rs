@@ -1,7 +1,7 @@
 //! Rebuild each preview from the opening snapshot so growth is cancellable.
 use super::{App, Music, State};
 use cat_smf_editor::message;
-use cat_smf_editor::score::pattern::{operations, Catalog};
+use cat_smf_editor::score::pattern::{Catalog, operations};
 
 pub(super) fn inserted(state: &State) -> Result<(Music, u64), String> {
     let mut view = state.base.clone().ok_or(message::NO_SMF_LOADED)?;

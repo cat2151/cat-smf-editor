@@ -82,20 +82,26 @@ fn one_monitor_accepts_all_positions_and_ambiguities_require_a_number() {
         );
     }
     screens.push(screen(2, [0, 0, 1920, 1080], 1.0));
-    assert!(placement(Monitor::Position(Position::Center))
-        .resolve(&screens)
-        .is_err());
+    assert!(
+        placement(Monitor::Position(Position::Center))
+            .resolve(&screens)
+            .is_err()
+    );
     screens[1].bounds = [-1920, 980, 1920, 1080];
     for position in [Position::Left, Position::Right] {
-        assert!(placement(Monitor::Position(position))
-            .resolve(&screens)
-            .is_err());
+        assert!(
+            placement(Monitor::Position(position))
+                .resolve(&screens)
+                .is_err()
+        );
     }
     assert!(placement(Monitor::Number(2)).resolve(&screens).is_ok());
     assert!(placement(Monitor::Number(1)).resolve(&screens).is_err());
-    assert!(placement(Monitor::Position(Position::Left))
-        .resolve(&[])
-        .is_err());
+    assert!(
+        placement(Monitor::Position(Position::Left))
+            .resolve(&[])
+            .is_err()
+    );
 }
 
 #[test]

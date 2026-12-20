@@ -89,11 +89,13 @@ fn curve_replaces_only_conductor_tempo_rows_in_notes_and_raw_maps() {
                     let expected = rect.top() + rect.height() * tick / 13920.0;
                     assert!((point.y - expected).abs() < 0.01);
                 }
-                assert!(output
-                    .shapes
-                    .iter()
-                    .skip(index + 1)
-                    .any(|s| { matches!(&s.shape, egui::Shape::Rect(r) if r.fill == DARK) }));
+                assert!(
+                    output
+                        .shapes
+                        .iter()
+                        .skip(index + 1)
+                        .any(|s| { matches!(&s.shape, egui::Shape::Rect(r) if r.fill == DARK) })
+                );
             }
         }
     }

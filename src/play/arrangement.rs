@@ -12,7 +12,7 @@ use crate::{
 use cat_smf_editor::message;
 use cat_smf_editor::score::{
     audition_timing::TempoMap,
-    note_view::{note_on, NoteView},
+    note_view::{NoteView, note_on},
     pattern::Catalog,
     scene::arrangement,
 };
@@ -283,10 +283,11 @@ mod tests {
             default.2.notes.iter().map(|n| n.start).collect::<Vec<_>>(),
             vec![2.125, 6.125]
         );
-        assert!(p
-            .parts
-            .iter()
-            .all(|p| p.2.notes.iter().all(|n| n.pitch == 67)));
+        assert!(
+            p.parts
+                .iter()
+                .all(|p| p.2.notes.iter().all(|n| n.pitch == 67))
+        );
     }
     #[test]
     fn arrangement_sound_timing_undo_and_rebuild_share_preview() {

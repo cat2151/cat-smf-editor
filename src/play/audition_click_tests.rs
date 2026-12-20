@@ -1,4 +1,4 @@
-use super::super::{mix::Mixer, Command, Part};
+use super::super::{Command, Part, mix::Mixer};
 use super::*;
 use crate::play::layer_render::Render;
 use std::sync::Arc;
@@ -63,9 +63,11 @@ fn clicks_fall_on_each_beat_and_the_count_in_ends_on_the_fifth() {
     let mut mixer = Mixer::new(RATE, 2, 1, None);
     let playing = command(1, Some(click.clone()));
     // Silent until requested.
-    assert!(render(&mut mixer, &mut renders, &playing, 30_000)
-        .iter()
-        .all(|s| *s == 0.0));
+    assert!(
+        render(&mut mixer, &mut renders, &playing, 30_000)
+            .iter()
+            .all(|s| *s == 0.0)
+    );
     assert!(click.origin().is_none());
     click.request(500_000);
     let before = Instant::now();
@@ -108,7 +110,9 @@ fn stopping_the_live_voice_leaves_no_click_and_requests_start_once() {
     assert_eq!(click.origin(), Some(origin));
     // Stopping the key voice replaces its command with one that holds no click.
     let stopped = command(2, None);
-    assert!(render(&mut mixer, &mut renders, &stopped, 22050 * 5)
-        .iter()
-        .all(|s| *s == 0.0));
+    assert!(
+        render(&mut mixer, &mut renders, &stopped, 22050 * 5)
+            .iter()
+            .all(|s| *s == 0.0)
+    );
 }

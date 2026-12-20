@@ -22,9 +22,11 @@ fn blank_drag_creates_a_point_with_feedback_then_commits_once() {
         assert_eq!(app.generation, before);
         let count = if has_curve { 4 } else { 1 };
         assert_eq!(circles(&output, POINT).len(), count);
-        assert!(circles(&output, POINT)
-            .iter()
-            .any(|p| p.0.distance(to) < 1.0));
+        assert!(
+            circles(&output, POINT)
+                .iter()
+                .any(|p| p.0.distance(to) < 1.0)
+        );
         release(&mut app, &ctx, 12.0, to);
         assert_eq!(app.generation, before + 1);
         let curve = tempo_curve::read(&app.loaded.as_ref().unwrap().music)
@@ -83,11 +85,13 @@ fn piano_click_plays_only_the_clicked_beat_across_all_tracks() {
     assert!((active.start_seconds - 1.4).abs() < 1e-9);
     assert!((active.end - 0.4).abs() < 1e-9);
     assert_eq!(active.sources.len(), 3);
-    assert!(active.sources[2]
-        .1
-        .notes
-        .iter()
-        .any(|n| n.pitch == 72 && n.start == 0.0));
+    assert!(
+        active.sources[2]
+            .1
+            .notes
+            .iter()
+            .any(|n| n.pitch == 72 && n.start == 0.0)
+    );
     app.audition.set_test_seconds(0.41);
     at(&mut app, &ctx, 12.0, vec![]);
     assert!(app.playback.active.is_none());

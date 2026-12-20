@@ -1,4 +1,4 @@
-use super::{apply, notes, onsets, Change};
+use super::{Change, apply, notes, onsets};
 use crate::model::{Event, Track};
 
 fn event(tick: u64, status: u8, data: &[u8]) -> Event {

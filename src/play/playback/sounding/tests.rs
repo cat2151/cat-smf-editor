@@ -1,8 +1,8 @@
 //! `performance` borrows what was built with the song, and never draws a stale one.
-use super::{performance, sounding, Mode, EXPANSIONS_BUILT};
+use super::{EXPANSIONS_BUILT, Mode, performance, sounding};
 use crate::app::App;
 use crate::view::patterns::library;
-use crate::view::tests::unplaced::{fixture, CONTAINER};
+use crate::view::tests::unplaced::{CONTAINER, fixture};
 use cat_smf_editor::{
     edit,
     model::{Event, Track},

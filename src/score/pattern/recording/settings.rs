@@ -183,9 +183,5 @@ impl Settings {
 
 fn on_tonic(base: u8, tonic: u8) -> u8 {
     let pitch = base / 12 * 12 + tonic;
-    if pitch > 127 {
-        pitch - 12
-    } else {
-        pitch
-    }
+    if pitch > 127 { pitch - 12 } else { pitch }
 }

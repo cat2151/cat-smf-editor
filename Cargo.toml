@@ -17,6 +17,7 @@ cmrt-patches = { path = "../clap-mml-render-tui/patches" }
 # Builds cmrt's catalog from its portable/ files when absent.
 cmrt-catalog-portable = { path = "../clap-mml-render-tui/catalog-portable" }
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "web_screen_reader", "x11"] }
+egui_tiles = "=0.19.0"
 # eframe's own winit, for the message hook that tells Alt+F4 from the × button.
 winit = "0.30"
 # The editor window's native handle, which owns the companion windows.

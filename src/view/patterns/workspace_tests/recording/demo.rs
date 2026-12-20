@@ -1,7 +1,7 @@
 //! The template's example: the Song and the keyboard share one dock window, the analysis has another.
 use super::*;
-use crate::view::commands::{owner, Screen};
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::commands::{Screen, owner};
+use crate::view::dock::{ViewKind, focus, window};
 use cat_smf_editor::score::pattern::recording::Pad;
 
 const ROOT: egui::ViewportId = egui::ViewportId::ROOT;

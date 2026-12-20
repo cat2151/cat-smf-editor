@@ -83,19 +83,22 @@ fn conductor_renders_all_tracks_colored_and_only_one_measure_in_visible_bottom_p
     assert_eq!(texts[1].galley.job.text, "c1");
     for (text, pitch) in texts.iter().zip([64, 60]) {
         let color = Palette::tinted(crate::view::pitch_keyboard::roll_color(pitch, None));
-        assert!(text
-            .galley
-            .job
-            .sections
-            .iter()
-            .any(|s| s.format.color == color));
+        assert!(
+            text.galley
+                .job
+                .sections
+                .iter()
+                .any(|s| s.format.color == color)
+        );
         assert!(text.pos.y > app.staff.viewport.panel.unwrap().bottom());
         assert!(text.pos.y + text.galley.size().y < 900.0);
-        assert!(output
-            .shapes
-            .iter()
-            .any(|s| matches!(&s.shape, egui::Shape::Text(t)
-            if t.pos == text.pos && s.clip_rect.contains(t.pos + egui::vec2(1.0, 1.0)))));
+        assert!(
+            output
+                .shapes
+                .iter()
+                .any(|s| matches!(&s.shape, egui::Shape::Text(t)
+            if t.pos == text.pos && s.clip_rect.contains(t.pos + egui::vec2(1.0, 1.0))))
+        );
     }
     // Scrolling the score independently does not select or move MML measures.
     app.staff.viewport.pending = Some(egui::vec2(300.0, 30.0));
@@ -184,12 +187,13 @@ fn keyboard_track_and_measure_navigation_updates_colors_and_the_single_measure()
         } else {
             Color32::from_gray(140)
         };
-        assert!(text
-            .galley
-            .job
-            .sections
-            .iter()
-            .all(|s| s.format.color == expected));
+        assert!(
+            text.galley
+                .job
+                .sections
+                .iter()
+                .all(|s| s.format.color == expected)
+        );
     }
     press(&mut app, &ctx, &[(egui::Key::L, egui::Modifiers::NONE)]);
     assert_eq!(crate::play::playback::location(&app).0, 1920);
@@ -217,12 +221,14 @@ fn silent_measure_keeps_other_tracks_gray_and_empty_track_restores_colors() {
     render(&mut app, &ctx);
     let output = render(&mut app, &ctx);
     assert_eq!(mml(&output).len(), 1);
-    assert!(mml(&output)[0]
-        .galley
-        .job
-        .sections
-        .iter()
-        .all(|s| s.format.color == Color32::from_gray(140)));
+    assert!(
+        mml(&output)[0]
+            .galley
+            .job
+            .sections
+            .iter()
+            .all(|s| s.format.color == Color32::from_gray(140))
+    );
     for shape in &output.shapes {
         if let egui::Shape::Text(t) = &shape.shape
             && t.galley.job.text == "track3"
@@ -236,12 +242,14 @@ fn silent_measure_keeps_other_tracks_gray_and_empty_track_restores_colors() {
     app.track = 0;
     let output = render(&mut app, &ctx);
     let expected = Palette::tinted(crate::view::pitch_keyboard::roll_color(64, None));
-    assert!(mml(&output)[0]
-        .galley
-        .job
-        .sections
-        .iter()
-        .all(|s| s.format.color == expected));
+    assert!(
+        mml(&output)[0]
+            .galley
+            .job
+            .sections
+            .iter()
+            .all(|s| s.format.color == expected)
+    );
 }
 
 #[test]

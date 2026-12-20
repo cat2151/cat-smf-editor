@@ -32,10 +32,12 @@ fn round_trip_routes_without_changing_gm_notes_or_other_metadata() {
         .map(|e| (e.status, e.data[0]))
         .collect();
     assert_eq!(pitches, NOTES.map(|p| (0x99, p)));
-    assert!(restored.tracks[0]
-        .events
-        .iter()
-        .any(|e| e.meta_type == 3 && e.data == b"Drums"));
+    assert!(
+        restored.tracks[0]
+            .events
+            .iter()
+            .any(|e| e.meta_type == 3 && e.data == b"Drums")
+    );
     for (i, row) in settings.rows.iter().enumerate() {
         for note in 0..128 {
             assert_eq!(

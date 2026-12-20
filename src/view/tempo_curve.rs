@@ -2,7 +2,7 @@
 use crate::view::timeline_follow::Follow;
 use crate::{
     app::{App, Loaded},
-    view::piano_roll::{draw_beats, layout_of, Layout, PX_PER_QUARTER},
+    view::piano_roll::{Layout, PX_PER_QUARTER, draw_beats, layout_of},
 };
 use cat_smf_editor::edit::tempo_curve::{self, Curve};
 use eframe::egui::{self, Color32};

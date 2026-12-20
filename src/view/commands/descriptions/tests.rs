@@ -373,10 +373,12 @@ fn release_without_external_file_uses_bundled_prose_for_search_and_display() {
     assert!(commands[0].matches_query(&search));
     std::fs::write(&path, "broken").unwrap();
     catalog.reload(&mut error);
-    assert!(error
-        .as_ref()
-        .unwrap()
-        .contains(&path.display().to_string()));
+    assert!(
+        error
+            .as_ref()
+            .unwrap()
+            .contains(&path.display().to_string())
+    );
     assert_eq!(catalog.entries, bundled());
     std::fs::remove_file(&path).unwrap();
     catalog.reload(&mut error);

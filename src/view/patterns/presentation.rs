@@ -32,7 +32,7 @@ pub fn label(ui: &mut egui::Ui, name: &str) {
 }
 /// Hands the keys to the main window's event list.
 pub fn focus_root(a: &mut App, ctx: &egui::Context) {
-    use crate::view::dock::{focus, ViewKind};
+    use crate::view::dock::{ViewKind, focus};
     if matches!(focus::focused(a), ViewKind::Song | ViewKind::Scene) {
         focus::set(a, ViewKind::EventList);
     }

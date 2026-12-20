@@ -5,11 +5,11 @@ use cat_smf_editor::{
     patch_roots::Roots,
 };
 use cmrt_patches::{
-    pitch_tracking::{
-        pitched_percussion_indices, PitchTrackingTable, TrackingCandidate, PITCH_TRACKING_FILE,
-        PITCH_TRACKING_URL,
-    },
     DrumPatchRole, PatchRoleIndex, PatchRoleInput,
+    pitch_tracking::{
+        PITCH_TRACKING_FILE, PITCH_TRACKING_URL, PitchTrackingTable, TrackingCandidate,
+        pitched_percussion_indices,
+    },
 };
 
 #[derive(serde::Deserialize)]

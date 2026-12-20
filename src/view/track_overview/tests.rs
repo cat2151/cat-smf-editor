@@ -150,9 +150,11 @@ fn the_go_menu_has_no_overview_entry() {
     let (mut app, ctx) = opened();
     press(&mut app, &ctx, &[egui::Key::Escape, egui::Key::G]);
     assert_eq!(commands::owner(&app, &ctx), Screen::Go);
-    assert!(!commands::definitions(&app, Screen::Go)
-        .iter()
-        .any(|c| c.name == "Track Overview"));
+    assert!(
+        !commands::definitions(&app, Screen::Go)
+            .iter()
+            .any(|c| c.name == "Track Overview")
+    );
     press(&mut app, &ctx, &[egui::Key::M]);
     assert!(!app.track_overview.open);
 }

@@ -161,10 +161,12 @@ fn simultaneous_chord_is_drawn_once_on_trailing_cc_row_with_selection() {
     );
     assert!(output.shapes.iter().any(|s| matches!(&s.shape, egui::epaint::Shape::Rect(key) if key.stroke.color == egui::Color32::from_rgb(0x27, 0x28, 0x22) && key.stroke.width == 2.0)));
     // Only the score in the right column draws circles, for its clefs.
-    assert!(output
-        .shapes
-        .iter()
-        .all(|s| !matches!(&s.shape, egui::epaint::Shape::Circle(c) if c.center.x < 1000.0)));
+    assert!(
+        output
+            .shapes
+            .iter()
+            .all(|s| !matches!(&s.shape, egui::epaint::Shape::Circle(c) if c.center.x < 1000.0))
+    );
     assert!((keys[0].rect.center().y - keys[1].rect.center().y).abs() < 0.1);
     assert!(keys[2].rect.center().y > keys[1].rect.center().y);
     let cc = output
@@ -315,9 +317,11 @@ fn keyboard_is_drawn_behind_the_note_cells_with_solid_black_keys() {
         })
         .unwrap();
     // Starts at the row's left edge under the cells, painted before their text.
-    assert!(behind
-        .iter()
-        .all(|k| k.left() >= mbt - 20.0 && k.left() < mbt + 500.0));
+    assert!(
+        behind
+            .iter()
+            .all(|k| k.left() >= mbt - 20.0 && k.left() < mbt + 500.0)
+    );
     let first_key = output
         .shapes
         .iter()

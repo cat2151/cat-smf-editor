@@ -127,9 +127,11 @@ fn song_loop_laps_become_candidates_and_the_last_take_is_chosen() {
     let first = created.into_iter().find(|&p| p != last).unwrap();
     assert_eq!(body(&a, first), vec![60]);
     let catalog = Catalog::read(&a.loaded.as_ref().unwrap().music).unwrap();
-    assert!([first, last]
-        .iter()
-        .all(|p| catalog.patterns[p].meters.len() == 1));
+    assert!(
+        [first, last]
+            .iter()
+            .all(|p| catalog.patterns[p].meters.len() == 1)
+    );
     // Recording at 90 BPM must not override the conductor used for later auditions.
     assert_eq!(super::super::timing::bpm(&a), 120.0);
 }
@@ -236,9 +238,10 @@ fn the_editor_windows_stay_usable_while_the_keyboard_is_open() {
     // Shift+R again brings the open keyboard forward instead of a second one.
     c.data_mut(|d| d.remove::<bool>(egui::Id::unique(("workspace-focus", keyboard))));
     key(&mut a, &c, song, Key::R, Modifiers::SHIFT);
-    assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", keyboard))))
-        .unwrap_or(false));
+    assert!(
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-focus", keyboard))))
+            .unwrap_or(false)
+    );
     // The editor edits while the keyboard is open.
     focus(&c, egui::ViewportId::ROOT);
     key(&mut a, &c, egui::ViewportId::ROOT, Key::I, Modifiers::NONE);

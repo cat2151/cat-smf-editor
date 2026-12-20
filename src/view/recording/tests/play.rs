@@ -1,5 +1,5 @@
 use super::*;
-use cat_smf_editor::score::pattern::recording::{pitches, Pad};
+use cat_smf_editor::score::pattern::recording::{Pad, pitches};
 
 /// A key event as the measured Japanese keyboard delivers it.
 fn jis(key: Key, physical: Option<Key>, pressed: bool) -> egui::Event {

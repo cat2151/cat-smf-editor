@@ -88,9 +88,11 @@ fn container_solo_survives_track_reordering_by_identity() {
     // Track replacement deliberately stops transport; resuming must rebind the saved IDs.
     crate::play::transport::timeline::resume(&mut a, saved);
     assert_eq!(playing_tracks(&a), vec![1]);
-    assert!(a.playback.pending.as_ref().unwrap().parts.iter().all(|p| p
-        .2
-        .notes
-        .iter()
-        .all(|n| n.pitch == 67)));
+    assert!(
+        a.playback.pending.as_ref().unwrap().parts.iter().all(|p| p
+            .2
+            .notes
+            .iter()
+            .all(|n| n.pitch == 67))
+    );
 }

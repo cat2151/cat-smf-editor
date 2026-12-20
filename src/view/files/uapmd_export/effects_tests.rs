@@ -120,9 +120,11 @@ fn layers_merge_before_track_effects_and_master_keeps_its_own_chain() {
         assert!(connections.contains(&(source.into(), "effect:0".into())));
     }
     assert!(connections.contains(&("effect:0".into(), "effect:2".into())));
-    assert!(!connections
-        .iter()
-        .any(|(a, b)| a == "effect:1" || b == "effect:1"));
+    assert!(
+        !connections
+            .iter()
+            .any(|(a, b)| a == "effect:1" || b == "effect:1")
+    );
     assert_eq!(contents(archive.clone(), "plugin_states/1-fx-1.state"), [1]);
     let master = json(&archive, "graphs/master.json");
     assert_eq!(

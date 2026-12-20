@@ -1,6 +1,6 @@
 use crate::app::App;
-use crate::view::commands::{owner, Screen};
-use crate::view::dock::{locate::view_at, ViewKind};
+use crate::view::commands::{Screen, owner};
+use crate::view::dock::{ViewKind, locate::view_at};
 use eframe::egui;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

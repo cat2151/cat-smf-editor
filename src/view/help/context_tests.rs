@@ -1,5 +1,5 @@
-use super::context::{observe, Target};
-use crate::view::commands::{owner, Screen};
+use super::context::{Target, observe};
+use crate::view::commands::{Screen, owner};
 use eframe::egui::{self, Key, Modifiers};
 
 fn app() -> crate::app::App {

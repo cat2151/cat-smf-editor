@@ -1,6 +1,7 @@
 //! Every view, alone in a dock window, draws there, takes the keys typed into it and hides
 //! behind the palette.
 use super::*;
+use crate::view::dock::Node;
 use crate::view::patterns::workspace::{self, Pane};
 use crate::view::patterns::workspace_tests::verification_song;
 

@@ -185,11 +185,13 @@ fn step_notes_off_grid_notes_show_marked_and_snap_only_their_end() {
     assert_eq!(&row(&m, 1, C4)[..4], off);
     grow(&mut m, 1, 2, u64::MAX);
     assert_eq!(spans(&m, C4), [(130, 3 * STEP, 90)]);
-    assert!(m.tracks[1]
-        .events
-        .iter()
-        .filter(|e| e.data.first() == Some(&C4))
-        .all(|e| e.status & 15 == 3));
+    assert!(
+        m.tracks[1]
+            .events
+            .iter()
+            .filter(|e| e.data.first() == Some(&C4))
+            .all(|e| e.status & 15 == 3)
+    );
     shrink(&mut m, 1, 2);
     assert_eq!(spans(&m, C4), [(130, 2 * STEP, 90)]);
     // The start stays off the grid, so the note keeps the off-grid mark.

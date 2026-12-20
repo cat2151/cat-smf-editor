@@ -4,7 +4,7 @@ use super::lyric;
 use crate::message;
 use crate::{
     model::{Event, Music, Track},
-    score::note_view::{note_on, NoteView},
+    score::note_view::{NoteView, note_on},
 };
 
 use voicevox_voices::phrase::moras;

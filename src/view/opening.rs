@@ -1,6 +1,6 @@
 //! Interactive song loading advances only after its previous progress was presented.
 use crate::{
-    app::{sound, App},
+    app::{App, sound},
     play::audition::opening::Preparation,
     store::saved::Document,
 };

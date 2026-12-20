@@ -1,5 +1,5 @@
 //! Keyboard recording, committed as ordinary pattern note events.
-use super::{operations, Meter};
+use super::{Meter, operations};
 use crate::message;
 use crate::model::{Event, Music};
 use operations::fill;
@@ -12,7 +12,7 @@ mod quantize;
 mod recorder;
 mod settings;
 pub use expression::{Modulation, Velocity};
-pub use pitches::{pitches, Pad, ROW_KEYS};
+pub use pitches::{Pad, ROW_KEYS, pitches};
 pub use recorder::Recorder;
 pub use settings::{Key, Mode, Range, Scale, Settings, Voicing};
 

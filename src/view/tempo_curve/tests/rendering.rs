@@ -45,9 +45,11 @@ fn the_curve_its_tempo_events_and_its_points_are_drawn() {
     assert!(points.iter().all(|&(_, r, filled)| filled && r == 5.0));
     let controls = squares(&output, CONTROL);
     assert_eq!(controls.len(), 2);
-    assert!(controls
-        .iter()
-        .all(|&(r, filled)| filled && r.width() == 8.0 && r.height() == 8.0));
+    assert!(
+        controls
+            .iter()
+            .all(|&(r, filled)| filled && r.width() == 8.0 && r.height() == 8.0)
+    );
     // The curve passes through each tempo point.
     for &(center, _, _) in &points {
         let nearest = line
@@ -93,9 +95,11 @@ fn tempos_and_references_pin_to_both_edges_with_direction_marks() {
             .filter(|p| p.len() == 3 && (p[0].x - p[1].x).abs() == 4.0)
             .collect();
         assert!(!marks.is_empty(), "missing edge markers for {color:?}");
-        assert!(marks
-            .iter()
-            .all(|p| p.iter().all(|p| panel.y_range().contains(p.y))));
+        assert!(
+            marks
+                .iter()
+                .all(|p| p.iter().all(|p| panel.y_range().contains(p.y)))
+        );
     }
     let marks = paths(&output, POINT);
     assert!(marks.iter().any(|p| p.len() == 3 && p[1].y < p[0].y));

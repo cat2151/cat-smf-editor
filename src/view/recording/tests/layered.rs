@@ -178,8 +178,10 @@ fn to_song_puts_every_repeating_loop_on_its_own_lane_at_the_first_bar() {
     assert!(matches!(looper(&a, 0), Looper::Off));
     assert!(matches!(looper(&a, 1), Looper::Off));
     a.undo_music().unwrap();
-    assert!(scene::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .song
-        .is_empty());
+    assert!(
+        scene::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .song
+            .is_empty()
+    );
 }

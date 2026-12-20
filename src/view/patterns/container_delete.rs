@@ -85,10 +85,12 @@ mod tests {
             .find(|c| c.id == "container.delete-track")
             .unwrap();
         assert!(crate::view::commands::execute(&mut a, &ctx, &command));
-        assert!(!Catalog::read(&a.loaded.as_ref().unwrap().music)
-            .unwrap()
-            .tracks
-            .contains_key(&id));
+        assert!(
+            !Catalog::read(&a.loaded.as_ref().unwrap().music)
+                .unwrap()
+                .tracks
+                .contains_key(&id)
+        );
         a.undo_music().unwrap();
         assert_eq!(
             cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap(),

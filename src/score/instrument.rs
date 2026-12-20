@@ -1,5 +1,5 @@
 //! Layer-aware runtime settings and the reference-only SMF boundary.
-pub use super::layer_track::{write, Patch, ResolvedLayer};
+pub use super::layer_track::{Patch, ResolvedLayer, write};
 pub fn read(
     track: &crate::model::Track,
     roots: &mut dyn crate::patch_roots::Roots,

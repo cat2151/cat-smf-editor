@@ -2,8 +2,8 @@
 //! request, then only asked to show a browser. Dropping the link closes the
 //! pipes, which ends the player.
 use crate::app::App;
-use crate::player::resident::{answer, Target};
-use crate::player::selection::{resolve, Browser};
+use crate::player::resident::{Target, answer};
+use crate::player::selection::{Browser, resolve};
 use cat_smf_editor::message;
 use cat_smf_editor::patch_identity::PatchIdentity;
 use cat_smf_editor::resident_ipc::{self, Listener, Open, Selected, Sender, ToEditor, ToPlayer};
@@ -13,8 +13,9 @@ use std::{
     path::Path,
     process::{Child, Command, Stdio},
     sync::{
+        Arc, Mutex,
         atomic::{AtomicU64, Ordering},
-        mpsc, Arc, Mutex,
+        mpsc,
     },
     time::{Duration, Instant},
 };

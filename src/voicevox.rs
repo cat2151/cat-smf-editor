@@ -17,4 +17,4 @@ mod voices_engine_tests;
 pub const QUERY_SPEAKER: u32 = 6000;
 
 pub mod voice;
-pub use voice::{is_singer, make_singer, Voice};
+pub use voice::{Voice, is_singer, make_singer};

@@ -2,7 +2,7 @@
 use super::Sequence;
 use cat_smf_editor::score::{
     audition_timing::TempoMap,
-    drums::{Settings, NOTES},
+    drums::{NOTES, Settings},
 };
 
 impl Sequence {

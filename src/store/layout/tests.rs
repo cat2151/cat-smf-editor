@@ -112,6 +112,7 @@ column = [
         spec.docks,
         vec![Dock {
             title: "Sub 1".into(),
+            named: true,
             placement: crate::store::layout::placement::Placement::Desktop([
                 1920.0, 0.0, 1600.0, 900.0
             ]),

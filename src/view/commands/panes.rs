@@ -1,6 +1,6 @@
 //! Moving the keyboard between the panes of a window and between tabs, and folding panes.
 use super::*;
-use crate::view::dock::{collapse, focus, tabs, Node};
+use crate::view::dock::{Node, collapse, focus, tabs};
 
 pub(super) fn collect(a: &App, s: Screen, out: &mut Vec<Command>) {
     if s == Screen::Score {

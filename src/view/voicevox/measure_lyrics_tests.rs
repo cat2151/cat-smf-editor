@@ -2,10 +2,10 @@ use crate::app::App;
 use crate::play::transport;
 use crate::view::{
     edit_menu::lyric_tests::{settle, wav},
-    palette::tests::{choose, frame, listed, open, press, query, worded, WORDING},
+    palette::tests::{WORDING, choose, frame, listed, open, press, query, worded},
     tests::app,
 };
-use cat_smf_editor::edit::lyric::{set, LYRIC};
+use cat_smf_editor::edit::lyric::{LYRIC, set};
 use cat_smf_editor::model::{Event, Music, Track};
 use cat_smf_editor::score::note_view::note_on;
 use eframe::egui::{self, Key};

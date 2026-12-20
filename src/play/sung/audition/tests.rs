@@ -1,4 +1,4 @@
-use super::super::tests::{app_at, donguri, fake, faked, RATE, SINGER};
+use super::super::tests::{RATE, SINGER, app_at, donguri, fake, faked};
 use super::*;
 use crate::play::layer_render::{Effect, Instrument, Render};
 use cat_smf_editor::score::note_view::note_on;

@@ -78,11 +78,12 @@ fn native_axis_bars_share_tempo_navigation_without_editing() {
     assert!(app.parameter_editor.viewport.time_zoom() > time_zoom);
     assert_eq!(app.parameter_editor.viewport.axis, Some(axis));
     frame(&mut app, &ctx, vec![]);
-    assert!(app
-        .parameter_editor
-        .labels
-        .iter()
-        .all(|(v, _)| *v >= axis.low && *v <= axis.high));
+    assert!(
+        app.parameter_editor
+            .labels
+            .iter()
+            .all(|(v, _)| *v >= axis.low && *v <= axis.high)
+    );
     assert_eq!(current(&app).unwrap(), c);
     assert_eq!(app.generation, generation);
 }

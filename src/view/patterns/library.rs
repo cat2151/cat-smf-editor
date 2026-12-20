@@ -1,7 +1,7 @@
 //! Independent pattern editing uses the ordinary note tools without a song placement.
 use super::*;
 use cat_smf_editor::message;
-use cat_smf_editor::score::pattern::{operations, Catalog};
+use cat_smf_editor::score::pattern::{Catalog, operations};
 
 /// With several containers the target is chosen each time, starting from the current one.
 pub fn add(a: &mut App, ctx: &eframe::egui::Context) {

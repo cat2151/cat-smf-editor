@@ -298,11 +298,7 @@ fn render_part<R: Instrument, E: Effect>(
                     &mut state.durations,
                     origin,
                 );
-                if fresh {
-                    1
-                } else {
-                    changed
-                }
+                if fresh { 1 } else { changed }
             } else {
                 state.velocities = part.velocities;
                 state.durations = part.durations;

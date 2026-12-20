@@ -13,10 +13,12 @@ fn a_late_kit_result_cannot_add_a_container_to_another_song() {
         result: rx,
     });
     frame(&mut a, &ctx, vec![], true);
-    assert!(Catalog::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .sources
-        .is_empty());
+    assert!(
+        Catalog::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .sources
+            .is_empty()
+    );
     assert!(session(&a).kit_creation.is_none());
     assert!(!a.undo.available());
 }
@@ -86,12 +88,13 @@ fn installed_default_kit_creation_and_disk_cache_restore() {
     let track = *c.sources.iter().next().unwrap();
     let original = l.patches[track].clone();
     let slot = original.layers[0].instrument.as_ref().unwrap();
-    assert!(slot
-        .reference
-        .as_ref()
-        .unwrap()
-        .display
-        .ends_with("/DSF/Mind Game.sfz"));
+    assert!(
+        slot.reference
+            .as_ref()
+            .unwrap()
+            .display
+            .ends_with("/DSF/Mind Game.sfz")
+    );
     assert!(!slot.state.is_empty());
     let bytes = cat_smf_editor::smf_io::encode(&l.music).unwrap();
     a.state_cache.save().unwrap();
@@ -258,9 +261,11 @@ fn kit_completion_adds_and_selects_the_kit_container() {
     let catalog = Catalog::read(&l.music).unwrap();
     assert_eq!(catalog.sources.len(), 1);
     assert!(catalog.patterns.is_empty());
-    assert!(l.patches[*catalog.sources.iter().next().unwrap()]
-        .kit
-        .is_some());
+    assert!(
+        l.patches[*catalog.sources.iter().next().unwrap()]
+            .kit
+            .is_some()
+    );
     assert!(session(&a).sound().patch.kit.is_some());
     assert_eq!(
         session(&a).sound().track,
@@ -268,8 +273,10 @@ fn kit_completion_adds_and_selects_the_kit_container() {
     );
     assert!(!a.player_selection.kit_open);
     a.undo_music().unwrap();
-    assert!(Catalog::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .sources
-        .is_empty());
+    assert!(
+        Catalog::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .sources
+            .is_empty()
+    );
 }

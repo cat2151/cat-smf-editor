@@ -1,5 +1,5 @@
 //! Dragging a note's parts on the roll.
-use super::{arpeggio, at, beat_lines, near, note_rects, opened_in, NOTES};
+use super::{NOTES, arpeggio, at, beat_lines, near, note_rects, opened_in};
 use crate::view::piano_roll::hover::Part;
 use eframe::egui;
 

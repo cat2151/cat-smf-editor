@@ -88,12 +88,14 @@ fn kit_boundaries_have_drum_keys_wheel_and_input_ownership() {
     key(&mut a, &ctx, Key::CloseBracket, egui::Modifiers::SHIFT);
     key(&mut a, &ctx, Key::M, egui::Modifiers::NONE);
     assert_eq!((a.drum_editor.first, a.drum_editor.last), (1, 2));
-    assert!(a.loaded.as_ref().unwrap().patches[1]
-        .kit
-        .as_ref()
-        .unwrap()
-        .muted
-        .is_empty());
+    assert!(
+        a.loaded.as_ref().unwrap().patches[1]
+            .kit
+            .as_ref()
+            .unwrap()
+            .muted
+            .is_empty()
+    );
 }
 
 #[test]
@@ -130,12 +132,14 @@ fn kit_mute_keeps_events_roundtrips_remaps_and_undoes_without_loop_restart() {
         [0]
     );
     a.undo_music().unwrap();
-    assert!(a.loaded.as_ref().unwrap().patches[1]
-        .kit
-        .as_ref()
-        .unwrap()
-        .muted
-        .is_empty());
+    assert!(
+        a.loaded.as_ref().unwrap().patches[1]
+            .kit
+            .as_ref()
+            .unwrap()
+            .muted
+            .is_empty()
+    );
     // An assigned row keeps its mute when its pitch changes.
     a.drum_editor.kit.query.clear();
     let mut patch = a.loaded.as_ref().unwrap().patches[1].clone();

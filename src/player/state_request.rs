@@ -122,6 +122,9 @@ mod tests {
             restored.layers[0].instrument.as_ref().unwrap().state,
             state.state
         );
-        println!("Headless generation {cold:?}; new-session SMF + disk cache restoration {:?}; player calls cold=1 warm=0", start.elapsed());
+        println!(
+            "Headless generation {cold:?}; new-session SMF + disk cache restoration {:?}; player calls cold=1 warm=0",
+            start.elapsed()
+        );
     }
 }

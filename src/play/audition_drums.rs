@@ -7,7 +7,7 @@ use crate::play::{
 use cat_smf_editor::score::instrument::Patch;
 use std::{
     collections::{HashMap, VecDeque},
-    sync::{atomic::Ordering, Arc},
+    sync::{Arc, atomic::Ordering},
 };
 
 impl Audition {
@@ -141,7 +141,7 @@ mod tests {
 
     #[test]
     fn replacement_keeps_mixer_clock_generation_other_tracks_and_progress_identity() {
-        use super::super::super::{mix::Mixer, Command, Part};
+        use super::super::super::{Command, Part, mix::Mixer};
         use crate::play::layer_render::Render;
         use std::sync::atomic::AtomicBool;
         let rate = 48000;

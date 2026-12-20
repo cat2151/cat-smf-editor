@@ -1,6 +1,6 @@
 use super::*;
 use crate::view::{piano_roll, tempo_curve::Target as Kind};
-use cat_smf_editor::score::automation::{validate_parameter, ParameterSpec};
+use cat_smf_editor::score::automation::{ParameterSpec, validate_parameter};
 use egui::Color32;
 
 pub(super) fn resolve(app: &mut App) -> Result<(), String> {

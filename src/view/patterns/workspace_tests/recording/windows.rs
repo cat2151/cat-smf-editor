@@ -87,9 +87,11 @@ fn keyboard_windows_reopen_where_moved_after_exit_until_reset() {
         "keyboard.reset-windows",
     );
     assert!(reopened.config.keyboard_windows.is_empty());
-    assert!(crate::store::config::Store::open(path)
-        .keyboard_windows
-        .is_empty());
+    assert!(
+        crate::store::config::Store::open(path)
+            .keyboard_windows
+            .is_empty()
+    );
 }
 
 #[test]

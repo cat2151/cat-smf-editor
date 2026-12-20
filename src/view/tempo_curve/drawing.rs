@@ -1,5 +1,5 @@
 use super::*;
-use crate::view::piano_roll::{draw_horizontal_grid_line, STAFF_COLOR};
+use crate::view::piano_roll::{STAFF_COLOR, draw_horizontal_grid_line};
 
 /// Both kinds of marks are directly draggable.
 pub(super) fn draw(

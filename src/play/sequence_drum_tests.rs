@@ -33,11 +33,13 @@ fn kit_swing_uses_actual_note_identity_and_the_same_exact_shuffle_timing() {
     assert_eq!((straight.start, straight.duration), (0.125, 0.125));
     assert!((swung.start - 1.0 / 6.0).abs() < 1e-10);
     assert!((swung.start + swung.duration - 0.25).abs() < 1e-10);
-    assert!(sequence
-        .events
-        .iter()
-        .filter(|e| (e.word >> 8) & 127 == 127 && (e.word >> 20) & 15 == 9)
-        .all(|e| (e.time - swung.start).abs() < 1e-10));
+    assert!(
+        sequence
+            .events
+            .iter()
+            .filter(|e| (e.word >> 8) & 127 == 127 && (e.word >> 20) & 15 == 9)
+            .all(|e| (e.time - swung.start).abs() < 1e-10)
+    );
 }
 
 #[test]

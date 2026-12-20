@@ -1,7 +1,6 @@
 use super::{
-    cache, engine,
+    Voice, cache, engine,
     score::{demo, one_note},
-    Voice,
 };
 
 #[test]
@@ -44,10 +43,12 @@ fn voicevox_every_humming_style_synthesizes_its_own_cached_audio() {
         style_id: u32::MAX,
         ..Voice::default()
     };
-    assert!(engine
-        .client
-        .sing_as(&one_note(60, 30).json(), 48000, &missing)
-        .unwrap_err()
-        .contains("声を使えません"));
+    assert!(
+        engine
+            .client
+            .sing_as(&one_note(60, 30).json(), 48000, &missing)
+            .unwrap_err()
+            .contains("声を使えません")
+    );
     println!("Verified {} humming styles", voices.len());
 }

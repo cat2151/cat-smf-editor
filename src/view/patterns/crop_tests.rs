@@ -6,7 +6,7 @@ use cat_smf_editor::{
     model::{Event, Music, Track},
     score::{
         note_view::{note_off, note_on},
-        pattern::{self, operations, Meter},
+        pattern::{self, Meter, operations},
     },
 };
 use eframe::egui::{self, Key};

@@ -1,5 +1,5 @@
 //! Pads pressed during a session, split into one take per loop lap.
-use super::{control, note, operations, pitches, ticks, write, Pad, Range, Settings};
+use super::{Pad, Range, Settings, control, note, operations, pitches, ticks, write};
 use crate::message;
 use crate::model::Music;
 use std::time::Duration;

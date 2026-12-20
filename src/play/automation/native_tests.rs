@@ -15,7 +15,7 @@ use cat_smf_editor::{
 };
 use std::{
     path::PathBuf,
-    sync::{atomic::AtomicBool, Arc},
+    sync::{Arc, atomic::AtomicBool},
     time::Instant,
 };
 
@@ -285,7 +285,10 @@ fn automation_native_offline_two_ids_seek_and_baseline_restore() {
             "{format} source-tick collision result {:?}",
             &audio[..2]
         );
-        println!("{format}: 2 IDs, held note, seek, 1 owner Native/2 layers, untouched layer, baseline restoration PASS; one second/48000 Hz: normal {normal_millis:.3} ms, automation {millis:.3} ms ({:.3}% realtime); isolated fixture/debug build, single run",millis/10.0);
+        println!(
+            "{format}: 2 IDs, held note, seek, 1 owner Native/2 layers, untouched layer, baseline restoration PASS; one second/48000 Hz: normal {normal_millis:.3} ms, automation {millis:.3} ms ({:.3}% realtime); isolated fixture/debug build, single run",
+            millis / 10.0
+        );
     }
 }
 

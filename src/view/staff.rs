@@ -83,11 +83,7 @@ impl Palette {
     }
 
     fn dark_note(color: Color32, lit: bool) -> Color32 {
-        if lit {
-            color
-        } else {
-            Self::tinted(color)
-        }
+        if lit { color } else { Self::tinted(color) }
     }
 
     fn tinted(color: Color32) -> Color32 {

@@ -1,5 +1,5 @@
 //! Other windows are read and commanded only while the backend has them.
-use super::super::{finish, input_for, send_to, Native};
+use super::super::{Native, finish, input_for, send_to};
 use crate::view::patterns::workspace_tests::{context, harness};
 use eframe::egui::{ViewportCommand, ViewportId};
 
@@ -80,9 +80,11 @@ fn closing_a_bound_chain_focuses_its_restored_window_once_instead_of_root() {
                 .is_some_and(|v| v.commands.contains(&ViewportCommand::Focus))
             {
                 assert!(!a.effect_editor.is_open());
-                assert!(!out.viewport_output[&ViewportId::ROOT]
-                    .commands
-                    .contains(&ViewportCommand::Focus));
+                assert!(
+                    !out.viewport_output[&ViewportId::ROOT]
+                        .commands
+                        .contains(&ViewportCommand::Focus)
+                );
                 returned += 1;
             }
         }

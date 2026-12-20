@@ -1,6 +1,6 @@
 //! Helper threads that render a block's parts alongside the thread that asks for the block.
-use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU64, AtomicUsize, Ordering};
 use std::thread::JoinHandle;
 
 /// One part's work for the current block; called once per part index.

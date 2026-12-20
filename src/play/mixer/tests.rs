@@ -1,5 +1,5 @@
 //! The mixer placed in a pane of the main window behaves like its own window.
-use crate::view::commands::{owner, Screen};
+use crate::view::commands::{Screen, owner};
 use crate::view::dock::ViewKind;
 use crate::view::piano_roll::tests::at;
 use cat_smf_editor::model::{Event, Music, Track};

@@ -128,14 +128,15 @@ fn question_help_allows_editing_and_editor_escape_cancels() {
     key(&mut app, &ctx, Key::Num9);
     question(&mut app, &ctx);
     assert!(app.help_open);
-    assert!(app
-        .macro_editor
-        .session
-        .as_ref()
-        .unwrap()
-        .keyboard
-        .count
-        .is_none());
+    assert!(
+        app.macro_editor
+            .session
+            .as_ref()
+            .unwrap()
+            .keyboard
+            .count
+            .is_none()
+    );
     key(&mut app, &ctx, Key::L);
     assert_eq!(
         app.macro_editor.session.as_ref().unwrap().rows[0].get(),
@@ -213,12 +214,13 @@ fn step_toast_shows_latest_value_for_500ms_after_last_change() {
     assert!(!contains(&updated, "変化量 0.0625"));
     assert!(contains(&frame(1.999, None), "変化量 0.125"));
     assert!(!contains(&frame(2.0, None), "変化量 0.125"));
-    assert!(app
-        .macro_editor
-        .session
-        .as_ref()
-        .unwrap()
-        .keyboard
-        .step_toast_until
-        .is_none());
+    assert!(
+        app.macro_editor
+            .session
+            .as_ref()
+            .unwrap()
+            .keyboard
+            .step_toast_until
+            .is_none()
+    );
 }

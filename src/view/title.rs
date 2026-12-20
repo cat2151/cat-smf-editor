@@ -76,12 +76,11 @@ mod tests {
         let output = crate::egui_frame::headless(
             ctx.run_pass(egui::RawInput::default(), |ctx| update(&app, ctx)),
         );
-        assert!(output
-            .viewport_output
-            .values()
-            .any(|v| v.commands.iter().any(
-                |c| matches!(c, egui::ViewportCommand::Title(title) if title == &text(&app))
-            )));
+        assert!(output.viewport_output.values().any(|v| {
+            v.commands
+                .iter()
+                .any(|c| matches!(c, egui::ViewportCommand::Title(title) if title == &text(&app)))
+        }));
         app.loaded = None;
         assert_eq!(text(&app), "cat-smf-editor");
     }

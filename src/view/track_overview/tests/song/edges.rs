@@ -181,10 +181,11 @@ fn empty_declared_song_and_empty_containers_never_reveal_body_storage() {
     a.edit_tracks(|m| scene::sizing::song(m, 6)).unwrap();
     let song = Song::read(&a).unwrap();
     assert_eq!(song.end, 11520);
-    assert!(song
-        .rows
-        .iter()
-        .all(|r| r.events.is_empty() && r.occurrences.is_empty()));
+    assert!(
+        song.rows
+            .iter()
+            .all(|r| r.events.is_empty() && r.occurrences.is_empty())
+    );
     let (mut a, ctx) = opened_from(a);
     press(&mut a, &ctx, &[egui::Key::L; 20]);
     assert_eq!(a.track_overview.cell.1, 9600);
@@ -240,11 +241,13 @@ fn music_undo_and_reload_rebuild_the_same_song_projection() {
         notes(&Panes::read(&reloaded, 0).unwrap().overview),
         expected
     );
-    assert!(Song::read(&reloaded)
-        .unwrap()
-        .rows
-        .iter()
-        .any(|r| r.occurrences.iter().any(|o| o.pattern == first)));
+    assert!(
+        Song::read(&reloaded)
+            .unwrap()
+            .rows
+            .iter()
+            .any(|r| r.occurrences.iter().any(|o| o.pattern == first))
+    );
 }
 
 #[test]
@@ -255,12 +258,13 @@ fn scoped_song_survives_transport_refresh_without_adding_other_containers() {
     let saved = transport::timeline::capture(&a).unwrap();
     transport::timeline::resume(&mut a, saved);
     assert_eq!(playing_tracks(&a), vec![1]);
-    assert!(a
-        .playback
-        .pending
-        .as_ref()
-        .unwrap()
-        .active
-        .containers
-        .is_some());
+    assert!(
+        a.playback
+            .pending
+            .as_ref()
+            .unwrap()
+            .active
+            .containers
+            .is_some()
+    );
 }

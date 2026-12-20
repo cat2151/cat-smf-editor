@@ -68,10 +68,12 @@ fn track_labels_remain_when_the_measure_has_no_notes() {
         .collect();
     assert_eq!(labels, ["track2", "track3"]);
     assert!(mml(&output).is_empty());
-    assert!(!output
-        .shapes
-        .iter()
-        .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text == "r1")));
+    assert!(
+        !output
+            .shapes
+            .iter()
+            .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text == "r1"))
+    );
 }
 
 #[test]

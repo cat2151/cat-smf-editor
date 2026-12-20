@@ -163,11 +163,13 @@ fn all_cells_fit_after_viewport_resize_without_scrolling() {
                 .all(|cell| area.contains_rect(*cell) && clip.contains_rect(*cell)),
             "Clipped cells at width {width}"
         );
-        assert!(cells
-            .iter()
-            .enumerate()
-            .all(|(index, cell)| cell.width() >= 10.0
-                && cell.height() >= if index % 18 == 1 { 24.0 } else { 30.0 }));
+        assert!(
+            cells
+                .iter()
+                .enumerate()
+                .all(|(index, cell)| cell.width() >= 10.0
+                    && cell.height() >= if index % 18 == 1 { 24.0 } else { 30.0 })
+        );
         for row in 0..4 {
             let level = ctx
                 .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("drum-level", row))))

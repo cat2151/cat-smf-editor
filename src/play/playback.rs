@@ -6,7 +6,7 @@ use eframe::egui;
 mod sequence;
 mod sounding;
 use sequence::sequence_track;
-pub(crate) use sounding::{expand_all, performance, silent, sounding, Expansion, Sounding};
+pub(crate) use sounding::{Expansion, Sounding, expand_all, performance, silent, sounding};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Mode {

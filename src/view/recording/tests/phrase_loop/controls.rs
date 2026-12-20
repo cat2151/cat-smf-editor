@@ -280,7 +280,7 @@ fn the_loop_a_phrase_writes_is_an_undo_step() {
 #[test]
 fn placing_the_loop_in_the_song_places_an_ordinary_pattern_of_its_body() {
     use cat_smf_editor::score::{
-        pattern::{operations, Catalog, Kind},
+        pattern::{Catalog, Kind, operations},
         scene::{self, arrangement::PatternOrScene},
     };
     let (mut a, _) = container();

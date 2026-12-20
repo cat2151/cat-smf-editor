@@ -55,10 +55,12 @@ fn installed_drums_save_restart_and_render_each_row() {
         cat_smf_editor::smf_io::encode(&preserved).unwrap(),
         cat_smf_editor::smf_io::encode(&initial).unwrap()
     );
-    assert!(!app.loaded.as_ref().unwrap().music.tracks[track]
-        .events
-        .iter()
-        .any(cat_smf_editor::score::note_view::note_on));
+    assert!(
+        !app.loaded.as_ref().unwrap().music.tracks[track]
+            .events
+            .iter()
+            .any(cat_smf_editor::score::note_view::note_on)
+    );
     for row in 0..4 {
         app.drum_editor.row = row;
         app.drum_editor.field = row + 2;

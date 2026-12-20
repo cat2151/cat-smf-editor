@@ -1,7 +1,7 @@
 //! Metronome clicks synthesized on the audio thread, which also fixes the loop origin.
 use std::sync::{
-    atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
     OnceLock,
+    atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
 };
 use std::time::{Duration, Instant};
 

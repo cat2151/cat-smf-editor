@@ -13,9 +13,10 @@
 - Overviewは補助窓を退避するが、画面内では作業画面の層を保ち、その右クリックmenuを覆わない。
 - rootの浮動操作画面はForegroundに置き、入力所有者を同じ層内でも手前にする。背景の操作は無効にする。ドラム・パラメータカーブ内の入力は、その入力を載せる画面で操作できる。
 - `layout.toml` でpaneに置いたviewは、載っている窓の一部として扱う。独自の退避判定を持たず、rootのpaneはCentralPanelと一緒に無効になり、dock windowのpaneはその窓と一緒に退避する。focus paneのScreenは通常の作業画面と同じく補助窓を併用でき、menu・入力・確認中はpaneのfocusに関わらずその操作が優先される。
+- 各窓のpaneは `egui_tiles` の木で描き、タブのdragで同じ窓の中の分割・移動・タブへの合流ができる。本体とdock windowの間は移せない。手で動かした配置は保存せず、起動時と `layout.toml` を保存したときはtomlの配置に戻る。focusの順・折りたたみ・表示中のタブは手で動かした後の木に従う。
 - dock window（`layout.toml` の `[[window]]`）は `Native::Dock` として `Native::show` で出す。構成はtomlが持つので、閉じる操作はアプリの終了になる。
 - `layout.toml` はrepoの `target` 配下のexeなら `config/layout.toml` を直接読み、配布exeならAppData内の手動配置ファイルを読む。自動生成しない。変更監視と外部エディタも同じファイルを使う。GUIは標準配置で先に表示し、音声準備中・歌声生成中はレイアウトのファイル探索・読み込み・モニタ列挙を行わず、最初の非ゼロ音声出力後に配置を反映する。再生を停止した場合や再生対象がない場合は音声を待たない。
-- dock windowのtitleはview名から自動生成する。`monitor_placement` はモニタの作業領域に対する位置・外寸の百分率で、枠とタイトルバーを含む。`monitor` の `left` / `center` / `right` はモニタ中心X座標順、整数はWindowsのDISPLAY番号。偶数台のcenterや中心Xが同じ候補は番号指定を求め、未接続・不正な設定では直前の有効な配置を維持する。詳細と記述例は `config/layout.toml` に置く。
+- dock windowのtitleは、tomlに `title` が無ければ今の中身のview名から作る。`monitor_placement` はモニタの作業領域に対する位置・外寸の百分率で、枠とタイトルバーを含む。`monitor` の `left` / `center` / `right` はモニタ中心X座標順、整数はWindowsのDISPLAY番号。偶数台のcenterや中心Xが同じ候補は番号指定を求め、未接続・不正な設定では直前の有効な配置を維持する。詳細と記述例は `config/layout.toml` に置く。
 - 外部窓のview（Output analysis・Song・Scene・Virtual MIDI keyboard・Help）をpaneに置くと、その外部窓は出さない。`modal::begin`・`commands::route`・dialog・再生menu・`modal::end` は載っている窓が行う。view側でも回すとpaletteのキーを食うため。入力のScreenは外部窓のときと同じ。
 - 出す条件（analysisのworker・録音session・Sceneの表示）を満たさない間、そのpaneは空のまま残り、focusを持たない。keyboardの付随窓（settings・piano・capture・作成時の選択）とSong/Sceneのdialogは外部窓のまま。
 - Help paneはfocusを取らず、focusを持つviewのhelpを出す。置いている間は `F1` で外部窓を開かない。

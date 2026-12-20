@@ -156,7 +156,7 @@ fn warnings(ui: &mut egui::Ui, popup: egui::Id, warnings: &[String]) {
 
 /// Esc closes an open warnings popup and is consumed, so the screen under it keeps its state.
 pub(crate) fn close_warnings_on_escape(app: &crate::app::App, ctx: &egui::Context) {
-    use crate::view::commands::{owner, Screen};
+    use crate::view::commands::{Screen, owner};
     let Some(popup) = ctx.data(|d| d.get_temp::<egui::Id>(egui::Id::unique(OPEN_WARNINGS))) else {
         return;
     };

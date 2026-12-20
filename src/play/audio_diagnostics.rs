@@ -184,8 +184,14 @@ impl Monitor {
             || misses != 0
             || blocks == 0
         {
-            crate::store::error_log::write("audio-diagnostic", &format!(
-                "pid={} stream={} interval_ms={interval} expected_generation={expected} callback_generation={seen} blocks={blocks} output_peak={peak:.6} track_peaks={tracks:?} nonfinite={nonfinite} failure_bits={failures} render_lock_misses={misses}", std::process::id(), counters.id));
+            crate::store::error_log::write(
+                "audio-diagnostic",
+                &format!(
+                    "pid={} stream={} interval_ms={interval} expected_generation={expected} callback_generation={seen} blocks={blocks} output_peak={peak:.6} track_peaks={tracks:?} nonfinite={nonfinite} failure_bits={failures} render_lock_misses={misses}",
+                    std::process::id(),
+                    counters.id
+                ),
+            );
         }
         self.generation = expected;
         let rests = counters.rests.swap(0, Relaxed);
@@ -203,8 +209,14 @@ impl Monitor {
         if dropouts != 0 {
             let silence = counters.dropout_us.swap(0, Relaxed) as f64 / 1000.0;
             let callback = counters.dropout_callback_us.swap(0, Relaxed) as f64 / 1000.0;
-            crate::store::error_log::write("audio-dropout", &format!(
-                "pid={} stream={} count={dropouts} silence_ms={silence:.1} slowest_nearby_callback_ms={callback:.1}", std::process::id(), counters.id));
+            crate::store::error_log::write(
+                "audio-dropout",
+                &format!(
+                    "pid={} stream={} count={dropouts} silence_ms={silence:.1} slowest_nearby_callback_ms={callback:.1}",
+                    std::process::id(),
+                    counters.id
+                ),
+            );
         }
     }
 }

@@ -137,9 +137,11 @@ fn drums_input_blocks_background_commands_and_stale_palette_targets() {
     assert_eq!(app.drum_editor.row, 1);
     assert!(!app.playback.open);
     assert!(app.playback.pending.is_none());
-    assert!(commands::definitions(&app, Screen::DrumInput)
-        .iter()
-        .all(|c| !matches!(c.id.as_str(), "play.last" | "app.undo")));
+    assert!(
+        commands::definitions(&app, Screen::DrumInput)
+            .iter()
+            .all(|c| !matches!(c.id.as_str(), "play.last" | "app.undo"))
+    );
 }
 
 #[test]
@@ -154,9 +156,11 @@ fn nonempty_track_prompts_immediately_and_escape_preserves_the_song() {
     assert!(defs
         .iter()
         .any(|c| c.id == "drum.create" && c.keys.contains(&(Key::Enter, egui::Modifiers::NONE))));
-    assert!(!defs
-        .iter()
-        .any(|c| matches!(c.id.as_str(), "drum.activate" | "drum.play" | "app.undo")));
+    assert!(
+        !defs
+            .iter()
+            .any(|c| matches!(c.id.as_str(), "drum.activate" | "drum.play" | "app.undo"))
+    );
     press(&mut app, &ctx, Key::J);
     press(&mut app, &ctx, Key::PageDown);
     assert_eq!(app.drum_editor.row, 0);
@@ -296,10 +300,12 @@ fn grid_renders_percussion_above_hat_snare_and_kick() {
     assert!(y("Percussion") < y("Hi-Hat"));
     assert!(y("Hi-Hat") < y("Snare"));
     assert!(y("Snare") < y("Kick"));
-    assert!(output
-        .shapes
-        .iter()
-        .any(|s| matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="meas. 1")));
+    assert!(
+        output
+            .shapes
+            .iter()
+            .any(|s| matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="meas. 1"))
+    );
 }
 
 #[test]

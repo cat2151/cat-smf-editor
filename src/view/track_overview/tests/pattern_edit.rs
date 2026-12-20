@@ -3,7 +3,7 @@ use super::super::panes::Panes;
 use super::*;
 use crate::view::patterns::library;
 use crate::view::piano_roll::Layout;
-use crate::view::tests::unplaced::{fixture, CONTAINER};
+use crate::view::tests::unplaced::{CONTAINER, fixture};
 
 /// `(tick, pitch)` of the notes a roll draws, scaled to any pane height.
 pub(super) fn drawn(layout: &Layout) -> Vec<(u64, u8)> {

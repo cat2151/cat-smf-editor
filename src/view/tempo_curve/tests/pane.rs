@@ -1,6 +1,6 @@
 //! The curve placed in a pane of the main window behaves like its own window.
 use super::circles;
-use crate::view::commands::{owner, Screen};
+use crate::view::commands::{Screen, owner};
 use crate::view::dock::ViewKind;
 use crate::view::piano_roll::tests::at;
 use crate::view::tempo_curve::TEMPO;

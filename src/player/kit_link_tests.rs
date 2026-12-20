@@ -291,13 +291,14 @@ fn kit_first_pattern_choice_confirm_and_cancel_are_atomic_over_resident_link() {
     let c = Catalog::read(&app.loaded.as_ref().unwrap().music).unwrap();
     assert_eq!(c.sources.len(), 1);
     assert_eq!(c.patterns.len(), 1);
-    assert!(app
-        .loaded
-        .as_ref()
-        .unwrap()
-        .patches
-        .iter()
-        .all(|p| p.drums.is_none()));
+    assert!(
+        app.loaded
+            .as_ref()
+            .unwrap()
+            .patches
+            .iter()
+            .all(|p| p.drums.is_none())
+    );
     assert_eq!(
         app.loaded.as_ref().unwrap().patches[app.track].layers.len(),
         1
@@ -307,10 +308,12 @@ fn kit_first_pattern_choice_confirm_and_cancel_are_atomic_over_resident_link() {
         crate::view::drums::show(&mut app, ctx)
     }));
     crate::view::palette::tests::press(&mut app, &ctx, egui::Key::Enter);
-    assert!(app.loaded.as_ref().unwrap().visible().tracks[app.track]
-        .events
-        .iter()
-        .any(|e| cat_smf_editor::score::note_view::note_on(e) && e.data[0] == 49));
+    assert!(
+        app.loaded.as_ref().unwrap().visible().tracks[app.track]
+            .events
+            .iter()
+            .any(|e| cat_smf_editor::score::note_view::note_on(e) && e.data[0] == 49)
+    );
     let before_cancel =
         cat_smf_editor::smf_io::encode(&app.loaded.as_ref().unwrap().music).unwrap();
     crate::player::kit_selection::open(&mut app, true, false);

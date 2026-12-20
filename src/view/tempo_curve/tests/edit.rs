@@ -295,10 +295,12 @@ fn a_right_click_removes_a_point_and_the_last_one_removes_the_curve_but_keeps_th
     let output = at(&mut app, &ctx, 15.0, vec![]);
     right(&mut app, &ctx, 16.0, centers(&output, POINT)[0]);
     assert!(curve_of(&app).is_none());
-    assert!(!music_of(&app).tracks[0]
-        .events
-        .iter()
-        .any(tempo_curve::owned));
+    assert!(
+        !music_of(&app).tracks[0]
+            .events
+            .iter()
+            .any(tempo_curve::owned)
+    );
     assert_eq!(tempos_in(music_of(&app)), tempos);
     assert!(app.tempo_curve.error.is_none());
 }
@@ -334,17 +336,21 @@ fn repeat_row_drags_both_ways_loops_and_click_resumes_normal_playback() {
         // Crosses the tempo change at tick 960: 0.5 + 0.4 seconds.
         assert!((active.end - 0.9).abs() < 1e-9);
         assert_eq!(active.sources.len(), 3);
-        assert!(active
-            .sources
-            .iter()
-            .flat_map(|(_, s)| &s.notes)
-            .all(|n| n.start + n.duration <= 0.9 + 1e-9));
+        assert!(
+            active
+                .sources
+                .iter()
+                .flat_map(|(_, s)| &s.notes)
+                .all(|n| n.start + n.duration <= 0.9 + 1e-9)
+        );
         // The note held across A is present at the start.
-        assert!(active.sources[2]
-            .1
-            .notes
-            .iter()
-            .any(|n| n.pitch == 67 && n.start == 0.0));
+        assert!(
+            active.sources[2]
+                .1
+                .notes
+                .iter()
+                .any(|n| n.pitch == 67 && n.start == 0.0)
+        );
         app.audition.set_test_seconds(0.25);
         let output = at(&mut app, &ctx, 12.0, vec![]);
         let marker = output

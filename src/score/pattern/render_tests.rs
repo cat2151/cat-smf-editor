@@ -98,10 +98,12 @@ fn unsupported_cc_and_program_change_refuse_performance_without_deleting_content
     control(&mut m, a, 101, 0);
     let before = crate::smf_io::encode(&m).unwrap();
     let c = Catalog::read(&m).unwrap();
-    assert!(render::expand(&m, &c, &[(a, 0)], 1920)
-        .err()
-        .unwrap()
-        .contains("対応していない"));
+    assert!(
+        render::expand(&m, &c, &[(a, 0)], 1920)
+            .err()
+            .unwrap()
+            .contains("対応していない")
+    );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     m.tracks[t]
         .events

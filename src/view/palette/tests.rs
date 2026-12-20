@@ -333,11 +333,12 @@ fn playback_keeps_advancing_while_input_and_confirmation_remain_modal() {
     press(&mut a, &c, Key::Escape);
     a.config.navigation.departure = Some(super::super::files::Action::New);
     open(&mut a, &c);
-    assert!(a
-        .palette
-        .commands
-        .iter()
-        .all(|cmd| cmd.screen == Screen::Confirm));
+    assert!(
+        a.palette
+            .commands
+            .iter()
+            .all(|cmd| cmd.screen == Screen::Confirm)
+    );
     assert!(!a.playback.mixer_open);
     press(&mut a, &c, Key::Escape);
     assert!(a.config.navigation.departure.is_some());

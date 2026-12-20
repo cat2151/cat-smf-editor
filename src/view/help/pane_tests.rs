@@ -1,7 +1,7 @@
 //! Help placed in a pane shows the keys of the focused view and never takes the focus.
 use crate::app::App;
-use crate::view::commands::{owner, Screen};
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::commands::{Screen, owner};
+use crate::view::dock::{ViewKind, focus, window};
 use crate::view::patterns::workspace_tests::{context, frame, key};
 use eframe::egui::{self, Key, Modifiers};
 

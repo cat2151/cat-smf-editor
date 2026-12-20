@@ -53,7 +53,10 @@ fn native_instance_creation_phase_costs() {
         let graph_time = begin.elapsed();
         let begin = Instant::now();
         host.settle_processor(&processor, 48000).unwrap();
-        println!("instance {index}: host={host_time:?} metadata={metadata_time:?} request={request_time:?} instance_total={instance_time:?} graph={graph_time:?} settle={:?}", begin.elapsed());
+        println!(
+            "instance {index}: host={host_time:?} metadata={metadata_time:?} request={request_time:?} instance_total={instance_time:?} graph={graph_time:?} settle={:?}",
+            begin.elapsed()
+        );
         live.push((processor, host)); // Processor drops before its host.
     }
 }

@@ -2,7 +2,7 @@
 use super::*;
 use crate::view::patterns::{self, Action};
 use cat_smf_editor::message;
-use cat_smf_editor::score::pattern::{operations, Catalog};
+use cat_smf_editor::score::pattern::{Catalog, operations};
 fn midi_baseline(query: &str) -> Result<(u8, Option<u8>, u16), String> {
     let fields = query.split_whitespace().collect::<Vec<_>>();
     if fields.len() != 3 {

@@ -205,10 +205,12 @@ fn header_click_opens_layers_for_the_clicked_split_pane_without_top_button() {
         })
         .collect();
     assert_eq!(positions.len(), 2);
-    assert!(!output
-        .shapes
-        .iter()
-        .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "Layers")));
+    assert!(
+        !output
+            .shapes
+            .iter()
+            .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "Layers"))
+    );
     positions.sort_by(|a, b| a.x.total_cmp(&b.x));
     let pos = positions[1];
     for pressed in [true, false] {
@@ -350,9 +352,11 @@ fn browser_application_preserves_selected_layer_and_keyboard_cursor() {
     assert!(app.layer_editor.open);
     assert_eq!(app.layer_editor.selected, Some(id));
     assert_eq!(app.layer_editor.field, 0);
-    assert!(app.loaded.as_ref().unwrap().patches[0].layers[0]
-        .instrument
-        .is_none());
+    assert!(
+        app.loaded.as_ref().unwrap().patches[0].layers[0]
+            .instrument
+            .is_none()
+    );
 }
 
 #[test]

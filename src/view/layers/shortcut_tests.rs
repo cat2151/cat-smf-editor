@@ -58,10 +58,12 @@ fn shortcuts_change_selected_layer_allow_multiple_solos_mutes_and_undo() {
         press(&mut app, &ctx, key);
     }
     let patch = &app.loaded.as_ref().unwrap().patches[1];
-    assert!(patch
-        .layers
-        .iter()
-        .all(|l| l.settings.solo && l.settings.mute));
+    assert!(
+        patch
+            .layers
+            .iter()
+            .all(|l| l.settings.solo && l.settings.mute)
+    );
     assert_eq!(patch.layers[0].settings.octave, 0);
     assert_eq!(patch.layers[1].settings.octave, 1);
     assert_eq!(patch.layers[1].settings.volume_db, 6.0);

@@ -5,8 +5,8 @@ use crate::{
 };
 use cat_smf_editor::message;
 use cat_smf_editor::voicevox::{
-    engine::{self, Engine, Failure},
     Voice,
+    engine::{self, Engine, Failure},
 };
 use eframe::egui::{self, Key};
 use std::thread::JoinHandle;

@@ -1,7 +1,7 @@
 use super::*;
 use crate::{
     edit,
-    score::pattern::{body, record, Catalog, Record},
+    score::pattern::{Catalog, Record, body, record},
 };
 
 const GAP: u64 = 2000;
@@ -256,12 +256,16 @@ fn a_capture_grows_past_the_patterns_after_it_and_stays_out_of_the_song_export()
     grid::place(&mut m, None, lane, 1, Some(PatternOrScene::Pattern(placed))).unwrap();
     let song = crate::score::performance::song(&m).unwrap();
     let events: Vec<_> = song.tracks.iter().flat_map(|t| &t.events).collect();
-    assert!(events
-        .iter()
-        .any(|e| e.status & 0xf0 == 0x90 && e.data[0] == 60));
-    assert!(!events
-        .iter()
-        .any(|e| e.status & 0xf0 == 0x90 && e.data[0] != 60));
+    assert!(
+        events
+            .iter()
+            .any(|e| e.status & 0xf0 == 0x90 && e.data[0] == 60)
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|e| e.status & 0xf0 == 0x90 && e.data[0] != 60)
+    );
     assert!(!events.iter().any(|e| e.status == 0xff && e.meta_type == 6));
 }
 

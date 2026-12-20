@@ -78,9 +78,11 @@ mod tests {
         assert_eq!(a.saved.dirty(), dirty);
         assert_eq!(a.saved.path(), Some(source.as_path()));
         let music = cat_smf_editor::smf_io::load(&output).unwrap();
-        assert!(cat_smf_editor::score::pattern::Catalog::read(&music)
-            .unwrap()
-            .sources
-            .is_empty());
+        assert!(
+            cat_smf_editor::score::pattern::Catalog::read(&music)
+                .unwrap()
+                .sources
+                .is_empty()
+        );
     }
 }

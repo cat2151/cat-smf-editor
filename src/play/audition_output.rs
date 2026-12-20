@@ -6,8 +6,8 @@ use cat_smf_editor::message;
 use cat_smf_editor::score::instrument::Patch;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
     Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
 };
 
 #[path = "audio_boundary.rs"]

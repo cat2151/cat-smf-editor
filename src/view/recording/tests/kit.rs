@@ -146,11 +146,13 @@ fn kit_capture_take_save_restart_and_single_undo() {
     event(&mut restarted, &c2, Key::Z, true);
     assert!(recorder(&restarted).sounding(36));
     a.undo_music().unwrap();
-    assert!(Catalog::read(&a.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .patterns
-        .values()
-        .all(|p| p.kind == Kind::Capture));
+    assert!(
+        Catalog::read(&a.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .patterns
+            .values()
+            .all(|p| p.kind == Kind::Capture)
+    );
 }
 
 #[test]
@@ -258,9 +260,11 @@ fn kit_creation_waits_for_an_armed_take_and_preserves_the_fallback_capture_sound
     let captures = recording::capture::captured(&loaded.music).unwrap();
     assert_eq!(captures.len(), 1);
     let catalog = Catalog::read(&loaded.music).unwrap();
-    assert!(loaded.patches[catalog.tracks[&captures[0].container]]
-        .kit
-        .is_none());
+    assert!(
+        loaded.patches[catalog.tracks[&captures[0].container]]
+            .kit
+            .is_none()
+    );
 }
 
 #[test]

@@ -257,9 +257,11 @@ fn floe_cc1_macro_is_listed_and_previewed_while_unused_macros_are_hidden() {
         bypass: false,
     });
     let entries = catalog::entries(&a, Level::Layer(1, 1));
-    assert!(entries
-        .iter()
-        .any(|e| e.target == Target::View(View::Macros(1, 1))));
+    assert!(
+        entries
+            .iter()
+            .any(|e| e.target == Target::View(View::Macros(1, 1)))
+    );
     let before = cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap();
     let labels = draw(&mut a, &egui::Context::default(), View::Macros(1, 1));
     assert!(labels.iter().any(|s| s == "Macro 1"), "{labels:?}");

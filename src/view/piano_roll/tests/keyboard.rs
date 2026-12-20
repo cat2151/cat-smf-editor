@@ -1,4 +1,4 @@
-use super::super::keyboard::{sounding, WIDTH};
+use super::super::keyboard::{WIDTH, sounding};
 use super::*;
 
 fn button(pos: egui::Pos2, pressed: bool) -> egui::Event {

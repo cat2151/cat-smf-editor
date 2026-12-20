@@ -1,7 +1,7 @@
 //! Recent files own input and preview audio while leaving the editing App intact.
 use crate::{
     app::App,
-    store::recent::{now, Entry, History},
+    store::recent::{Entry, History, now},
 };
 use eframe::egui::{self, Color32, Key, Modifiers};
 

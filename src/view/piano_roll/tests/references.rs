@@ -1,5 +1,5 @@
 use super::*;
-use crate::view::piano_roll::{layout, panes, REFERENCE_COLOR};
+use crate::view::piano_roll::{REFERENCE_COLOR, layout, panes};
 
 fn multitrack() -> crate::app::App {
     let mut music = arpeggio().loaded.unwrap().music;

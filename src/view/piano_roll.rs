@@ -5,7 +5,7 @@ use crate::{
     view::row::beat_color,
 };
 use cat_smf_editor::score::{musical_time::Position, note_view::note_on};
-use eframe::egui::{self, emath::GuiRounding, Color32};
+use eframe::egui::{self, Color32, emath::GuiRounding};
 use std::borrow::Cow;
 
 /// Width of one quarter note.

@@ -1,5 +1,5 @@
 use super::super::commands::Op;
-use super::commands::{apply, Action};
+use super::commands::{Action, apply};
 use super::*;
 use egui::{Color32, Rect, Stroke};
 

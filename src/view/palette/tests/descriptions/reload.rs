@@ -1,6 +1,6 @@
 use super::*;
-use commands::descriptions::tests::{document, PREVIEW};
 use commands::descriptions::Catalog;
+use commands::descriptions::tests::{PREVIEW, document};
 
 #[test]
 fn startup_and_closed_palette_do_no_description_io_or_bundle_parsing() {

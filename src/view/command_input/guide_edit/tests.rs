@@ -71,10 +71,12 @@ fn guide_creation_key_edit_delete_undo_and_disk_startup_restore() {
     assert_eq!(a.track, 3);
     let music = &a.loaded.as_ref().unwrap().music;
     assert_eq!(chord_guide::track(music), Some(3));
-    assert!(!music.tracks[3]
-        .events
-        .iter()
-        .any(cat_smf_editor::score::note_view::note_on));
+    assert!(
+        !music.tracks[3]
+            .events
+            .iter()
+            .any(cat_smf_editor::score::note_view::note_on)
+    );
     a.edit_tracks(|music| cat_smf_editor::edit::tracks::rename(&mut music.tracks[3], "Harmony"))
         .unwrap();
     assert_eq!(
@@ -112,15 +114,16 @@ fn guide_creation_key_edit_delete_undo_and_disk_startup_restore() {
     a.note_mode = false;
     a.cursor_row = a.selected_event;
     delete(&mut a).unwrap();
-    assert!(a
-        .loaded
-        .as_ref()
-        .unwrap()
-        .keys
-        .map(1)
-        .unwrap()
-        .at(1920)
-        .is_none());
+    assert!(
+        a.loaded
+            .as_ref()
+            .unwrap()
+            .keys
+            .map(1)
+            .unwrap()
+            .at(1920)
+            .is_none()
+    );
     a.undo_music().unwrap();
     assert_eq!(
         a.loaded

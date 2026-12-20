@@ -140,6 +140,7 @@ pub(crate) fn parse(text: &str) -> Result<Spec, String> {
         .map(|window| {
             let node = node(window.view, window.row, window.column, window.tabs)?
                 .ok_or_else(|| "window has no panes".to_owned())?;
+            let named = window.title.is_some();
             let title = window.title.unwrap_or_else(|| window_title(&node));
             let placement = match (window.rect, window.monitor_placement) {
                 (Some(rect), None) => {
@@ -163,11 +164,12 @@ pub(crate) fn parse(text: &str) -> Result<Spec, String> {
                 _ => {
                     return Err(format!(
                         "window `{title}` needs exactly one of rect or monitor_placement"
-                    ))
+                    ));
                 }
             };
             Ok(Dock {
                 title,
+                named,
                 placement,
                 node,
             })
@@ -197,6 +199,9 @@ pub(crate) struct Watch {
     pub spec: Spec,
     pub error: Option<String>,
     pub resolved: Vec<Option<Resolved>>,
+    /// Counts the reads of the file that changed the layout in use, a save of the same text
+    /// included.
+    pub generation: u64,
     candidate: Option<Spec>,
 }
 
@@ -260,6 +265,7 @@ impl Watch {
         self.modified = modified;
         if modified.is_none() {
             self.spec = Spec::default();
+            self.generation += 1;
             self.resolved.clear();
             self.candidate = None;
             self.error = None;
@@ -271,7 +277,9 @@ impl Watch {
         {
             Ok(spec) => {
                 self.candidate = Some(spec);
-                self.resolve_candidate();
+                if self.resolve_candidate() {
+                    self.generation += 1;
+                }
             }
             Err(error) => {
                 self.candidate = None;
@@ -280,21 +288,24 @@ impl Watch {
         }
     }
 
-    fn resolve_candidate(&mut self) {
+    /// `true` when the candidate became the layout in use.
+    fn resolve_candidate(&mut self) -> bool {
         let Some(spec) = &self.candidate else {
-            return;
+            return false;
         };
         match resolve(spec) {
             Ok(resolved) => {
                 self.spec = spec.clone();
                 self.resolved = resolved;
                 self.error = None;
+                true
             }
             Err(error) => {
                 self.error = Some(format!(
                     "{}: {error}",
                     self.path.as_ref().unwrap().display()
-                ))
+                ));
+                false
             }
         }
     }
@@ -322,7 +333,8 @@ fn resolve(spec: &Spec) -> Result<Vec<Option<Resolved>>, String> {
         .collect()
 }
 
-fn window_title(node: &Node) -> String {
+/// The title of a window the file does not name: the views it holds.
+pub(crate) fn window_title(node: &Node) -> String {
     let mut title = "cat-smf-editor".to_owned();
     for view in node.views() {
         title.push_str(" · ");

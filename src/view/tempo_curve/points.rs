@@ -1,6 +1,6 @@
 //! Adding, removing and moving the points of a curve so that it stays valid.
 use super::Target;
-use cat_smf_editor::edit::tempo_curve::{bpm_range, Curve, Point};
+use cat_smf_editor::edit::tempo_curve::{Curve, Point, bpm_range};
 
 /// The control point that makes the segment from `a` to `b` straight.
 fn midpoint(a: Point, b: Point) -> Point {

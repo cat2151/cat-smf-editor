@@ -99,7 +99,7 @@ fn song(a: &App) -> (Vec<u64>, Vec<(u64, u64)>) {
 fn bar(a: &App, id: u64) -> (usize, Vec<(u64, u64, u8)>) {
     use cat_smf_editor::score::{
         note_view::{note_off, note_on},
-        pattern::{body, Catalog},
+        pattern::{Catalog, body},
     };
     let m = &a.loaded.as_ref().unwrap().music;
     let p = Catalog::read(m).unwrap().patterns[&id].clone();

@@ -1,7 +1,7 @@
 use super::{
-    circles,
+    TEMPO, circles,
     edit::{click, hold, release},
-    music, opened_in, TEMPO,
+    music, opened_in,
 };
 use crate::{
     play::{playback, transport},
@@ -99,12 +99,20 @@ fn minimap_drag_pans_live_without_zooming_seeking_or_changing_repeat() {
             (first + delta) * end * zoom - width / 2.0
         };
         let expected = expected.clamp(0.0, end * zoom - width - 2.0 * super::super::HIT);
-        assert!((app.tempo_curve.viewport.scroll - expected).abs() < 0.1, "inside={inside} delta={delta} before={before} zoom={zoom} actual={} expected={expected}", app.tempo_curve.viewport.scroll);
+        assert!(
+            (app.tempo_curve.viewport.scroll - expected).abs() < 0.1,
+            "inside={inside} delta={delta} before={before} zoom={zoom} actual={} expected={expected}",
+            app.tempo_curve.viewport.scroll
+        );
         assert!(!app.playback.follow);
         let held_dots = circles(&held, TEMPO);
         assert!((held_dots[1].0.x - held_dots[0].0.x - 192.0 * zoom).abs() < 0.1);
         release(&mut app, &ctx, 12.0, to);
-        assert!((app.tempo_curve.viewport.scroll - expected).abs() < 0.1, "inside={inside} delta={delta} before={before} zoom={zoom} actual={} expected={expected}", app.tempo_curve.viewport.scroll);
+        assert!(
+            (app.tempo_curve.viewport.scroll - expected).abs() < 0.1,
+            "inside={inside} delta={delta} before={before} zoom={zoom} actual={} expected={expected}",
+            app.tempo_curve.viewport.scroll
+        );
         assert_eq!(app.playback.repeat, Some((0, 480)));
         assert_eq!(app.tempo_curve.viewport.minimap_rect, Some(map));
         assert_eq!(app.tempo_curve.viewport.axis, None);

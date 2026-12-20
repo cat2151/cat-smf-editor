@@ -30,10 +30,11 @@ fn modal_consumes_score_shortcuts_without_opening_windows_or_audio() {
     };
     let _ = crate::egui_frame::headless(ctx.run_pass(input, |ctx| {
         show(&mut app, ctx);
-        assert!(ctx.input(|i| i
-            .events
-            .iter()
-            .all(|e| !matches!(e, egui::Event::Key { .. }))));
+        assert!(ctx.input(|i| {
+            i.events
+                .iter()
+                .all(|e| !matches!(e, egui::Event::Key { .. }))
+        }));
     }));
     assert!(app.layer_editor.open);
     assert!(app.player_selection.resident.is_none());
@@ -110,13 +111,15 @@ fn rendered_controls_add_remove_last_layer_and_recreate_from_empty() {
     click_text(&mut app, &ctx, "−");
     click_text(&mut app, &ctx, "−");
     assert!(app.loaded.as_ref().unwrap().patches[0].layers.is_empty());
-    assert!(cat_smf_editor::instrument_layers::read(
-        &app.loaded.as_ref().unwrap().music.tracks[0],
-        &mut crate::player::patch_roots::Assumed
-    )
-    .unwrap()
-    .layers
-    .is_empty());
+    assert!(
+        cat_smf_editor::instrument_layers::read(
+            &app.loaded.as_ref().unwrap().music.tracks[0],
+            &mut crate::player::patch_roots::Assumed
+        )
+        .unwrap()
+        .layers
+        .is_empty()
+    );
     click_text(&mut app, &ctx, "+");
     assert_eq!(app.loaded.as_ref().unwrap().patches[0].layers.len(), 1);
     assert!(

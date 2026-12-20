@@ -199,9 +199,11 @@ fn a_window_of_one_tab_group_has_no_toggle_and_no_fold_key() {
     redraw(&mut a, &c);
     assert_eq!(focus::focused(&a), ViewKind::Mixer);
     let mixer = text(&c, dock(), "mixer").unwrap();
-    assert!(toggles(&c, dock())
-        .iter()
-        .all(|t| (t.center().y - mixer.center().y).abs() > 6.0));
+    assert!(
+        toggles(&c, dock())
+            .iter()
+            .all(|t| (t.center().y - mixer.center().y).abs() > 6.0)
+    );
     let ids: Vec<String> =
         crate::view::commands::definitions(&a, crate::view::commands::Screen::Mixer)
             .into_iter()

@@ -82,7 +82,12 @@ fn native_duplicate_layers_sound_and_stopping_one_track_keeps_the_other_held() {
         peak(&audio_a) < peak(&audio_b) * 0.1,
         "Stopped track must release its organ voices"
     );
-    println!("Offline native layers: initial peak={heard}, stopped peak={}, held other track peak={}, elapsed={:?}; no output device used",peak(&audio_a),peak(&audio_b),started.elapsed());
+    println!(
+        "Offline native layers: initial peak={heard}, stopped peak={}, held other track peak={}, elapsed={:?}; no output device used",
+        peak(&audio_a),
+        peak(&audio_b),
+        started.elapsed()
+    );
     assert!(b.process(&[0; 128], &[0; 128], 3, &mut audio_b, 2));
     assert!(track_b.silence(&mut audio_b));
 }

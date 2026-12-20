@@ -1,6 +1,6 @@
 //! 実 engine との契約。repo root の `.voicevox-engine-path`（git 管理外）に `run.exe` の
 //! パスを1行で書いておき、`cargo test -- --ignored voicevox` で走らせる。
-use super::engine::{connect, executable, kill_listener, Engine, Failure, START_TIMEOUT};
+use super::engine::{Engine, Failure, START_TIMEOUT, connect, executable, kill_listener};
 use super::{cache, client::Client, score::Score, score::ScoreNote};
 use std::process::Command;
 use std::time::{Duration, Instant};

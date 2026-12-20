@@ -13,8 +13,8 @@ use eframe::egui;
 use std::{
     collections::BTreeMap,
     sync::{
-        atomic::{AtomicU64, Ordering},
         Arc,
+        atomic::{AtomicU64, Ordering},
     },
 };
 mod commands;
@@ -93,7 +93,7 @@ impl State {
     }
 }
 
-const UNSUPPORTED: &str = "Select Surge XT, Vaporizer2, Six Sines or Floe";
+const UNSUPPORTED: &str = "Select Surge XT, Vaporizer2, Six Sines, Floe or Altitude";
 
 fn begin(app: &mut App, layer: u64) -> Result<(), String> {
     let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;

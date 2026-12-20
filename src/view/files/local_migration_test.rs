@@ -68,8 +68,10 @@ fn migrated_local_mid_reopens_with_patches_and_restores_after_restart() {
     assert_eq!(std::fs::read(&mid).unwrap(), original);
     drop(restarted);
     drop(restore);
-    assert!(crate::store::config::Store::local()
-        .navigation
-        .last_mid
-        .is_none());
+    assert!(
+        crate::store::config::Store::local()
+            .navigation
+            .last_mid
+            .is_none()
+    );
 }

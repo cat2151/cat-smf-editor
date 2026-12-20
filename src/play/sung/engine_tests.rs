@@ -2,7 +2,7 @@
 //! `.voicevox-engine-path`（git 管理外）に `run.exe` のパスを1行で書き、
 //! `cargo test -- --ignored voicevox` で走らせる。
 use super::prerender;
-use super::tests::{app_at, donguri, render, BAR_2, FADE, RATE, SINGER};
+use super::tests::{BAR_2, FADE, RATE, SINGER, app_at, donguri, render};
 use crate::play::playback::Mode;
 use cat_smf_editor::voicevox::{cache, client::Client, pcm, score::from_track};
 use std::time::{Duration, Instant};

@@ -105,13 +105,15 @@ fn pattern_edit_common_boundary_maps_velocity_start_length_and_rejects_outside()
         .unwrap();
     assert_eq!((src.tick, src.data[1]), (180, 45));
     let before = bytes(&a);
-    assert!(a
-        .edit_music(|m| edit::note_length::set_duration(&mut m.tracks[source], event, 3000))
-        .is_err());
+    assert!(
+        a.edit_music(|m| edit::note_length::set_duration(&mut m.tracks[source], event, 3000))
+            .is_err()
+    );
     assert_eq!(bytes(&a), before);
-    assert!(a
-        .edit_music(|m| edit::note_move::move_note(&mut m.tracks[source], event, -2000))
-        .is_err());
+    assert!(
+        a.edit_music(|m| edit::note_move::move_note(&mut m.tracks[source], event, -2000))
+            .is_err()
+    );
     assert_eq!(bytes(&a), before);
     a.undo_music().unwrap();
     assert_eq!(a.patterns.editing.as_ref().unwrap().pattern, id);
@@ -131,10 +133,12 @@ fn pattern_edit_selection_delete_is_source_only_and_undoable() {
     press(&mut a, &c, Key::S);
     press(&mut a, &c, Key::S);
     press(&mut a, &c, Key::D);
-    assert!(a.loaded.as_ref().unwrap().music.tracks[source]
-        .events
-        .iter()
-        .all(|e| !note_on(e) || e.tick >= 1920));
+    assert!(
+        a.loaded.as_ref().unwrap().music.tracks[source]
+            .events
+            .iter()
+            .all(|e| !note_on(e) || e.tick >= 1920)
+    );
     assert_eq!(
         a.loaded.as_ref().unwrap().music.tracks[source]
             .events
@@ -221,12 +225,13 @@ fn pattern_edit_source_direct_input_is_disabled_and_running_sequence_refreshes()
     a.patterns.editing = None;
     refresh(&mut a);
     let before = bytes(&a);
-    assert!(a
-        .edit_music(|m| {
+    assert!(
+        a.edit_music(|m| {
             m.tracks[source].events.clear();
             Ok(())
         })
-        .is_err());
+        .is_err()
+    );
     crate::view::mml_input::open(&mut a, &c, false);
     assert!(!a.mml_input.open);
     assert_eq!(bytes(&a), before);

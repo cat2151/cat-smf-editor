@@ -83,7 +83,7 @@ pub fn owner(a: &App, ctx: &egui::Context) -> Screen {
     if a.player_selection.kit_open {
         return Screen::Waiting;
     }
-    use crate::view::dock::{focus, locate, Host, ViewKind};
+    use crate::view::dock::{Host, ViewKind, focus, locate};
     let view = locate::view_at(a, ctx);
     if view == Some(ViewKind::Help) {
         return Screen::Help;
@@ -210,7 +210,7 @@ pub(crate) fn root_owner(a: &App) -> Screen {
             return Screen::DrumInput;
         }
         // A grid placed in a pane stays open beside the pane holding the keys.
-        use crate::view::dock::{focus, ViewKind};
+        use crate::view::dock::{ViewKind, focus};
         if !focus::placed(a, ViewKind::StepSequencer)
             || focus::focused(a) == ViewKind::StepSequencer
         {

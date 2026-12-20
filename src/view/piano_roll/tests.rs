@@ -1,6 +1,6 @@
 use super::{
-    hover::{hovered, lit, part_at, part_rect, Part},
     ROW_HEIGHT, STAFF_COLOR,
+    hover::{Part, hovered, lit, part_at, part_rect},
 };
 use crate::view::{note_edit::tests::render, row::beat_color, tests::app};
 use cat_smf_editor::model::{Event, Music, Track};
@@ -284,9 +284,11 @@ fn start_middle_and_end_parts_each_occupy_one_third_of_the_note() {
         assert_eq!(start.right(), middle.left());
         assert_eq!(middle.right(), end.left());
         assert_eq!(end.right(), note.right());
-        assert!([start, middle, end]
-            .iter()
-            .all(|r| r.y_range() == note.y_range()));
+        assert!(
+            [start, middle, end]
+                .iter()
+                .all(|r| r.y_range() == note.y_range())
+        );
     }
 }
 

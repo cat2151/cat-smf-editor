@@ -10,11 +10,7 @@ const RENDERING: Duration = Duration::from_millis(32);
 const RESTING: Duration = Duration::from_millis(500);
 
 fn interval(idle: bool) -> Duration {
-    if idle {
-        RESTING
-    } else {
-        RENDERING
-    }
+    if idle { RESTING } else { RENDERING }
 }
 
 impl Audition {

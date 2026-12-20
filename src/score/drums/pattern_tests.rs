@@ -3,7 +3,7 @@ use crate::{
     model::Music,
     score::{
         note_view::NoteView,
-        pattern::{self, operations, Catalog},
+        pattern::{self, Catalog, operations},
     },
 };
 
@@ -64,10 +64,12 @@ fn existing_short_drum_pattern_renders_across_bars_without_mutating_the_source()
         hits(&output.events[&track], 100),
         vec![(0, 36, 2159), (240, 38, 3600), (2160, 36, 1680)]
     );
-    assert!(output.events[&track]
-        .iter()
-        .filter(|e| crate::score::note_view::note_off(e))
-        .all(|e| e.data[1] == 43));
+    assert!(
+        output.events[&track]
+            .iter()
+            .filter(|e| crate::score::note_view::note_off(e))
+            .all(|e| e.data[1] == 43)
+    );
     assert_eq!(crate::smf_io::encode(&music).unwrap(), before);
     let context = pattern::editing::Context {
         track,

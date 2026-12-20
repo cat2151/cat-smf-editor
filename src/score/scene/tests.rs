@@ -114,19 +114,21 @@ fn multimeasure_overlaps_meter_mismatch_and_length_edits_reject_atomically() {
         assert!(grid::place(&mut m, Some(s), lane, measure, Some(part)).is_err());
         assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     }
-    assert!(patterns::resize(
-        &mut m,
-        p,
-        vec![
-            Meter {
-                numerator: 3,
-                exponent: 2,
-                ticks: 1440
-            };
-            2
-        ]
-    )
-    .is_err());
+    assert!(
+        patterns::resize(
+            &mut m,
+            p,
+            vec![
+                Meter {
+                    numerator: 3,
+                    exponent: 2,
+                    ticks: 1440
+                };
+                2
+            ]
+        )
+        .is_err()
+    );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     assert!(patterns::delete(&mut m, p).is_err());
 }
@@ -181,19 +183,21 @@ fn scene_meter_edits_keep_measure_positions_and_song_length_follows_placements()
     // The measure number is the saved position, so the cell cannot drift onto another meter.
     assert!(sizing::scene(&mut m, id, vec![half.clone(), half, whole]).is_err());
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
-    assert!(sizing::scene(
-        &mut m,
-        id,
-        vec![
-            Meter {
-                numerator: 3,
-                exponent: 2,
-                ticks: 1440
-            };
-            3
-        ]
-    )
-    .is_err());
+    assert!(
+        sizing::scene(
+            &mut m,
+            id,
+            vec![
+                Meter {
+                    numerator: 3,
+                    exponent: 2,
+                    ticks: 1440
+                };
+                3
+            ]
+        )
+        .is_err()
+    );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     let song = grid::add_lane(&mut m, None).unwrap();
     grid::place(&mut m, None, song, 2, Some(PatternOrScene::Pattern(p))).unwrap();

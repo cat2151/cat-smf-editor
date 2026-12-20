@@ -271,7 +271,7 @@ pub(crate) fn background_enabled(a: &App) -> bool {
 /// The placed view whose own input, or the overview itself, is open: its pane stays usable
 /// while the rest of the windows are disabled, as its floating window does.
 pub(crate) fn input_view(a: &App, ctx: &egui::Context) -> Option<crate::view::dock::ViewKind> {
-    use crate::view::dock::{focus, ViewKind};
+    use crate::view::dock::{ViewKind, focus};
     let view = match commands::root_owner(a) {
         Screen::DrumInput => ViewKind::StepSequencer,
         Screen::ParameterInput => ViewKind::ParameterCurve,

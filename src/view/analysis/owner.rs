@@ -20,7 +20,7 @@ unsafe extern "system" {
     fn GetWindowThreadProcessId(window: Hwnd, process: *mut u32) -> u32;
     fn SetWindowLongPtrW(window: Hwnd, index: i32, value: isize) -> isize;
     fn SetWindowPos(window: Hwnd, after: Hwnd, x: i32, y: i32, cx: i32, cy: i32, flags: u32)
-        -> i32;
+    -> i32;
 }
 
 fn ours(window: Hwnd) -> bool {

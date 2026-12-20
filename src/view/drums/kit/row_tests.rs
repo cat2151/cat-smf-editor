@@ -1,5 +1,5 @@
 use super::*;
-use commands::{apply, Action};
+use commands::{Action, apply};
 fn app() -> App {
     let mut a = super::super::kit_edit_tests::fixture(128);
     let mut patch = a.loaded.as_ref().unwrap().patches[1].clone();
@@ -104,20 +104,26 @@ fn assignment_remaps_container_pattern_hits_and_offs_atomically() {
     assert_eq!(a.drum_editor.kit.slot, 3);
     assert_eq!(a.drum_editor.kit.note, Some(35));
     let events = &a.loaded.as_ref().unwrap().music.tracks[1].events;
-    assert!(events
-        .iter()
-        .any(|e| cat_smf_editor::score::note_view::note_on(e) && e.data == [35, 64]));
-    assert!(!events
-        .iter()
-        .any(|e| (cat_smf_editor::score::note_view::note_on(e)
-            || cat_smf_editor::score::note_view::note_off(e))
-            && e.data[0] == 36));
+    assert!(
+        events
+            .iter()
+            .any(|e| cat_smf_editor::score::note_view::note_on(e) && e.data == [35, 64])
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|e| (cat_smf_editor::score::note_view::note_on(e)
+                || cat_smf_editor::score::note_view::note_off(e))
+                && e.data[0] == 36)
+    );
     assert!(super::super::is_open(&a));
     a.undo_music().unwrap();
-    assert!(a.loaded.as_ref().unwrap().music.tracks[1]
-        .events
-        .iter()
-        .any(|e| cat_smf_editor::score::note_view::note_on(e) && e.data == [36, 64]));
+    assert!(
+        a.loaded.as_ref().unwrap().music.tracks[1]
+            .events
+            .iter()
+            .any(|e| cat_smf_editor::score::note_view::note_on(e) && e.data == [36, 64])
+    );
 }
 
 #[test]

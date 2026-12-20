@@ -192,11 +192,7 @@ fn thread_cpu_us() -> u64 {
             &mut user,
         )
     };
-    if ok == 0 {
-        0
-    } else {
-        (kernel + user) / 10
-    }
+    if ok == 0 { 0 } else { (kernel + user) / 10 }
 }
 
 #[cfg(not(windows))]

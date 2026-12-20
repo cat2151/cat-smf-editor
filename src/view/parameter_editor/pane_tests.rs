@@ -1,8 +1,8 @@
 //! The curve placed in a pane draws there instead of floating, and edits as the floating one does.
-use super::variation_tests::fixture::{fixture as variation_fixture, index_curve, Fixture};
+use super::variation_tests::fixture::{Fixture, fixture as variation_fixture, index_curve};
 use super::*;
-use crate::view::commands::{owner, Screen};
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::commands::{Screen, owner};
+use crate::view::dock::{ViewKind, focus, window};
 use crate::view::patterns::workspace_tests::{context, frame, key, text};
 use egui::{Key, Modifiers};
 use std::ops::{Deref, DerefMut};
@@ -91,11 +91,7 @@ fn dock() -> egui::ViewportId {
 
 /// The window receiving the keys typed into the curve.
 fn host(place: Place) -> egui::ViewportId {
-    if place == Place::Dock {
-        dock()
-    } else {
-        ROOT
-    }
+    if place == Place::Dock { dock() } else { ROOT }
 }
 
 fn minimap() -> egui::Id {
@@ -300,9 +296,10 @@ fn the_variation_chooser_opens_in_the_dock_window_and_applies() {
     assert_eq!(owner(&a, &c), Screen::ParameterInput);
     assert!(visible(&c, dock()));
     assert!(shows_text(&c, dock(), "Apply  Enter"));
-    assert!(!c.memory(|m| m
-        .area_rect(egui::Id::unique("macro-variation-point"))
-        .is_some()));
+    assert!(!c.memory(|m| {
+        m.area_rect(egui::Id::unique("macro-variation-point"))
+            .is_some()
+    }));
     press(&mut a, &c, dock(), Key::ArrowUp);
     press(&mut a, &c, dock(), Key::ArrowUp);
     press(&mut a, &c, dock(), Key::Enter);

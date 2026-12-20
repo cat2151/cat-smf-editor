@@ -52,11 +52,13 @@ fn same_measure_is_transient_preserves_channel_and_roundtrips() {
     );
     m.tracks[0].events[0].data[0] = 65;
     m.tracks[0].events[1].data[0] = 65;
-    assert!(expand(&m, 0)
-        .unwrap()
-        .0
-        .iter()
-        .any(|e| e.tick == 3960 && e.data[0] == 65));
+    assert!(
+        expand(&m, 0)
+            .unwrap()
+            .0
+            .iter()
+            .any(|e| e.tick == 3960 && e.data[0] == 65)
+    );
 }
 
 #[test]

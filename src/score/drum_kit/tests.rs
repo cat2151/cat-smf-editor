@@ -117,10 +117,12 @@ fn actual_notes_multiple_rows_and_meters_keep_independent_velocities_and_offs_af
         assert_eq!(offs, [480, length, 2 * length]);
         assert_eq!(rows(t, &read(t).unwrap().unwrap()).len(), 6);
         toggle(&mut m, 0, 0, 1, 0).unwrap();
-        assert!(!m.tracks[0]
-            .events
-            .iter()
-            .any(|e| (note_on(e) || note_off(e)) && e.data[0] == 0));
+        assert!(
+            !m.tracks[0]
+                .events
+                .iter()
+                .any(|e| (note_on(e) || note_off(e)) && e.data[0] == 0)
+        );
     }
 }
 #[test]

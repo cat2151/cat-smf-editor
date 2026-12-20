@@ -139,9 +139,10 @@ fn raw_track_selection_leaves_song_alone_and_keeps_the_container_uneditable() {
     assert!(a.patterns.raw_context.is_none());
     let note = raw_note(&a);
     let before = bytes(&a);
-    assert!(a
-        .edit_music(|m| edit::note_length::set_duration(&mut m.tracks[source], note, 2200))
-        .is_err());
+    assert!(
+        a.edit_music(|m| edit::note_length::set_duration(&mut m.tracks[source], note, 2200))
+            .is_err()
+    );
     assert_eq!(bytes(&a), before);
     let p = crate::play::transport::prepare(&a, crate::play::playback::Mode::AllTracks).unwrap();
     assert!(p.parts.iter().all(|part| part.0 != source));

@@ -33,10 +33,12 @@ fn pattern_edit_piano_drag_maps_destination_position_and_length_to_source() {
             ),
             expected
         );
-        assert!(!l.music.tracks[0]
-            .events
-            .iter()
-            .any(|e| note_on(e) && e.tick >= 1920));
+        assert!(
+            !l.music.tracks[0]
+                .events
+                .iter()
+                .any(|e| note_on(e) && e.tick >= 1920)
+        );
     }
 }
 

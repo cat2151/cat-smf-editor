@@ -1,5 +1,5 @@
 //! Panes folded to one line, or one column inside a row. Nothing is remembered across runs.
-use super::{focus, Axis, Layout, Node, ViewKind};
+use super::{Axis, Layout, Node, ViewKind, focus};
 use crate::app::App;
 use eframe::egui;
 
@@ -83,7 +83,7 @@ pub(crate) fn unfold(a: &mut App, view: ViewKind) {
     }
 }
 
-/// The header line's height, which is also the width of a pane folded inside a row.
+/// The toggle's size.
 pub(crate) fn thickness(ui: &egui::Ui) -> f32 {
     ui.spacing().interact_size.y
 }
@@ -108,57 +108,54 @@ impl Side {
     }
 }
 
-/// Draws the top of `view`'s pane, which folds toward `side`: a line with the toggle and
-/// `title`, or the view's name once folded, rotated when folded inside a row.
-/// `true` while it is open.
-pub(crate) fn header(
-    a: &mut App,
+/// Draws folded `view` in `strip`, a line folded toward the top or a column folded toward a
+/// side: the toggle and the view's name, rotated in a column. `true` when clicked anywhere.
+pub(crate) fn strip(
     ui: &mut egui::Ui,
+    strip: egui::Rect,
     view: ViewKind,
     side: Side,
-    title: impl FnOnce(&mut egui::Ui),
+    fill: egui::Color32,
 ) -> bool {
-    let open = !folded(a, view);
-    let size = thickness(ui);
-    let mut rect = ui.available_rect_before_wrap();
-    if open || side == Side::Top {
-        rect.max.y = rect.min.y + size;
-    }
-    // Register the background before its children so the toggle and tabs keep their clicks.
-    let background = ui.interact(
-        rect,
-        ui.scope_id().with("pane-header"),
+    ui.painter().rect_filled(strip, 0.0, fill);
+    let response = ui.interact(
+        strip,
+        ui.scope_id().with("folded-strip"),
         egui::Sense::click(),
     );
-    let clicked = if !open && side != Side::Top {
-        let toggle = toggle_button(ui, open, side, size);
-        paint_side_title(ui, rect, toggle.rect.bottom(), view.name());
-        toggle
-            .on_hover_text(format!("{}\n{}", view.name(), hint(open)))
-            .clicked()
+    // Where an open pane's toggle sits on its tab bar.
+    let bar = strip.width().min(strip.height());
+    let size = thickness(ui).min(bar);
+    let inset = (bar - size) / 2.0;
+    let corner = if side == Side::Top {
+        egui::vec2(0.0, inset)
     } else {
-        ui.horizontal(|ui| {
-            ui.set_height(size);
-            // Header names belong to the background action rather than text selection.
-            ui.style_mut().interaction.selectable_labels = false;
-            let clicked = toggle_button(ui, open, side, size)
-                .on_hover_text(hint(open))
-                .clicked();
-            if open {
-                title(ui);
-            } else {
-                ui.label(view.name());
-            }
-            clicked
-        })
-        .inner
+        egui::Vec2::splat(inset)
     };
-    if clicked || (!open && background.clicked()) {
-        toggle(a, view);
-    } else if open && background.clicked() && focus::takes_focus(view) {
-        focus::set(a, view);
-    }
-    !folded(a, view)
+    let button = egui::Rect::from_min_size(strip.min + corner, egui::vec2(size, size));
+    paint_chevron(ui, angle(false, side), button, &response);
+    let response = if side == Side::Top {
+        ui.painter_at(strip).text(
+            egui::pos2(button.right() + 4.0, strip.center().y),
+            egui::Align2::LEFT_CENTER,
+            view.name(),
+            egui::TextStyle::Button.resolve(ui.style()),
+            ui.visuals().text_color(),
+        );
+        response.on_hover_text(hint(false))
+    } else {
+        paint_side_title(ui, strip, button.bottom(), view.name());
+        response.on_hover_text(format!("{}\n{}", view.name(), hint(false)))
+    };
+    response.clicked()
+}
+
+/// The toggle of an open pane, which folds toward `side`. `true` when clicked.
+pub(crate) fn bar_toggle(ui: &mut egui::Ui, side: Side) -> egui::Response {
+    let size = thickness(ui);
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::click());
+    paint_chevron(ui, angle(true, side), rect, &response);
+    response.on_hover_text(hint(true))
 }
 
 fn paint_side_title(ui: &egui::Ui, strip: egui::Rect, button_bottom: f32, title: &str) {
@@ -190,26 +187,23 @@ fn hint(open: bool) -> &'static str {
 
 /// The chevron points the way the pane goes: down and right inside a column as in a tree view,
 /// toward `side` and back inside a row.
-fn toggle_button(ui: &mut egui::Ui, open: bool, side: Side, size: f32) -> egui::Response {
+fn angle(open: bool, side: Side) -> f32 {
     use std::f32::consts::TAU;
-    let (_, response) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::click());
-    let angle = match (open, side) {
+    match (open, side) {
         (true, Side::Top) => 0.0,
         (true, Side::Left) | (false, Side::Right) => TAU / 4.0,
         (false, Side::Top) | (true, Side::Right) | (false, Side::Left) => -TAU / 4.0,
-    };
-    paint_chevron(ui, angle, &response);
-    response
+    }
 }
 
 /// Thicker than egui's own strokes, so the chevron stands apart from a checkbox's tick.
 pub(crate) const CHEVRON_WIDTH: f32 = 1.75;
 
 /// An open stroked chevron pointing down at `angle` zero, unlike the filled triangle of play.
-fn paint_chevron(ui: &egui::Ui, angle: f32, response: &egui::Response) {
+fn paint_chevron(ui: &egui::Ui, angle: f32, rect: egui::Rect, response: &egui::Response) {
     let visuals = ui.style().interact(response);
-    let half = response.rect.height() * 0.2 + visuals.expansion;
-    let center = response.rect.center();
+    let half = rect.height() * 0.2 + visuals.expansion;
+    let center = rect.center();
     let rotation = egui::emath::Rot2::from_angle(angle);
     let points = [
         egui::vec2(-half, -half * 0.5),

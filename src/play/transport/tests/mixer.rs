@@ -188,8 +188,10 @@ fn mixer_draws_track_columns_with_db_scale_above_the_values() {
     let top = texts.iter().find(|t| t.galley.text() == "+6 dB").unwrap();
     let bottom = texts.iter().find(|t| t.galley.text() == "-36 dB").unwrap();
     assert!(bottom.pos.y > top.pos.y + 200.0);
-    assert!(texts
-        .iter()
-        .any(|t| t.galley.text() == "+0 dB" && t.pos.y > bottom.pos.y));
+    assert!(
+        texts
+            .iter()
+            .any(|t| t.galley.text() == "+0 dB" && t.pos.y > bottom.pos.y)
+    );
     assert!(!texts.iter().any(|t| t.galley.text().contains(" %")));
 }

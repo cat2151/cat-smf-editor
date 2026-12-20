@@ -1,8 +1,8 @@
 //! The grid placed in a pane draws there instead of floating, and edits as the floating one does.
 use super::window::Kind;
 use super::*;
-use crate::view::commands::{owner, Screen};
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::commands::{Screen, owner};
+use crate::view::dock::{ViewKind, focus, window};
 use crate::view::patterns::workspace_tests::{context, frame, key, text};
 use egui::Modifiers;
 
@@ -62,11 +62,7 @@ fn dock() -> egui::ViewportId {
 
 /// The window receiving the keys typed into the grid.
 fn host(place: Place) -> egui::ViewportId {
-    if place == Place::Dock {
-        dock()
-    } else {
-        ROOT
-    }
+    if place == Place::Dock { dock() } else { ROOT }
 }
 
 /// A test-only rectangle each grid records while drawing its cells.
@@ -325,9 +321,10 @@ fn the_kit_note_picker_opens_in_the_dock_window_and_closes() {
     c.data_mut(|d| d.remove::<egui::Rect>(egui::Id::unique("kit-picker-clip")));
     frame(&mut a, &c, ROOT, vec![]);
     assert!(visible(&c, dock()));
-    assert!(c.data(|d| d
-        .get_temp::<egui::Rect>(egui::Id::unique("kit-picker-clip"))
-        .is_some()));
+    assert!(c.data(|d| {
+        d.get_temp::<egui::Rect>(egui::Id::unique("kit-picker-clip"))
+            .is_some()
+    }));
     assert!(!c.memory(|m| m.area_rect(egui::Id::unique("kit-note-picker")).is_some()));
     // The picker replaces the grid until it closes.
     assert!(!drawn(&mut a, &c, Kind::Kit));

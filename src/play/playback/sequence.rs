@@ -173,14 +173,18 @@ mod guide_tests {
         a.loaded.as_mut().unwrap().refresh();
         assert!(!a.can_edit_notes(3));
         assert!(super::super::sounding::silent(&a, 3));
-        assert!(super::super::sounding::sounding(&a, 3, Mode::Track)
-            .unwrap()
-            .events
-            .is_empty());
+        assert!(
+            super::super::sounding::sounding(&a, 3, Mode::Track)
+                .unwrap()
+                .events
+                .is_empty()
+        );
         assert!(sequence_track(&a, 3, Mode::Track).unwrap().notes.is_empty());
-        assert!(!sequence_track(&a, 0, Mode::AllTracks)
-            .unwrap()
-            .notes
-            .is_empty());
+        assert!(
+            !sequence_track(&a, 0, Mode::AllTracks)
+                .unwrap()
+                .notes
+                .is_empty()
+        );
     }
 }

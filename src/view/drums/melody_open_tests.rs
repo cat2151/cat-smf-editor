@@ -57,7 +57,7 @@ fn a_container_opened_on_the_grid_reopens_it_for_every_pattern_and_after_a_resta
 /// pattern of the container hands the keys to the Song yet keeps the grid on.
 #[test]
 fn a_docked_grid_stays_on_when_a_song_cell_of_another_pattern_is_clicked() {
-    use crate::view::dock::{focus, ViewKind};
+    use crate::view::dock::{ViewKind, focus};
     use crate::view::patterns::workspace::{self, Pane};
     use cat_smf_editor::score::scene::arrangement::{self, PatternOrScene};
     let mut a = ordinary_pattern();
@@ -124,9 +124,10 @@ fn a_placed_grid_draws_notes_when_layout_arrives_after_session_restore() {
             }));
         }
         assert!(is_open(&restored) && melody::active(&restored));
-        assert!(ctx
-            .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip")))
-            .is_some());
+        assert!(
+            ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("melody-clip")))
+                .is_some()
+        );
         let measure = playback::measure(&restored).unwrap();
         let notes = cat_smf_editor::score::step_notes::notes(
             &restored.loaded.as_ref().unwrap().visible().tracks[restored.track],

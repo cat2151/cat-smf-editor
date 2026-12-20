@@ -30,14 +30,16 @@ fn dragging_reference_previews_rank_colors_and_keeps_tick_curve_and_tempos() {
     let mismatch = super::super::references::MISMATCH;
     assert_eq!(reference_labels(&output, color), ["120.0 BPM", "150.0 BPM"]);
     let top = circles(&output, TEMPO)[1].0.y;
-    assert!(output
-        .shapes
-        .iter()
-        .filter_map(|s| match &s.shape {
-            Shape::Text(t) if t.galley.text() == "150.0 BPM" => Some(t.pos.y),
-            _ => None,
-        })
-        .all(|y| y >= top));
+    assert!(
+        output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                Shape::Text(t) if t.galley.text() == "150.0 BPM" => Some(t.pos.y),
+                _ => None,
+            })
+            .all(|y| y >= top)
+    );
     let before = app.loaded.as_ref().unwrap().music.clone();
     let original =
         reference_tempo::read(&super::super::trills::prepare(&mut app).unwrap()).unwrap();
@@ -150,9 +152,11 @@ fn horizontal_reference_drag_does_not_save_or_split_equal_ranks() {
     hold(&mut app, &ctx, 11.0, from, from + egui::vec2(40.0, 0.0));
     release(&mut app, &ctx, 11.1, from + egui::vec2(40.0, 0.0));
     assert_eq!(app.generation, before);
-    assert!(reference_tempo::read(&app.loaded.as_ref().unwrap().music)
-        .unwrap()
-        .is_empty());
+    assert!(
+        reference_tempo::read(&app.loaded.as_ref().unwrap().music)
+            .unwrap()
+            .is_empty()
+    );
     let points = reference_tempo::read(&super::super::trills::prepare(&mut app).unwrap()).unwrap();
     assert_eq!(reference_tempo::ranks(&points), [1, 1]);
 }

@@ -86,17 +86,20 @@ fn r_opens_with_black_moras_on_white_backgrounds_above_note_rectangles() {
             panic!("white background immediately before lyric");
         };
         assert_eq!(background.fill, egui::Color32::WHITE);
-        assert!(background
-            .rect
-            .contains_rect(egui::Rect::from_min_size(text.pos, text.galley.size())));
+        assert!(
+            background
+                .rect
+                .contains_rect(egui::Rect::from_min_size(text.pos, text.galley.size()))
+        );
         assert!(shape.clip_rect.intersects(background.rect));
-        assert!(text
-            .galley
-            .job
-            .sections
-            .iter()
-            .all(|section| section.format.color == egui::Color32::BLACK
-                && section.format.font_id.size >= 14.0));
+        assert!(
+            text.galley
+                .job
+                .sections
+                .iter()
+                .all(|section| section.format.color == egui::Color32::BLACK
+                    && section.format.font_id.size >= 14.0)
+        );
         assert!(!output.shapes[i + 1..].iter().any(|later| matches!(&later.shape, Shape::Rect(rect) if rect.stroke.width == 0.5 && rect.rect.intersects(background.rect))));
     }
     assert_eq!(count, 3, "each mora reaches the actual r-key window");

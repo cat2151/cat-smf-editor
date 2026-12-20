@@ -1,43 +1,7 @@
-//! Views sharing one pane as tabs: which one each group shows. Nothing is remembered across runs,
-//! so every group starts on its first tab.
-use super::{focus, Layout, Node, ViewKind};
+//! Views sharing one pane as tabs: which one each group shows. The window's tree holds the tab in
+//! front, so nothing is remembered across runs and every group starts on its first tab.
+use super::{Layout, Node, ViewKind, focus};
 use crate::app::App;
-use eframe::egui;
-
-/// The tab each group shows, the group named by its first view.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub(crate) struct Shown(Vec<Entry>);
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct Entry {
-    first: ViewKind,
-    view: ViewKind,
-    /// The focused view when the group was last drawn.
-    seen: Option<ViewKind>,
-}
-
-impl Shown {
-    fn entry(&mut self, first: ViewKind) -> &mut Entry {
-        if let Some(i) = self.0.iter().position(|e| e.first == first) {
-            return &mut self.0[i];
-        }
-        self.0.push(Entry {
-            first,
-            view: first,
-            seen: None,
-        });
-        self.0.last_mut().unwrap()
-    }
-
-    fn stored(&self, views: &[ViewKind]) -> ViewKind {
-        self.0
-            .iter()
-            .find(|e| Some(&e.first) == views.first())
-            .map(|e| e.view)
-            .filter(|view| views.contains(view))
-            .unwrap_or(views[0])
-    }
-}
 
 fn find(node: &Node, view: ViewKind) -> Option<&[ViewKind]> {
     match node {
@@ -57,9 +21,22 @@ pub(crate) fn group(layout: &Layout, view: ViewKind) -> Option<Vec<ViewKind>> {
         .map(<[ViewKind]>::to_vec)
 }
 
+/// The tab in front of `views` in its window's tree.
+fn front(a: &App, views: &[ViewKind]) -> ViewKind {
+    a.pane_tiles
+        .front(a.layout.generation, &focus::written(a), views)
+        .unwrap_or(views[0])
+}
+
+fn bring(a: &mut App, views: &[ViewKind], view: ViewKind) {
+    let written = focus::written(a);
+    a.pane_tiles
+        .bring(a.layout.generation, &written, views, view);
+}
+
 /// The tab `views` shows now.
 pub(crate) fn shown(a: &App, views: &[ViewKind]) -> ViewKind {
-    fallback(a, views, a.pane_tabs.stored(views))
+    fallback(a, views, front(a, views))
 }
 
 /// A tab that holds the focus exactly while it is open shows the first tab once it closed.
@@ -76,25 +53,21 @@ pub(crate) fn hidden(a: &App, view: ViewKind) -> bool {
     group(&focus::root(a), view).is_some_and(|views| shown(a, &views) != view)
 }
 
-/// The tab to draw this frame. A view of the group that took the focus since the last draw,
-/// as one opened by its own key does, comes to the front.
-pub(crate) fn sync(a: &mut App, views: &[ViewKind]) -> ViewKind {
+/// The tab to draw this frame. When the focus moved since the window was last drawn, a view of
+/// the group that took it, as one opened by its own key does, comes to the front.
+pub(crate) fn sync(a: &mut App, views: &[ViewKind], moved: bool) -> ViewKind {
     let mut view = shown(a, views);
     let focused = focus::focused(a);
-    let entry = a.pane_tabs.entry(views[0]);
-    if entry.seen != Some(focused) {
-        if views.contains(&focused) {
-            view = focused;
-        }
-        entry.seen = Some(focused);
+    if moved && views.contains(&focused) {
+        view = focused;
     }
-    entry.view = view;
+    bring(a, views, view);
     view
 }
 
 /// Shows `view` and gives it the focus; a view that takes no focus leaves the focus where it is.
 pub(crate) fn select(a: &mut App, views: &[ViewKind], view: ViewKind) {
-    a.pane_tabs.entry(views[0]).view = view;
+    bring(a, views, view);
     if !focus::takes_focus(view) {
         return;
     }
@@ -136,20 +109,6 @@ pub(crate) fn step(a: &mut App, forward: bool) {
 /// The focused pane sits among several tabs.
 pub(crate) fn switchable(a: &App) -> bool {
     group(&focus::root(a), focus::focused(a)).is_some_and(|views| views.len() > 1)
-}
-
-/// The line of tab names; the shown one is highlighted. Returns the clicked tab.
-pub(crate) fn header(ui: &mut egui::Ui, views: &[ViewKind], shown: ViewKind) -> Option<ViewKind> {
-    ui.horizontal(|ui| {
-        let mut clicked = None;
-        for view in views {
-            if ui.selectable_label(*view == shown, view.name()).clicked() {
-                clicked = Some(*view);
-            }
-        }
-        clicked
-    })
-    .inner
 }
 
 #[cfg(test)]

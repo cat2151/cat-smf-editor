@@ -11,8 +11,8 @@ use cat_smf_editor::{
         scene::arrangement::{self as grid, PatternOrScene},
     },
     voicevox::{
-        score::{FRAMES_PER_SECOND, LEAD_FRAMES},
         Voice,
+        score::{FRAMES_PER_SECOND, LEAD_FRAMES},
     },
 };
 

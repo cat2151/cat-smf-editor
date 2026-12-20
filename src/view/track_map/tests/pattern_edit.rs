@@ -1,7 +1,7 @@
 //! The track map draws a pattern container as it sounds, not as the stored records.
 use super::super::Notes;
 use crate::view::patterns::library;
-use crate::view::tests::unplaced::{fixture, CONTAINER};
+use crate::view::tests::unplaced::{CONTAINER, fixture};
 
 fn ticks_and_pitches(marks: &[super::super::notes::Mark]) -> Vec<(u64, u8)> {
     marks

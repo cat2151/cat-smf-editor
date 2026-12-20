@@ -162,9 +162,5 @@ pub(super) const STEM: f32 = 0.12;
 
 /// Stem x in gaps from a stemmed head's left edge: its right side when up, left when down.
 pub(super) fn stem_x(up: bool) -> f32 {
-    if up {
-        2.0 * 0.62 - 0.06
-    } else {
-        0.06
-    }
+    if up { 2.0 * 0.62 - 0.06 } else { 0.06 }
 }

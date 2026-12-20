@@ -144,7 +144,7 @@ fn tempo_supplied_public_input_and_palette_have_identical_atomic_results() {
 }
 #[test]
 fn public_pattern_arguments_reach_the_same_validation_and_undo() {
-    use cat_smf_editor::score::pattern::{operations, Catalog};
+    use cat_smf_editor::score::pattern::{Catalog, operations};
     let mut music = app().loaded.unwrap().music;
     let track = operations::create_source(&mut music).unwrap();
     let id = operations::create(&mut music, track, None).unwrap();
@@ -241,7 +241,7 @@ fn event_value_can_precede_the_common_kind_picker() {
 }
 #[test]
 fn supplied_creation_container_and_common_picker_create_the_same_mml_target() {
-    use cat_smf_editor::score::pattern::{operations, Catalog};
+    use cat_smf_editor::score::pattern::{Catalog, operations};
     let mut music = app().loaded.unwrap().music;
     operations::create_source(&mut music).unwrap();
     operations::create_source(&mut music).unwrap();
@@ -285,11 +285,12 @@ fn supplied_creation_container_and_common_picker_create_the_same_mml_target() {
         );
         let catalog = Catalog::read(&a.loaded.as_ref().unwrap().music).unwrap();
         let definition = &catalog.patterns[&pattern];
-        assert!(a
-            .patterns
-            .editing
-            .as_ref()
-            .is_some_and(|c| c.pattern == pattern && c.standalone));
+        assert!(
+            a.patterns
+                .editing
+                .as_ref()
+                .is_some_and(|c| c.pattern == pattern && c.standalone)
+        );
         let mut normal_before = music.clone();
         normal_before.tracks.truncate(3);
         let mut normal_after = a.loaded.as_ref().unwrap().music.clone();

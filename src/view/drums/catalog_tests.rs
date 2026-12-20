@@ -1,5 +1,5 @@
-use super::catalog::{parse, rows, Entry};
-use cmrt_patches::pitch_tracking::{PitchTrackingTable, PITCH_TRACKING_FILE};
+use super::catalog::{Entry, parse, rows};
+use cmrt_patches::pitch_tracking::{PITCH_TRACKING_FILE, PitchTrackingTable};
 use std::collections::{BTreeMap, BTreeSet};
 
 const SURGE: &str = "org.surge-synth-team.surge-xt";

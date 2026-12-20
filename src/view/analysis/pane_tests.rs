@@ -1,7 +1,7 @@
 //! The analysis placed in a pane draws there instead of in a window of its own.
 use super::*;
-use crate::view::commands::{owner, Screen};
-use crate::view::dock::{focus, window, ViewKind};
+use crate::view::commands::{Screen, owner};
+use crate::view::dock::{ViewKind, focus, window};
 use crate::view::patterns::workspace_tests::{context, frame, key};
 use eframe::egui::{Key, Modifiers};
 

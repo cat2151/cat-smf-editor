@@ -1,7 +1,7 @@
 //! Chord timing opened from a placed roll shows in the window holding the roll.
 use super::{song, spans};
 use crate::app::App;
-use crate::view::commands::{owner, Screen};
+use crate::view::commands::{Screen, owner};
 use crate::view::dock::window;
 use crate::view::patterns::workspace_tests::{context, frame, key};
 use eframe::egui::{self, Key, Modifiers};

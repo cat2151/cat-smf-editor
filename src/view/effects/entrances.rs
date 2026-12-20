@@ -1,8 +1,8 @@
 //! Bound surfaces open the whole container chain and regain their keys on close.
-use super::{open, Target};
+use super::{Target, open};
 use crate::{
     app::App,
-    view::dock::{focus, locate, ViewKind},
+    view::dock::{ViewKind, focus, locate},
 };
 use eframe::egui;
 

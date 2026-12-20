@@ -60,9 +60,10 @@ fn song_shows_four_rows_and_a_drop_on_the_fourth_saves_lanes_and_adds_four_more(
     assert_eq!(workspace::rows(&c2, None), 8);
     assert_eq!(a.patterns.workspace.song_cell.row, 3);
     frame(&mut a, &c, Pane::Song.viewport(), vec![]);
-    assert!(c
-        .data(|d| d.get_temp::<egui::Rect>(at(Pane::Song, 7, 5)))
-        .is_some());
+    assert!(
+        c.data(|d| d.get_temp::<egui::Rect>(at(Pane::Song, 7, 5)))
+            .is_some()
+    );
     key(&mut a, &c, Pane::Song.viewport(), Key::Z, Modifiers::CTRL);
     assert_eq!(bytes(&a), before);
 }
@@ -205,12 +206,13 @@ fn song_click_on_a_pattern_shows_it_in_the_event_list_and_keeps_the_song_window(
         .expect("event list shows a body");
     assert_eq!(editing.pattern, second, "{:?}", a.patterns.workspace.error);
     assert!(editing.placement.is_some());
-    assert!(c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+    assert!(
+        c.data(|d| d.get_temp::<bool>(egui::Id::unique((
             "workspace-visible",
             Pane::Song.viewport()
         ))))
-        .unwrap_or(false));
+        .unwrap_or(false)
+    );
     assert_eq!(a.patterns.workspace.return_to, None);
 }
 #[test]
@@ -256,12 +258,13 @@ fn song_click_on_an_empty_cell_leaves_the_scene_window_closed() {
     frame(&mut a, &c, Pane::Song.viewport(), vec![]);
     assert!(!a.patterns.workspace.scene_window);
     assert_eq!(a.patterns.workspace.scene, None);
-    assert!(!c
-        .data(|d| d.get_temp::<bool>(egui::Id::unique((
+    assert!(
+        !c.data(|d| d.get_temp::<bool>(egui::Id::unique((
             "workspace-visible",
             Pane::Scene.viewport()
         ))))
-        .unwrap_or(false));
+        .unwrap_or(false)
+    );
 }
 fn visible(c: &egui::Context, p: Pane) -> bool {
     c.data(|d| d.get_temp::<bool>(egui::Id::unique(("workspace-visible", p.viewport()))))
@@ -272,9 +275,10 @@ fn visible(c: &egui::Context, p: Pane) -> bool {
 fn candidate_click_rejects_a_filtered_pattern_with_a_stale_rect() {
     let (mut a, c, first, _, _) = verification_song();
     assert_eq!(a.patterns.workspace.scene_cell.query, "Pattern 2");
-    assert!(c
-        .data(|d| d.get_temp::<egui::Rect>(part(Pane::Scene, PatternOrScene::Pattern(first))))
-        .is_some());
+    assert!(
+        c.data(|d| d.get_temp::<egui::Rect>(part(Pane::Scene, PatternOrScene::Pattern(first))))
+            .is_some()
+    );
     candidate(&mut a, &c, Pane::Scene, PatternOrScene::Pattern(first));
 }
 #[test]
@@ -393,9 +397,10 @@ fn page_keys_and_candidate_drags_open_nothing() {
         key(&mut a, &c, song, k, Modifiers::NONE);
         seen.push(a.patterns.workspace.song_cell.choice);
     }
-    assert!(seen
-        .iter()
-        .any(|c| matches!(c, Some(PatternOrScene::Scene(_)))));
+    assert!(
+        seen.iter()
+            .any(|c| matches!(c, Some(PatternOrScene::Scene(_))))
+    );
     assert!(seen.contains(&Some(PatternOrScene::Pattern(second))));
     assert_eq!(a.patterns.editing, editing);
     assert!(!a.patterns.workspace.scene_window);

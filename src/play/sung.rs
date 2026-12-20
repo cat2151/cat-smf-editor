@@ -3,7 +3,7 @@
 //! 片 = 譜面の note の開始 frame から次の片の開始 frame まで。子音は前の片に入っているので、
 //! note-on のたびに片の頭へ移り、次の note-on まで続けて読めば元の WAV と同じ sample になる。
 use crate::play::audio_sequence::Sequence;
-use cat_smf_editor::voicevox::score::{Score, FRAMES_PER_SECOND, LEAD_FRAMES};
+use cat_smf_editor::voicevox::score::{FRAMES_PER_SECOND, LEAD_FRAMES, Score};
 use std::ops::Range;
 use std::sync::Arc;
 

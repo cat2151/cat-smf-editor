@@ -1,7 +1,7 @@
 //! The keyboard windows sit above the editor beside the windows that stay usable.
 use super::{
     commands::{self, Command, Screen},
-    dock::{focus, locate, ViewKind},
+    dock::{ViewKind, focus, locate},
     modal,
     patterns::workspace::Pane,
     presentation::{input_for, send_to},
@@ -12,8 +12,8 @@ use cat_smf_editor::score::{
     instrument::Patch,
     key_signature::KeySignature,
     pattern::{
-        recording::{self, Recorder, Settings},
         Catalog,
+        recording::{self, Recorder, Settings},
     },
     scene::arrangement::PatternOrScene,
 };
