@@ -139,7 +139,7 @@ pub(in crate::view::recording) fn retune(a: &mut App, s: &mut Session) {
         s.error = Some(
             a.audition
                 .error()
-                .unwrap_or(message::CANNOT_OPEN_RECORDING_INSTRUMENT)
+                .unwrap_or(message::cannot_open_recording_instrument())
                 .to_owned(),
         );
     }

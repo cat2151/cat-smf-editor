@@ -59,7 +59,7 @@ fn keys_played_without_rec_are_kept_listed_newest_first_and_taken_as_a_pattern()
     // 500 ms at the keyboard's 120 BPM is a quarter.
     let held = phrases[1][0].length;
     let quarter = u64::from(a.loaded.as_ref().unwrap().music.division);
-    assert!((quarter..quarter * 6 / 5).contains(&held), "{held}");
+    assert_eq!(held, quarter);
 
     capture_keys(&mut a, &[plain(Key::ArrowDown), plain(Key::Space)]);
     let (_, selected, auditioning) = super::super::capture::phrases(&a, session(&a)).unwrap();

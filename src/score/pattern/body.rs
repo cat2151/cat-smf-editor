@@ -13,11 +13,11 @@ use std::collections::{BTreeMap, VecDeque};
 
 pub fn length(meters: &[Meter]) -> Result<u64, String> {
     if meters.is_empty() {
-        return Err("patternには長さの指定が必要です".into());
+        return Err(crate::i18n::t("pattern_requires_length").into());
     }
     meters.iter().try_fold(0u64, |n, m| {
         n.checked_add(m.ticks)
-            .ok_or("patternの長さが上限を超えました".into())
+            .ok_or(crate::i18n::t("pattern_length_overflow").into())
     })
 }
 pub fn meter_music(meters: &[Meter], division: u16) -> Result<Music, String> {
@@ -26,7 +26,7 @@ pub fn meter_music(meters: &[Meter], division: u16) -> Result<Music, String> {
     let mut events = vec![];
     for m in meters {
         if m.numerator == 0 || m.exponent > 63 || m.ticks == 0 {
-            return Err("patternの拍子が不正です".into());
+            return Err(crate::i18n::t("invalid_pattern_meter").into());
         }
         events.push(Event {
             tick,
@@ -43,11 +43,11 @@ pub fn meter_music(meters: &[Meter], division: u16) -> Result<Music, String> {
         tracks: vec![Track { events }],
     };
     let time = MusicalTime::new(&music);
-    let map = time.map(0).ok_or(message::PATTERN_REQUIRES_PPQN_TIMING)?;
+    let map = time.map(0).ok_or(message::pattern_requires_ppqn_timing())?;
     let mut start = 0;
     for (i, m) in meters.iter().enumerate() {
         if same_measure::bounds(map, i as u128 + 1)? != (start, start + m.ticks) {
-            return Err("patternの拍子が長さと合いません".into());
+            return Err(crate::i18n::t("pattern_meter_length_mismatch").into());
         }
         start += m.ticks;
     }
@@ -62,13 +62,16 @@ pub fn expression(e: &Event) -> bool {
 }
 pub fn extract(events: &[Event], (start, end): (u64, u64)) -> Result<Vec<Event>, String> {
     if start >= end {
-        return Err("本体の範囲が不正です".into());
+        return Err(crate::i18n::t("invalid_body_range").into());
     }
     let mut pending = BTreeMap::<(u8, u8), VecDeque<u64>>::new();
     let mut out = vec![];
     for e in events {
         if note_on(e) || note_off(e) {
-            let pitch = *e.data.first().ok_or("patternのnoteが壊れています")?;
+            let pitch = *e
+                .data
+                .first()
+                .ok_or(crate::i18n::t("pattern_note_broken"))?;
             let key = (e.status & 15, pitch);
             if note_on(e) {
                 let inside = (start..end).contains(&e.tick);
@@ -80,13 +83,13 @@ pub fn extract(events: &[Event], (start, end): (u64, u64)) -> Result<Vec<Event>,
                 let onset = pending.get_mut(&key).and_then(VecDeque::pop_front);
                 if onset.is_some_and(|tick| (start..end).contains(&tick)) {
                     if e.tick > end {
-                        return Err("noteがpatternの境界をまたいでいます".into());
+                        return Err(crate::i18n::t("note_crosses_pattern_boundary").into());
                     }
                     out.push(e.clone());
                 } else if (start..end).contains(&e.tick)
                     || onset.is_some_and(|on| on < start && e.tick > start)
                 {
-                    return Err("patternに対応の無いnote offか持ち越したnote offがあります".into());
+                    return Err(crate::i18n::t("pattern_has_stray_note_off").into());
                 }
             }
         } else if expression(e) && (start..end).contains(&e.tick) {
@@ -97,7 +100,7 @@ pub fn extract(events: &[Event], (start, end): (u64, u64)) -> Result<Vec<Event>,
         q.iter()
             .any(|tick| (start..end).contains(tick) || *tick < start)
     }) {
-        return Err("patternに終わりの無いnoteがあります".into());
+        return Err(crate::i18n::t("pattern_has_unended_note").into());
     }
     Ok(out)
 }
@@ -107,20 +110,20 @@ pub fn parse_meters(text: &str, division: u16) -> Result<Vec<Meter>, String> {
     for word in text.split_whitespace() {
         let (a, b) = word
             .split_once('/')
-            .ok_or("拍子を空白区切りの分数で入力してください")?;
+            .ok_or(crate::i18n::t("enter_meter_as_fraction"))?;
         let numerator = a
             .parse::<u8>()
             .ok()
             .filter(|n| *n > 0)
-            .ok_or("分子が不正です")?;
+            .ok_or(crate::i18n::t("invalid_numerator"))?;
         let denominator = b
             .parse::<u64>()
             .ok()
             .filter(|n| n.is_power_of_two())
-            .ok_or("分母が不正です")?;
+            .ok_or(crate::i18n::t("invalid_denominator"))?;
         let units = u64::from(division) * 4 * u64::from(numerator);
         if units % denominator != 0 || units / denominator == 0 {
-            return Err("拍子を整数のtickで表せません".into());
+            return Err(crate::i18n::t("meter_not_integer_ticks").into());
         }
         meters.push(Meter {
             numerator,
@@ -129,7 +132,7 @@ pub fn parse_meters(text: &str, division: u16) -> Result<Vec<Meter>, String> {
         });
     }
     if meters.is_empty() || meters.len() > 100_000 {
-        return Err("小節数が不正です".into());
+        return Err(crate::i18n::t("invalid_measure_count").into());
     }
     Ok(meters)
 }

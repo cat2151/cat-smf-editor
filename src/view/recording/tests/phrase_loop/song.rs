@@ -13,13 +13,9 @@ fn ctrl_enter_takes_the_repeating_measure_to_the_start_of_an_empty_song() {
     assert_eq!(patterns.len(), before.0.len() + 1);
     let id = *patterns.iter().find(|p| !before.0.contains(p)).unwrap();
     let quarter = u64::from(a.loaded.as_ref().unwrap().music.division);
-    // The key was held a quarter of wall-clock time, plus the frames' own time.
+    // The key was held a quarter.
     let (bars, notes) = bar(&a, id);
-    assert_eq!((bars, notes.len(), notes[0].0, notes[0].2), (1, 1, 0, 60));
-    assert!(
-        (quarter..quarter + quarter / 4).contains(&notes[0].1),
-        "{notes:?}"
-    );
+    assert_eq!((bars, notes), (1, vec![(0, quarter, 60)]));
     assert_eq!(placed, vec![(1, id)]);
     // The keyboard stays open with the phrase stopped, and now plays the new container.
     assert!(!phrase::any_looping(session(&a)));

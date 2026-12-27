@@ -2,9 +2,12 @@ use super::*;
 use cat_smf_editor::message;
 use cat_smf_editor::score::pattern::{Catalog, automation, operations};
 pub(crate) fn move_to(a: &mut App, id: u64, container: u64) -> Result<(), String> {
-    let loaded = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let catalog = Catalog::read(&loaded.music)?;
-    let p = catalog.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let p = catalog
+        .patterns
+        .get(&id)
+        .ok_or(message::missing_pattern())?;
     if p.container == container {
         return Ok(());
     }
@@ -12,11 +15,11 @@ pub(crate) fn move_to(a: &mut App, id: u64, container: u64) -> Result<(), String
         .tracks
         .get(&container)
         .filter(|t| catalog.sources.contains(t))
-        .ok_or(message::SELECT_A_CONTAINER)?;
+        .ok_or(message::select_a_container())?;
     let patch = loaded
         .patches
         .get(target)
-        .ok_or("移動先のsoundが見つかりません")?
+        .ok_or(cat_smf_editor::i18n::t("song_destination_sound_not_found"))?
         .clone();
     let curves = automation::curves(&loaded.music, p)?;
     let tick = catalog
@@ -28,7 +31,7 @@ pub(crate) fn move_to(a: &mut App, id: u64, container: u64) -> Result<(), String
         .into_iter()
         .max()
         .map_or(Ok(0), |end| {
-            end.checked_add(1).ok_or(message::STORAGE_OVERFLOW)
+            end.checked_add(1).ok_or(message::storage_overflow())
         })?;
     if !curves.is_empty() {
         crate::play::transport::stop(a);

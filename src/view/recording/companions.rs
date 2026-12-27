@@ -18,7 +18,9 @@ impl Places {
 pub(super) const KEYBOARD: &str = "Keyboard";
 const SETTINGS: &str = "Settings";
 const PIANO: &str = "Piano";
-pub(super) const SETTINGS_TITLE: &str = "Virtual MIDI keyboard · 設定";
+pub(super) fn settings_title() -> &'static str {
+    cat_smf_editor::i18n::t("recording_settings_title")
+}
 pub(super) const PIANO_TITLE: &str = "Virtual MIDI keyboard · Piano";
 
 pub(super) fn saved(a: &App, window: &str) -> Option<egui::Pos2> {
@@ -95,7 +97,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, s: &mut Session, keyboard: 
             .unwrap_or_else(|| place(a, ctx, keyboard, other, SETTINGS_SIZE));
         s.companions.settings = Some(at);
         let size = s.companions.settings_size();
-        let builder = builder(ctx, SETTINGS_TITLE, at, size);
+        let builder = builder(ctx, settings_title(), at, size);
         let _window_span = crate::frame_trace::span("settings");
         super::super::presentation::Native::Keyboard.show(
             a,
@@ -327,7 +329,7 @@ pub(super) fn settings(ui: &mut egui::Ui, s: &mut Session) -> egui::Vec2 {
 pub(super) fn adopt(ctx: &egui::Context, s: &mut Session, keyboard: bool) {
     let open = [
         (window::TITLE, keyboard),
-        (companions::SETTINGS_TITLE, s.settings_open),
+        (companions::settings_title(), s.settings_open),
         (companions::PIANO_TITLE, s.piano_open && !s.piano_placed),
         (capture::TITLE, s.capture.is_some()),
     ];

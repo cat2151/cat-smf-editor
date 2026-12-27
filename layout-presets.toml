@@ -1,0 +1,81 @@
+# 配置のプリセット。アプリからは書き換えません。
+# repo内のtarget配下から実行すると、一覧を開くたびにこのファイルを読みます。
+# 配布exeでは、build時のこのファイルの内容を使います。
+#
+# [[preset]] ごとに name と、config/layout.toml と同じ書き方の配置を書きます。
+# [root] は [preset.root]、[[window]] は [[preset.window]]、
+# [window.monitor_placement] は [preset.window.monitor_placement] と書きます。
+# name の無いプリセットは #番号 とエラーで一覧に出ます。
+
+[[preset]]
+name = "一覧と五線譜"
+[preset.root]
+row = [
+  { view = "event_list" },
+  { view = "score" },
+]
+
+[[preset]]
+name = "ノート編集"
+[preset.root]
+row = [
+  { view = "event_list", width = 2 },
+  { width = 3, column = [
+      { view = "score", height = 3 },
+      { view = "piano_roll", height = 2 },
+      { view = "parameter_curve" },
+  ] },
+]
+
+[[preset]]
+name = "曲を組む"
+[preset.root]
+row = [
+  { view = "event_list", width = 2 },
+  { width = 3, column = [
+      { view = "track_overview" },
+      { view = "song", height = 2 },
+      { view = "scene" },
+  ] },
+]
+
+[[preset]]
+name = "ミックス"
+[preset.root]
+row = [
+  { view = "event_list" },
+  { column = [
+      { view = "mixer" },
+      { view = "analysis" },
+  ] },
+]
+
+[[preset]]
+name = "作者の配置"
+[preset.root]
+row = [
+  { view = "event_list", width = 2 },
+  { width = 3, column = [
+      { view = "track_overview" },
+      { view = "score" },
+      { view = "piano_roll" },
+      { view = "parameter_curve", height = 0.5 },
+  ] },
+]
+
+[[preset.window]]
+column = [
+  { view = "song", height = 2 },
+  { view = "step_sequencer" },
+  { view = "keyboard" },
+  { view = "piano", height = 0.5 },
+  { view = "mixer" },
+  { view = "analysis" },
+]
+
+[preset.window.monitor_placement]
+monitor = "center"
+left_percent = 0
+top_percent = 0
+width_percent = 100
+height_percent = 100

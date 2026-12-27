@@ -1,6 +1,7 @@
 use super::super::commands::Op;
 use super::commands::{Action, apply};
 use super::*;
+use cat_smf_editor::i18n::t;
 use egui::{Color32, Rect, Stroke};
 
 const LABEL: f32 = 44.0;
@@ -108,7 +109,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
             ui.separator();
             if ui
                 .button("Inst. layers")
-                .on_hover_text("音色レイヤーを編集します · Shift+T")
+                .on_hover_text(t("melody_edit_layers"))
                 .clicked()
             {
                 action = Some(Action::Layers);

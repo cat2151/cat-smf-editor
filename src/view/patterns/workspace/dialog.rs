@@ -64,15 +64,17 @@ impl Dialog {
         choice: Option<PatternOrScene>,
     ) -> Result<(), String> {
         if a.song_id != self.song {
-            return Err(message::ARRANGEMENT_INPUT_TARGET_CHANGED.into());
+            return Err(message::arrangement_input_target_changed().into());
         }
         match self.purpose {
             Purpose::ResizeScene => {
-                let id = self.scene.ok_or("Sceneを選んでください")?;
+                let id = self
+                    .scene
+                    .ok_or(cat_smf_editor::i18n::t("song_choose_scene"))?;
                 let division = a
                     .loaded
                     .as_ref()
-                    .ok_or(message::NO_SMF_LOADED)?
+                    .ok_or(message::no_smf_loaded())?
                     .music
                     .division;
                 let meters =
@@ -84,17 +86,17 @@ impl Dialog {
                     .length
                     .trim()
                     .parse()
-                    .map_err(|_| "sceneの長さを正の数で入力してください")?;
+                    .map_err(|_| cat_smf_editor::i18n::t("song_scene_length_not_positive"))?;
                 let mut id = None;
                 mutate(a, |m| {
                     model::create_scene(m, &self.name, n, 1).map(|v| id = Some(v))
                 })?;
-                open_scene(a, id.ok_or(message::MISSING_SCENE)?)?;
+                open_scene(a, id.ok_or(message::missing_scene())?)?;
                 focus(a, ctx, Pane::Scene);
             }
             Purpose::Scene => {
                 let Some(PatternOrScene::Scene(id)) = choice else {
-                    return Err(message::SELECT_A_SCENE.into());
+                    return Err(message::select_a_scene().into());
                 };
                 open_scene(a, id)?;
                 focus(a, ctx, Pane::Scene);
@@ -112,7 +114,7 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
         return;
     }
     if d.song != a.song_id {
-        a.patterns.workspace.error = Some(message::ARRANGEMENT_INPUT_TARGET_CHANGED.into());
+        a.patterns.workspace.error = Some(message::arrangement_input_target_changed().into());
         crate::play::transport::stop(a);
         return;
     }
@@ -208,7 +210,7 @@ pub fn show(a: &mut App, ctx: &egui::Context) {
                 }
             }
         } else if d.purpose == Purpose::ResizeScene {
-            ui.label("Measures (4/4 3/4)");
+            ui.label(cat_smf_editor::i18n::t("song_measures"));
             let id = egui::Id::unique("arrangement-length");
             ready = ui.is_enabled() && ctx.memory(|m| m.allows_interaction(ui.layer_id()));
             if d.fresh {

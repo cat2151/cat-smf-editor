@@ -1,4 +1,5 @@
 use crate::view::tests::app;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::model::{Event, Music, Track};
 use eframe::egui;
 
@@ -48,7 +49,7 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
     render(&mut app, vec![]);
     let closed = render(&mut app, vec![]);
     let closed = texts(&closed);
-    assert!(!closed.iter().any(|(t, _)| t == "エフェクト"));
+    assert!(!closed.iter().any(|(text, _)| text == t("help_effects")));
     let warnings = closed.iter().find(|(t, _)| t == "Warnings 1").unwrap().1;
     let hover = vec![egui::Event::PointerMoved(warnings + egui::vec2(4.0, 4.0))];
     render(&mut app, hover.clone());
@@ -56,7 +57,7 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
     assert!(
         texts(&hovered)
             .iter()
-            .any(|(t, _)| t.contains("拍子が不正です"))
+            .any(|(t, _)| t.starts_with("Invalid meter"))
     );
     assert!(!app.help_open, "warnings are read without opening help");
     render(
@@ -76,7 +77,7 @@ fn help_shortcuts_and_warnings_tooltip_preserve_view_state() {
     render(&mut app, vec![]);
     let labels = super::native_tests::texts(&ctx);
     assert!(
-        labels.iter().any(|t| t == "エフェクト"),
+        labels.iter().any(|text| text == t("help_effects")),
         "the native help contains the last key"
     );
     assert!(app.note_mode);
@@ -132,11 +133,11 @@ fn tempo_help_groups_operations_with_distinct_colors_and_clear_area_names() {
         },
     ));
     let groups = [
-        "空白: 左クリック / ドラッグ",
-        "Trill text: クリック",
+        t("help_blank_left_click_drag"),
+        t("help_trill_text_click"),
         "p / Space",
-        "A-B repeat: 左ドラッグ",
-        "minimap: 左クリック / ドラッグ",
+        t("help_ab_left_drag"),
+        t("help_minimap_left_click_drag"),
         "Ctrl+, → m",
     ];
     let mut colors = std::collections::BTreeSet::new();

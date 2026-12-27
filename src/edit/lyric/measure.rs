@@ -26,7 +26,10 @@ pub fn replace(
     text: &str,
 ) -> Result<(), String> {
     let division = u64::from(music.division);
-    let target = music.tracks.get_mut(track).ok_or(message::NO_SUCH_TRACK)?;
+    let target = music
+        .tracks
+        .get_mut(track)
+        .ok_or(message::no_such_track())?;
     let inside = |tick: u64| range.0 <= tick && tick < range.1;
     let mut ticks: Vec<u64> = target
         .events
@@ -68,7 +71,7 @@ pub fn replace(
             .events
             .iter()
             .position(|e| e.tick == tick && note_on(e))
-            .ok_or(message::NOT_A_NOTE_ON)?;
+            .ok_or(message::not_a_note_on())?;
         super::set(target, on, mora)?;
     }
     super::super::refresh_deltas(target)

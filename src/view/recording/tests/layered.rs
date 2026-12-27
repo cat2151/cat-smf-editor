@@ -2,7 +2,6 @@
 use super::*;
 use crate::play::audition::live::word;
 use phrase::Looper;
-use std::time::Instant;
 
 fn press(a: &mut App, ctx: &egui::Context, k: Key, m: Modifiers) {
     frame(a, ctx, vec![key(k, true, m), key(k, false, m)], true);
@@ -22,7 +21,8 @@ fn two() -> App {
 }
 /// Moves the session clock so that `at` of session time is now.
 fn at(a: &mut App, at: Duration) {
-    a.patterns.recording.session.as_mut().unwrap().clock = Instant::now() - at;
+    let s = a.patterns.recording.session.as_mut().unwrap();
+    s.clock = s.now() - at;
 }
 fn looper(a: &App, i: usize) -> &Looper {
     &session(a).sounds[i].looper

@@ -1,6 +1,6 @@
 use super::*;
 use commands::descriptions::Catalog;
-use commands::descriptions::tests::{PREVIEW, document};
+use commands::descriptions::tests::{PREVIEW, both, document};
 
 #[test]
 fn startup_and_closed_palette_do_no_description_io_or_bundle_parsing() {
@@ -112,7 +112,7 @@ fn bad_file_retains_previous_prose_and_fixed_file_clears_its_error() {
     open(&mut a, &ctx);
     let error = a.load_error.as_ref().unwrap();
     assert!(error.contains(&path.display().to_string()));
-    assert!(error.contains("重複"));
+    assert!(error.contains("Duplicate command ID"));
     query(&mut a, &ctx, "preview pattern");
     press(&mut a, &ctx, Key::F1);
     assert!(has_text(
@@ -145,17 +145,19 @@ fn reopening_applies_an_edited_name_to_display_and_search() {
         format!(
             r#"
 [screens]
-Main = "Event list"
+Main = {{ ja = "Event list", en = "Event list" }}
 
 [[command]]
 ids = ["pattern.preview"]
-name = "{name}"
+name = {}
 
 [[command]]
 ids = ["app.help"]
 screen = "Main"
-name = "画面別の名前"
-"#
+name = {}
+"#,
+            both(name),
+            both("画面別の名前")
         )
     };
     let search = |a: &mut App, ctx: &egui::Context, text: &str| {
@@ -195,8 +197,10 @@ fn reopening_applies_edited_screen_names_and_search_words() {
     let path = dir.path().join("command-palette.toml");
     let definitions = |screen: &str, search: &str| {
         format!(
-            "[screens]\nMain = \"{screen}\"\n\n\
-             [[command]]\nids = [\"app.help\"]\nname = \"手引き\"\nsearch = \"{search}\"\n"
+            "[screens]\nMain = {}\n\n\
+             [[command]]\nids = [\"app.help\"]\nname = {}\nsearch = \"{search}\"\n",
+            both(screen),
+            both("手引き")
         )
     };
     std::fs::write(&path, definitions("第一画面", "最初の語")).unwrap();
@@ -224,8 +228,12 @@ fn a_search_word_outranks_an_explanation_only_match() {
     let path = dir.path().join("command-palette.toml");
     std::fs::write(
         &path,
-        "[[command]]\nids = [\"file.new\"]\ntooltip = \"順序語\"\n\n\
-         [[command]]\nids = [\"file.save\"]\nname = \"保存\"\nsearch = \"順序語\"\n",
+        format!(
+            "[[command]]\nids = [\"file.new\"]\ntooltip = {}\n\n\
+             [[command]]\nids = [\"file.save\"]\nname = {}\nsearch = \"順序語\"\n",
+            both("順序語"),
+            both("保存")
+        ),
     )
     .unwrap();
     let mut a = app();

@@ -74,12 +74,17 @@ impl Editor {
         } else {
             let path = PathBuf::from(input);
             if !path.is_absolute() || !path.is_file() {
-                return Err("外部エディタの実行ファイルをフルパスで指定してください".into());
+                return Err(cat_smf_editor::i18n::t("external_editor_full_path").into());
             }
             Some(path)
         };
-        let path = self.path.as_ref().ok_or("LOCALAPPDATAを使えません")?;
-        let directory = path.parent().ok_or("保存先がありません")?;
+        let path = self
+            .path
+            .as_ref()
+            .ok_or(cat_smf_editor::i18n::t("localappdata_unavailable"))?;
+        let directory = path
+            .parent()
+            .ok_or(cat_smf_editor::i18n::t("no_save_location"))?;
         std::fs::create_dir_all(directory).map_err(|e| e.to_string())?;
         let mut file = tempfile::NamedTempFile::new_in(directory).map_err(|e| e.to_string())?;
         serde_json::to_writer(&mut file, &executable).map_err(|e| e.to_string())?;
@@ -91,9 +96,15 @@ impl Editor {
     }
 
     pub(crate) fn launch(&self, target: &Path) -> Result<(), String> {
-        let executable = self.executable.as_ref().ok_or("外部エディタが未登録です")?;
+        let executable = self
+            .executable
+            .as_ref()
+            .ok_or(cat_smf_editor::i18n::t("external_editor_unset"))?;
         if !target.is_file() {
-            return Err(format!("{}: ファイルがありません", target.display()));
+            return Err(cat_smf_editor::i18n::render(
+                "file_missing",
+                &[("path", &target.display().to_string())],
+            ));
         }
         #[cfg(windows)]
         unsafe {

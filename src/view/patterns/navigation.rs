@@ -95,9 +95,12 @@ pub fn enter_notes(a: &mut App) {
 
 /// `id`'s context, its container and first tick, checked before anything changes.
 fn destination(a: &App, id: u64) -> Result<(Context, u64, u64), String> {
-    let loaded = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let catalog = Catalog::read(&loaded.music)?;
-    let pattern = catalog.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let pattern = catalog
+        .patterns
+        .get(&id)
+        .ok_or(message::missing_pattern())?;
     let container = pattern.container;
     let context = Context {
         track: pattern.track,
@@ -118,7 +121,7 @@ fn destination(a: &App, id: u64) -> Result<(Context, u64, u64), String> {
     let time = MusicalTime::new(&projection);
     let map = time
         .map(context.track)
-        .ok_or(message::MISSING_PATTERN_METER)?;
+        .ok_or(message::missing_pattern_meter())?;
     let tick = cat_smf_editor::score::same_measure::bounds(map, 1)?.0;
     Ok((context, container, tick))
 }
@@ -186,13 +189,13 @@ pub fn track_selected(a: &mut App) {
 }
 
 fn select_source(a: &mut App) -> Result<(), String> {
-    let l = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let l = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let c = Catalog::read(&l.music)?;
     let owner = c
         .tracks
         .iter()
         .find_map(|(&id, &t)| (t == a.track).then_some(id))
-        .ok_or(message::MISSING_SOUND_CONTAINER)?;
+        .ok_or(message::missing_sound_container())?;
     let selected = shown::resolve(a);
     let drum = grid(a, owner);
     a.patterns.container = Some(owner);

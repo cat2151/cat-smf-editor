@@ -24,29 +24,36 @@ pub(crate) fn record(work: Work) {
 pub(crate) const PREVIEW: &str =
     "Patternを試聴します。配置先はSongカーソル位置、conductorのテンポに従います。";
 
+/// `text` in both languages, for fixtures that test search and display rather than language.
+pub(crate) fn both(text: &str) -> String {
+    format!("{{ ja = \"{text}\", en = \"{text}\" }}")
+}
+
 /// Search/display assertions use synthetic prose so users can freely edit the real file.
 pub(crate) fn document() -> String {
     let mut text = String::new();
     for (id, name, tooltip) in [
-        ("file.open", "", "ファイルを開きます。"),
-        ("file.new", "", "説明本文。"),
-        ("pattern.preview", "name = \"Preview pattern\"\n", PREVIEW),
-        (
-            "pattern.record",
-            "name = \"録音\"\n",
-            "Patternを録音します。",
-        ),
+        ("file.open", None, "ファイルを開きます。"),
+        ("file.new", None, "説明本文。"),
+        ("pattern.preview", Some("Preview pattern"), PREVIEW),
+        ("pattern.record", Some("録音"), "Patternを録音します。"),
         (
             "song.open",
-            "name = \"Pattern / Song\"\n",
+            Some("Pattern / Song"),
             "Pattern・Scene・Songを配置します。",
         ),
     ] {
+        let name = name.map_or(String::new(), |name| format!("name = {}\n", both(name)));
+        let tooltip = both(tooltip);
         text.push_str(&format!(
-            "[[command]]\nids = [\"{id}\"]\n{name}tooltip = \"{tooltip}\"\n\n"
+            "[[command]]\nids = [\"{id}\"]\n{name}tooltip = {tooltip}\n\n"
         ));
     }
     text
+}
+
+fn shown(text: &Option<Localized>) -> Option<&str> {
+    text.as_ref().map(Localized::shown)
 }
 
 /// What the palette shows once the bundled wording is applied.
@@ -56,6 +63,13 @@ pub(crate) fn displayed(commands: Vec<Command>) -> Vec<Command> {
         ..Catalog::default()
     };
     catalog.apply(commands)
+}
+
+/// Every screen that has a palette, `Global` included.
+pub(crate) fn screens() -> Vec<Screen> {
+    let mut screens: Vec<_> = bundled().screens.keys().copied().collect();
+    screens.push(Screen::Global);
+    screens
 }
 
 fn command(screen: Screen, id: &str) -> Command {
@@ -72,15 +86,13 @@ fn definitions_keep_tooltips_verbatim_and_tolerate_editor_encodings() {
     let entries = parse(&document()).unwrap();
     assert_eq!(entries.commands.len(), 5);
     assert_eq!(
-        shared(&entries, "file.open").tooltip.as_deref(),
+        shown(&shared(&entries, "file.open").tooltip),
         Some("ファイルを開きます。")
     );
     assert_eq!(shared(&entries, "file.open").name, None);
     let source = document().replace("ファイルを開きます。", "一行目 二行目\\n\\n次の段落");
     assert_eq!(
-        shared(&parse(&source).unwrap(), "file.open")
-            .tooltip
-            .as_deref(),
+        shown(&shared(&parse(&source).unwrap(), "file.open").tooltip),
         Some("一行目 二行目\n\n次の段落")
     );
     let edited = format!("\u{feff}{}", source.replace('\n', "\r\n"));
@@ -95,18 +107,18 @@ fn one_item_serves_every_id_and_a_screen_entry_wins_per_field() {
                 r#"
 [[command]]
 ids = ["app.undo", "edit.undo"]
-name = "元に戻す"
-tooltip = "共有説明。"
+name = { ja = "元に戻す", en = "Undo" }
+tooltip = { ja = "共有説明。", en = "Shared." }
 
 [[command]]
 ids = ["app.undo"]
 screen = "Song"
-name = "Undo"
+name = { ja = "Songを戻す", en = "Undo in Song" }
 
 [[command]]
 ids = ["placement.play"]
 screen = "Scene"
-tooltip = "Scene説明。"
+tooltip = { ja = "Scene説明。", en = "Scene prose." }
 "#,
             )
             .unwrap(),
@@ -128,10 +140,10 @@ tooltip = "Scene説明。"
     assert_eq!(
         shown,
         [
-            ("元に戻す", "共有説明。"),
-            ("元に戻す", "共有説明。"),
-            ("Undo", "共有説明。"),
-            ("placement.play", "Scene説明。"),
+            ("Undo", "Shared."),
+            ("Undo", "Shared."),
+            ("Undo in Song", "Shared."),
+            ("placement.play", "Scene prose."),
             ("placement.play", ""),
             ("unlisted", ""),
         ]
@@ -156,7 +168,7 @@ search = "song word"
 [[command]]
 ids = ["shared"]
 screen = "Scene"
-name = "Scene name"
+name = { ja = "Scene名", en = "Scene NAME" }
 "#,
             )
             .unwrap(),
@@ -169,14 +181,18 @@ name = "Scene name"
         command(Screen::Scene, "shared"),
     ]);
     let searched: Vec<_> = commands.iter().map(|c| c.search.as_str()).collect();
-    assert_eq!(searched, ["shared word", "song word", "shared word"]);
+    // The name in the other language follows the search words.
+    assert_eq!(
+        searched,
+        ["shared word", "song word", "shared word scene名"]
+    );
 }
 
 #[test]
 fn every_screen_has_a_name_and_a_missing_one_shows_the_variant() {
     assert_eq!(bundled().screens.len(), 46);
     let shown = displayed(vec![command(Screen::Song, "x")]);
-    let song = &bundled().screens[&Screen::Song];
+    let song = bundled().screens[&Screen::Song].shown().to_owned();
     assert_eq!(shown[0].label(), format!("{song}: x"));
     let catalog = Catalog {
         entries: Arc::new(parse(&document()).unwrap()),
@@ -193,7 +209,13 @@ fn every_screen_has_a_name_and_a_missing_one_shows_the_variant() {
 #[test]
 fn text_id_binds_generated_rows_to_one_definition() {
     let catalog = Catalog {
-        entries: Arc::new(parse("[[command]]\nids = [\"family\"]\nname = \"族\"\n").unwrap()),
+        entries: Arc::new(
+            parse(&format!(
+                "[[command]]\nids = [\"family\"]\nname = {}\n",
+                both("族")
+            ))
+            .unwrap(),
+        ),
         ..Catalog::default()
     };
     let commands = catalog.apply(vec![
@@ -206,31 +228,46 @@ fn text_id_binds_generated_rows_to_one_definition() {
 
 #[test]
 fn broken_entries_fail_with_line_numbers_instead_of_silently_disappearing() {
+    let duplicated = "Duplicate command ID";
+    let empty = t("palette_text_empty");
     for (from, to, reason) in [
-        ("ids = [\"file.new\"]", "ids = [\"file.open\"]", "重複"),
+        ("ids = [\"file.new\"]", "ids = [\"file.open\"]", duplicated),
         (
             "ids = [\"file.open\"]",
             "ids = [\"file.open\", \"file.open\"]",
-            "重複",
+            duplicated,
         ),
-        ("ids = [\"file.open\"]", "ids = []", "command ID"),
-        ("ids = [\"file.open\"]", "ids = [\"\"]", "command ID"),
+        (
+            "ids = [\"file.open\"]",
+            "ids = []",
+            t("palette_command_id_missing"),
+        ),
+        (
+            "ids = [\"file.open\"]",
+            "ids = [\"\"]",
+            t("palette_command_id_missing"),
+        ),
         ("ids = [\"file.open\"]\n", "", "ids"),
-        ("ファイルを開きます。", "", "空"),
-        ("tooltip = \"ファイルを開きます。\"\n", "", "どれかが必要"),
+        ("ファイルを開きます。", "", empty),
+        ("en = \"ファイルを開きます。\"", "en = \"\"", empty),
+        (
+            "tooltip = { ja = \"ファイルを開きます。\", en = \"ファイルを開きます。\" }\n",
+            "",
+            t("palette_text_required"),
+        ),
         (
             "ids = [\"file.open\"]",
             "ids = [\"file.open\"]\nsearch = \"\"",
-            "空",
+            empty,
         ),
         (
             "[[command]]\nids = [\"file.open\"]",
-            "[screens]\nMain = \"\"\n\n[[command]]\nids = [\"file.open\"]",
-            "空",
+            "[screens]\nMain = { ja = \"\", en = \"x\" }\n\n[[command]]\nids = [\"file.open\"]",
+            t("palette_screen_name_empty"),
         ),
         (
             "[[command]]\nids = [\"file.open\"]",
-            "[screens]\nTypo = \"x\"\n\n[[command]]\nids = [\"file.open\"]",
+            "[screens]\nTypo = { ja = \"x\", en = \"x\" }\n\n[[command]]\nids = [\"file.open\"]",
             "unknown variant",
         ),
         (
@@ -256,8 +293,9 @@ fn broken_entries_fail_with_line_numbers_instead_of_silently_disappearing() {
     }
     assert!(parse("").is_err());
     let same_id_elsewhere = format!(
-        "{}[[command]]\nids = [\"file.open\"]\nscreen = \"Song\"\nname = \"x\"\n",
-        document()
+        "{}[[command]]\nids = [\"file.open\"]\nscreen = \"Song\"\nname = {}\n",
+        document(),
+        both("x")
     );
     assert!(parse(&same_id_elsewhere).is_ok());
 }
@@ -273,7 +311,7 @@ fn scoped_play_and_real_dynamic_rows_get_their_own_explanations() {
         let commands = catalog.apply(vec![command(screen, "placement.play")]);
         assert_eq!(
             Some(commands[0].description()),
-            catalog.entries.commands[&key(screen)].tooltip.as_deref()
+            shown(&catalog.entries.commands[&key(screen)].tooltip)
         );
     }
     assert!(
@@ -304,7 +342,7 @@ fn scoped_play_and_real_dynamic_rows_get_their_own_explanations() {
         let command = commands.iter().find(|c| c.id == id).unwrap();
         assert_eq!(
             Some(command.description()),
-            shared(&catalog.entries, family).tooltip.as_deref()
+            shown(&shared(&catalog.entries, family).tooltip)
         );
     }
 }
@@ -329,7 +367,7 @@ fn reload_is_atomic_preserves_last_good_data_and_recovers_from_errors() {
     )
     .unwrap();
     catalog.reload(&mut error);
-    assert!(error.as_ref().unwrap().contains("重複"));
+    assert!(error.as_ref().unwrap().contains("Duplicate command ID"));
     assert_eq!(catalog.entries, original);
     std::fs::write(
         &path,
@@ -341,7 +379,7 @@ fn reload_is_atomic_preserves_last_good_data_and_recovers_from_errors() {
     catalog.reload(&mut error);
     assert_eq!(error.as_deref(), Some("別の処理のエラー"));
     assert_eq!(
-        shared(&catalog.entries, "file.open").tooltip.as_deref(),
+        shown(&shared(&catalog.entries, "file.open").tooltip),
         Some("変更後の説明。")
     );
     std::fs::remove_file(&path).unwrap();
@@ -366,7 +404,7 @@ fn release_without_external_file_uses_bundled_prose_for_search_and_display() {
     assert!(!path.exists());
     let commands = catalog.apply(vec![command(Screen::Global, "pattern.preview")]);
     let bundle = bundled();
-    let prose = shared(&bundle, "pattern.preview").tooltip.unwrap();
+    let prose = shared(&bundle, "pattern.preview").tooltip.unwrap().en;
     assert_eq!(commands[0].description(), prose);
     let mut search = commands::SearchQuery::default();
     search.update(&prose);
@@ -384,49 +422,4 @@ fn release_without_external_file_uses_bundled_prose_for_search_and_display() {
     catalog.reload(&mut error);
     assert!(error.is_none());
     assert_eq!(catalog.entries, bundled());
-}
-
-#[test]
-fn external_location_exists_only_for_executables_under_the_project_target() {
-    let project = Path::new("X:/source/editor");
-    for executable in [
-        "X:/source/editor/target/debug/editor.exe",
-        "X:/source/editor/target/release/editor.exe",
-        "X:/source/editor/target/debug/deps/editor-test.exe",
-    ] {
-        assert_eq!(
-            source_path(Path::new(executable), project),
-            Some(project.join("config/command-palette.toml"))
-        );
-    }
-    for executable in [
-        "X:/portable/editor.exe",
-        "X:/source/editor/editor.exe",
-        "X:/source/editor/target-other/editor.exe",
-    ] {
-        assert_eq!(source_path(Path::new(executable), project), None);
-    }
-}
-
-#[test]
-fn a_definition_file_beside_a_portable_executable_is_not_read() {
-    let dir = tempfile::tempdir().unwrap();
-    let project = dir.path().join("project");
-    let portable = dir.path().join("portable");
-    std::fs::create_dir_all(&portable).unwrap();
-    let executable = portable.join("editor.exe");
-    let neighbor = portable.join("command-palette.toml");
-    let reads = activity()[Work::Read as usize];
-    for text in [
-        "broken",
-        "[[command]]\nids = [\"file.open\"]\nname = \"隣\"\n",
-    ] {
-        std::fs::write(&neighbor, text).unwrap();
-        let mut catalog = Catalog::default();
-        let mut error = None;
-        catalog.load(source_path(&executable, &project), &mut error);
-        assert!(error.is_none(), "{error:?}");
-        assert_eq!(catalog.entries, bundled());
-    }
-    assert_eq!(activity()[Work::Read as usize], reads);
 }

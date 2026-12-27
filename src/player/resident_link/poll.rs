@@ -39,7 +39,10 @@ pub fn poll(app: &mut App, ctx: &egui::Context) {
                     continue;
                 };
                 if let Err(error) = answer(app, selected, Some(&link.target), sender) {
-                    break Some(Some(format!("playerに応答できませんでした: {error}")));
+                    break Some(Some(cat_smf_editor::i18n::render(
+                        "player_answer_failed",
+                        &[("error", &error.to_string())],
+                    )));
                 }
             }
             Event::BrowserClosed { target, confirmed } => {
@@ -77,7 +80,9 @@ pub fn poll(app: &mut App, ctx: &egui::Context) {
             log(format_args!("link closed: {error:?}"));
             app.player_selection.open = true;
             app.player_selection.error = Some(match error {
-                Some(error) => format!("cat-plugin-playerが止まりました: {error}"),
+                Some(error) => {
+                    cat_smf_editor::i18n::render("player_stopped", &[("error", &error.to_string())])
+                }
                 None => "cat-plugin-player closed".into(),
             });
             ctx.request_repaint();

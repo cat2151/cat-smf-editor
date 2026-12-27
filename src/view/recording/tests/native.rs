@@ -1,5 +1,10 @@
 use super::*;
 
+/// The audio callback runs in real time, so the session does too.
+fn run_clock(a: &mut App) {
+    a.patterns.recording.session.as_mut().unwrap().stopped = None;
+}
+
 #[test]
 #[ignore = "requires installed Surge XT and default audio output; emits a short recorded chord"]
 fn recording_keyboard_reaches_the_real_audio_callback_and_creates_a_pattern() {
@@ -10,6 +15,7 @@ fn recording_keyboard_reaches_the_real_audio_callback_and_creates_a_pattern() {
     a.audition = crate::play::audition::Audition::default();
     let ctx = egui::Context::default();
     open_key(&mut a, &ctx);
+    run_clock(&mut a);
     let mut peak = 0f32;
     for events in [
         vec![
@@ -84,6 +90,7 @@ fn a_drum_container_sounds_its_kick_lane_through_the_real_audio_callback() {
     a.audition = crate::play::audition::Audition::default();
     let ctx = egui::Context::default();
     open_key(&mut a, &ctx);
+    run_clock(&mut a);
     frame(&mut a, &ctx, vec![key(Key::Z, true, Modifiers::NONE)], true);
     let mut peak = 0f32;
     let until = Instant::now() + Duration::from_millis(400);

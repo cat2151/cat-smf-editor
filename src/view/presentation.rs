@@ -13,6 +13,8 @@ pub(crate) enum Native {
     Help,
     /// A window of panes from `layout.toml`.
     Dock,
+    /// The list of layouts to go back to.
+    LayoutPicker,
 }
 
 mod policy;
@@ -53,6 +55,7 @@ fn priority(a: &App) -> Option<egui::ViewportId> {
             a,
             crate::view::dock::ViewKind::PianoRoll,
         )),
+        Screen::LayoutPicker => Some(crate::view::dock::picker::viewport()),
         owner => (!owner.allows_companions_for(a)).then_some(egui::ViewportId::ROOT),
     }
 }
@@ -110,7 +113,10 @@ impl Native {
             state.allowed |= a.help.raise;
             state.allowed
         });
-        target == id || (self == Self::Help && help_allowed)
+        // The dock windows stay in view while the layout list previews their layout.
+        target == id
+            || (self == Self::Help && help_allowed)
+            || (self == Self::Dock && target == crate::view::dock::picker::viewport())
     }
 
     /// The callback of a hidden viewport is never run, even if the OS/backend

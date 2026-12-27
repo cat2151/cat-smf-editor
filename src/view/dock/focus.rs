@@ -24,6 +24,20 @@ pub(crate) fn root(a: &App) -> Layout {
     layout
 }
 
+/// The layout in use as a file would write it. Without a mouse arrangement it is the layout as
+/// written, so a file without a root tree keeps following the edit mode.
+pub(crate) fn in_use(a: &App) -> crate::store::layout::Spec {
+    let shown = root(a);
+    if shown == written(a) {
+        a.layout.spec.clone()
+    } else {
+        crate::store::layout::Spec {
+            root: Some(shown.root),
+            docks: shown.docks,
+        }
+    }
+}
+
 /// The layout as the file writes it, or the built-in one for the edit mode.
 pub(crate) fn written(a: &App) -> Layout {
     a.layout

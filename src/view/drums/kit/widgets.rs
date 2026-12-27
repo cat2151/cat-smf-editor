@@ -1,5 +1,6 @@
 use super::commands::{Action, apply};
 use super::*;
+use cat_smf_editor::i18n::t;
 use egui::Color32;
 pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
     let measure = playback::measure(a);
@@ -28,16 +29,16 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                 if ui.button("Enter · OK").clicked() {
                     action = Some(Action::Confirm);
                 }
-                if ui.button("Esc · Cancel").clicked() {
+                if ui.button(t("kit_esc_cancel")).clicked() {
                     action = Some(Action::Cancel);
                 }
             });
         } else if state.kit.menu {
             ui.horizontal(|ui| {
-                if ui.button("Enter · Velocity").clicked() {
+                if ui.button(t("kit_enter_velocity")).clicked() {
                     action = Some(Action::Confirm);
                 }
-                if ui.button("Esc · Cancel").clicked() {
+                if ui.button(t("kit_esc_cancel")).clicked() {
                     action = Some(Action::Cancel);
                 }
             });
@@ -48,7 +49,11 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                 if state.field == steps + 2 {
                     button = button.stroke(surface.cursor);
                 }
-                if ui.add(button).on_hover_text("Kit · Enter").clicked() {
+                if ui
+                    .add(button)
+                    .on_hover_text(t("kit_open_tooltip"))
+                    .clicked()
+                {
                     state.field = steps + 2;
                     action = Some(Action::Activate);
                 }
@@ -82,7 +87,11 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                 }
             });
             ui.horizontal(|ui| {
-                if ui.button("＋4").on_hover_text("4行追加 · A").clicked() {
+                if ui
+                    .button("＋4")
+                    .on_hover_text(t("kit_add_four_rows"))
+                    .clicked()
+                {
                     action = Some(Action::AddRows);
                 }
                 let editing = state.kit.query_before.is_some();
@@ -93,7 +102,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                     }
                 } else if ui
                     .button(format!("/  {}", state.kit.query))
-                    .on_hover_text("Note search · /")
+                    .on_hover_text(t("kit_note_search_tooltip"))
                     .clicked()
                 {
                     action = Some(Action::Query);
@@ -127,7 +136,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                     row.note.is_some(),
                                     egui::Button::new("M").selected(muted),
                                 )
-                                .on_hover_text("Mute · M");
+                                .on_hover_text(t("kit_mute_m"));
                             #[cfg(test)]
                             ctx.data_mut(|d| {
                                 d.insert_temp(
@@ -194,7 +203,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
                                     row.note.is_some(),
                                     velocity.min_size(egui::vec2(38.0, 28.0)),
                                 )
-                                .on_hover_text("Velocity · Enter / Wheel");
+                                .on_hover_text(t("kit_velocity_enter_wheel"));
                             #[cfg(test)]
                             ctx.data_mut(|d| {
                                 d.insert_temp(

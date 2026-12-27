@@ -15,11 +15,11 @@ pub fn retime(track: &mut Track, notes: &[(usize, u64, u64)]) -> Result<(), Stri
     let mut ticks: Vec<Option<u64>> = vec![None; events.len()];
     for &(on, start, end) in notes {
         if !events.get(on).is_some_and(note_on) {
-            return Err(message::NOT_A_NOTE_ON.into());
+            return Err(message::not_a_note_on().into());
         }
-        let off = before[on].ok_or(message::THIS_NOTE_HAS_NO_NOTE_OFF)?;
+        let off = before[on].ok_or(message::this_note_has_no_note_off())?;
         if end <= start {
-            return Err(message::THE_DURATION_MUST_BE_AT_LEAST_1_TICK.into());
+            return Err(message::the_duration_must_be_at_least_1_tick().into());
         }
         ticks[on] = Some(start);
         ticks[off] = Some(end);
@@ -54,7 +54,7 @@ pub fn retime(track: &mut Track, notes: &[(usize, u64, u64)]) -> Result<(), Stri
         .enumerate()
         .all(|(position, &original)| after[position].map(|i| order[i]) == before[original]);
     if !unchanged {
-        return Err("動かすと同じ音高の別のnoteと重なります".into());
+        return Err(crate::i18n::t("move_overlaps_same_pitch").into());
     }
     let mut result: Vec<Event> = order
         .iter()

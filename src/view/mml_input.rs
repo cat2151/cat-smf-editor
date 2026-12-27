@@ -1,6 +1,7 @@
 //! Note insertion overlay for MML and chord progressions. Input changes paint a preparation message before
 //! updating the song and opening plugins for cursor audition or A–B playback.
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use cat_smf_editor::{
     mml::{Action, CursorPreview},
@@ -47,9 +48,9 @@ pub fn open(app: &mut App, ctx: &egui::Context, overwrite: bool) {
     if !app.can_edit_notes(app.track) {
         app.load_error = Some(
             if cat_smf_editor::score::chord_guide::track(&loaded.music) == Some(app.track) {
-                "note trackを選んでください".into()
+                t("mml_select_note_track").into()
             } else {
-                message::EDIT_PATTERN_FROM_DESTINATION_TRACK.into()
+                message::edit_pattern_from_destination_track().into()
             },
         );
         return;

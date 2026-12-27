@@ -40,7 +40,7 @@ pub fn resolve(
         return path
             .is_file()
             .then_some(path)
-            .ok_or("--playerに指定したものが実行ファイルではありません".into());
+            .ok_or(cat_smf_editor::i18n::t("player_argument_not_executable").into());
     }
     if let Some(parent) = executable.parent() {
         let candidate = parent.join("cat-plugin-player.exe");
@@ -135,12 +135,13 @@ fn open_request(
     {
         app.player_selection.open = true;
         app.player_selection.no_notes_error = true;
-        app.player_selection.error = Some("このtrackにはノートがありません（conductor track）。音色指定するtrackを選択してください。".into());
+        app.player_selection.error =
+            Some(cat_smf_editor::i18n::t("track_has_no_notes_conductor").into());
         return;
     }
     if browser == Browser::MasterEffect && loaded.music.format != 1 {
         app.player_selection.open = true;
-        app.player_selection.error = Some(message::MASTER_EFFECTS_REQUIRE_SMF_FORMAT_1.into());
+        app.player_selection.error = Some(message::master_effects_require_smf_format_1().into());
         return;
     }
     let track = if bulk {
@@ -162,7 +163,7 @@ fn open_request(
     #[cfg(not(windows))]
     let result: Result<(), String> = {
         let _ = (track, slot, random_patch_role);
-        Err("常駐playerにはWindowsが必要です".into())
+        Err(cat_smf_editor::i18n::t("resident_player_requires_windows").into())
     };
     match result {
         Ok(()) => {
@@ -182,7 +183,7 @@ pub fn store_master(
     app: &mut App,
     master: cat_smf_editor::master_effects::Settings,
 ) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     if *app.audition.master() == master {
         return Ok(());
     }
@@ -227,11 +228,11 @@ pub(crate) fn store_track_with(
     settings: &Settings,
     edit: impl FnOnce(&mut cat_smf_editor::model::Music) -> Result<(), String>,
 ) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let old = loaded
         .patches
         .get(track)
-        .ok_or("soundの持ち主が見つかりません")?
+        .ok_or(cat_smf_editor::i18n::t("sound_owner_missing"))?
         .clone();
     if old == *settings {
         return Ok(());

@@ -41,7 +41,7 @@ fn extend(events: &mut [Event], end: u64, kit: bool, ends: &[u64]) -> Result<(),
             next.map_or(end, |e| (e.tick - 1).max(on.tick + 1).min(e.tick))
         };
         releases.push((
-            pairs[index].ok_or("drumのnoteにNote Offがありません")?,
+            pairs[index].ok_or(crate::i18n::t("drum_note_has_no_note_off"))?,
             release,
         ));
     }

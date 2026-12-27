@@ -20,7 +20,7 @@ pub use settings::{Key, Mode, Range, Scale, Settings, Voicing};
 fn write(music: &mut Music, source: usize, count: u64, events: Vec<Event>) -> Result<u64, String> {
     let measure = u64::from(music.division) * 4;
     if count > 100_000 {
-        return Err(message::RECORDING_EXCEEDS_THE_PATTERN_MEASURE_LIMIT.into());
+        return Err(message::recording_exceeds_the_pattern_measure_limit().into());
     }
     if events.iter().any(|e| e.status == 0xb0) {
         cc1_baseline(music, source)?;
@@ -50,13 +50,13 @@ pub fn repeat(
     quantize: bool,
 ) -> Result<u64, String> {
     if music.division == 0 || music.division & 0x8000 != 0 {
-        return Err(message::RECORDING_REQUIRES_PPQN_TIMING.into());
+        return Err(message::recording_requires_ppqn_timing().into());
     }
     if tempo == 0 {
-        return Err(message::RECORDING_REQUIRES_A_POSITIVE_TEMPO.into());
+        return Err(message::recording_requires_a_positive_tempo().into());
     }
     if notes.is_empty() {
-        return Err(message::RECORDING_IS_EMPTY.into());
+        return Err(message::recording_is_empty().into());
     }
     let mut started = [0u64; 128];
     let mut events = vec![];
@@ -141,7 +141,7 @@ pub fn looped(music: &Music, id: u64, tempo: u32) -> Result<Vec<(Duration, u8, u
     let p = super::Catalog::read(music)?
         .patterns
         .remove(&id)
-        .ok_or(message::MISSING_PATTERN)?;
+        .ok_or(message::missing_pattern())?;
     let measure = u64::from(music.division) * 4;
     let at = |tick: u64| {
         let nanos = u128::from(tick) * u128::from(tempo) * 1000 / u128::from(music.division);
@@ -177,7 +177,7 @@ fn ticks(division: u16, tempo: u32, origin: Duration, at: Duration) -> Result<Op
     let per_quarter = u128::from(tempo) * 1000;
     u64::try_from((nanos * u128::from(division) + per_quarter / 2) / per_quarter)
         .map(Some)
-        .map_err(|_| message::RECORDING_TIME_OVERFLOW.into())
+        .map_err(|_| message::recording_time_overflow().into())
 }
 
 /// Note On of `velocity`, or Note Off for 0.
@@ -212,7 +212,7 @@ fn cc1_baseline(music: &mut Music, source: usize) -> Result<(), String> {
         .tracks
         .iter()
         .find_map(|(&id, &track)| (track == source).then_some(id))
-        .ok_or(message::MISSING_CONTAINER)?;
+        .ok_or(message::missing_container())?;
     automation::set_midi_baseline(music, container, 0, Some(1), 0)
 }
 

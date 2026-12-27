@@ -67,7 +67,7 @@ fn payload<T: Serialize>(prefix: &[u8], value: &T) -> Result<Vec<u8>, String> {
     let mut bytes = prefix.to_vec();
     bytes.extend(serde_json::to_vec(value).map_err(|e| e.to_string())?);
     if bytes.len() > MAX_PAYLOAD {
-        return Err("parameterのmetadataが大きすぎます".into());
+        return Err(crate::i18n::t("parameter_metadata_too_large").into());
     }
     Ok(bytes)
 }
@@ -81,7 +81,7 @@ pub fn read(music: &Music) -> Result<Collection, String> {
                 continue;
             }
             if music.format != 1 || e.tick != 0 || e.data.len() > MAX_PAYLOAD {
-                return Err("parameterのmetadataはSMF format 1のtick 0に置きます".into());
+                return Err(crate::i18n::t("parameter_metadata_at_tick_0").into());
             }
             if group_event(e) {
                 let value: Group = serde_json::from_slice(&e.data[GROUP_PREFIX.len()..])
@@ -91,14 +91,14 @@ pub fn read(music: &Music) -> Result<Collection, String> {
                     || group.replace(value.id).is_some()
                     || result.owners.insert(value.id, track).is_some()
                 {
-                    return Err("instance groupの識別子が不正か重複しています".into());
+                    return Err(crate::i18n::t("instance_group_id_invalid").into());
                 }
             } else {
                 let curve: Curve =
                     serde_json::from_slice(&e.data[PREFIX.len()..]).map_err(|e| e.to_string())?;
                 curve.validate()?;
                 if track == 0 || result.curves.insert(track, curve).is_some() {
-                    return Err("専用のparameter trackにはconductorの外にcurveが1本必要です".into());
+                    return Err(crate::i18n::t("parameter_track_requires_curve").into());
                 }
             }
         }
@@ -109,7 +109,7 @@ pub fn read(music: &Music) -> Result<Collection, String> {
                     .iter()
                     .any(|e| matches!(e.status & 0xf0, 0x80 | 0x90)))
         {
-            return Err("parameter trackにはinstrumentやnoteを持たせられません".into());
+            return Err(crate::i18n::t("parameter_track_no_instrument").into());
         }
     }
     Ok(result)
@@ -120,7 +120,7 @@ pub fn read(music: &Music) -> Result<Collection, String> {
 pub fn create(music: &mut Music, owner: usize, mut curve: Curve) -> Result<usize, String> {
     let saved = read(music)?;
     if music.format != 1 || owner >= music.tracks.len() || saved.curves.contains_key(&owner) {
-        return Err("automationにはformat 1のinstrumentを持つtrackが必要です".into());
+        return Err(crate::i18n::t("automation_requires_instrument_track").into());
     }
     let group = saved
         .owners
@@ -136,7 +136,7 @@ pub fn create(music: &mut Music, owner: usize, mut curve: Curve) -> Result<usize
             .max()
             .unwrap_or(0)
             .checked_add(1)
-            .ok_or("instance groupのIDを使い切りました")?,
+            .ok_or(crate::i18n::t("instance_group_ids_exhausted"))?,
     };
     curve.target.group = id;
     curve.validate()?;
@@ -146,12 +146,12 @@ pub fn create(music: &mut Music, owner: usize, mut curve: Curve) -> Result<usize
         .filter(|(_, c)| c.target == curve.target);
     if let Some((&track, _)) = matches.next() {
         if matches.next().is_some() {
-            return Err("複数のtrackがこのparameterを対象にしています".into());
+            return Err(crate::i18n::t("parameter_targeted_by_tracks").into());
         }
         return Ok(track);
     }
     if music.tracks.len() >= 32767 {
-        return Err(message::TOO_MANY_SMF_TRACKS.into());
+        return Err(message::too_many_smf_tracks().into());
     }
     let mut next = music.clone();
     if group.is_none() {
@@ -191,9 +191,9 @@ pub fn write(music: &mut Music, track: usize, curve: &Curve) -> Result<(), Strin
     let old = saved
         .curves
         .get(&track)
-        .ok_or(message::NOT_A_PARAMETER_TRACK)?;
+        .ok_or(message::not_a_parameter_track())?;
     if old.target != curve.target {
-        return Err("編集中にparameterの対象が変わりました".into());
+        return Err(crate::i18n::t("parameter_target_changed_while_editing").into());
     }
     curve.validate()?;
     let data = payload(PREFIX, curve)?;

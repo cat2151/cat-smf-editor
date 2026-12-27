@@ -4,7 +4,7 @@ use cat_smf_editor::score::pattern::recording::{Modulation, Velocity};
 
 fn cc1_now(a: &App) -> Option<u8> {
     let s = session(a);
-    s.cc1(s.clock.elapsed())
+    s.cc1(s.elapsed())
 }
 /// CC1 values written anywhere in the song, in track order.
 fn written_cc1(a: &App) -> Vec<u8> {
@@ -41,9 +41,8 @@ fn the_cc1_sweep_waits_at_its_start_until_the_keys_are_recorded() {
         vec![key(Key::Z, false, Modifiers::NONE)],
         true,
     );
-    // A second up the sweep, plus the milliseconds the frames really took.
-    let up = cc1_now(&a).unwrap();
-    assert!((63..=66).contains(&up), "{up}");
+    // A second up the sweep.
+    assert_eq!(cc1_now(&a), Some(63));
     // Silence ends the phrase, and the sweep waits at its start again.
     rewind(&mut a, ms(1000));
     frame(&mut a, &ctx, vec![], true);
@@ -56,7 +55,7 @@ fn the_cc1_sweep_waits_at_its_start_until_the_keys_are_recorded() {
     let cc1 = written_cc1(&a);
     assert_eq!(cc1.first(), Some(&0));
     assert!(cc1.windows(2).all(|w| w[0] < w[1]), "{cc1:?}");
-    assert!((60..=up).contains(cc1.last().unwrap()), "{cc1:?}");
+    assert_eq!(cc1.last(), Some(&63), "{cc1:?}");
 }
 
 #[test]

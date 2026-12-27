@@ -180,7 +180,7 @@ fn automation_missing_target_stops_and_empty_curve_is_inert() {
             .error
             .as_ref()
             .unwrap()
-            .contains("のinstrumentが変わりました")
+            .contains("instrument changed")
     );
     app.playback.pending = Some(failed);
     transport::advance(&mut app);
@@ -229,7 +229,7 @@ fn automation_unrelated_owner_is_playable_and_voicevox_or_conflict_is_rejected()
             .error
             .as_ref()
             .unwrap()
-            .contains("parameter curveが重複しています")
+            .contains("Duplicate parameter curve")
     );
     let mut app = fixture();
     let loaded = app.loaded.as_mut().unwrap();

@@ -1,4 +1,5 @@
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Color32, RichText};
 
 pub fn shortcuts(app: &mut App, ctx: &egui::Context) {
@@ -7,58 +8,66 @@ pub fn shortcuts(app: &mut App, ctx: &egui::Context) {
 
 /// 機能ごとのキー。色は row.rs / pitch_keyboard.rs と同じ Monokai から、ACTIVE_PANE の orange を避けて選ぶ。
 /// dialog・履歴などその場にキーが表示される操作は載せない。
-const KEYS: [(Color32, &[(&str, &str)]); 5] = [
-    (
-        Color32::from_rgb(0xe6, 0xdb, 0x74),
+fn event_list(ui: &mut egui::Ui) {
+    key_groups(
+        ui,
         &[
-            ("Ctrl+,", "設定menu"),
-            ("Ctrl+O / Ctrl+P", "開く / 最近開いたファイル"),
-            ("Ctrl+N", "新規SMF"),
-            ("Ctrl+Shift+N", "トラック追加"),
-            ("Ctrl+S", "保存"),
-            ("Ctrl+Z", "元に戻す"),
-            ("V", "Notes / Raw"),
-            ("i / e / .", "MML・ドラム / 編集menu / 反復"),
-            ("r", "ピアノロール / カーブ / ドラム"),
-            ("Shift+D", "Drum sequencer"),
-            ("Shift+R", "Virtual MIDI keyboard"),
-            ("左ドラッグ", "A-B repeat"),
-            ("s", "範囲選択 / 範囲menu"),
+            (
+                Color32::from_rgb(0xe6, 0xdb, 0x74),
+                &[
+                    ("Ctrl+,", t("help_settings_menu")),
+                    ("Ctrl+O / Ctrl+P", t("help_open_or_recent")),
+                    ("Ctrl+N", t("help_new_smf")),
+                    ("Ctrl+Shift+N", t("help_add_track")),
+                    ("Ctrl+S", t("help_save")),
+                    ("Ctrl+Z", t("help_undo")),
+                    ("V", "Notes / Raw"),
+                    ("i / e / .", t("help_mml_edit_repeat")),
+                    ("r", t("help_roll_curve_drums")),
+                    ("Shift+D", "Drum sequencer"),
+                    ("Shift+R", "Virtual MIDI keyboard"),
+                    (t("help_left_drag"), "A-B repeat"),
+                    ("s", t("help_select_or_range_menu")),
+                ],
+            ),
+            (
+                Color32::from_rgb(0xae, 0x81, 0xff),
+                &[("w", t("help_two_column_menu"))],
+            ),
+            (
+                Color32::from_rgb(0x66, 0xd9, 0xef),
+                &[
+                    ("g", t("help_go_menu")),
+                    ("j k / PageDown PageUp", t("help_row_or_ten_rows")),
+                    ("l h / J K", t("help_measure_or_beat")),
+                    ("Ctrl+→ ←", t("help_next_previous_track")),
+                    ("F2", t("help_rename_track")),
+                    ("Home / End", t("help_track_start_end")),
+                    ("F6 / Shift+F6", t("help_next_previous_pane")),
+                    ("Ctrl+F6", t("help_collapse_pane")),
+                    ("Ctrl+PageDown / PageUp", t("help_next_previous_tab")),
+                ],
+            ),
+            (
+                Color32::from_rgb(0xa6, 0xe2, 0x2e),
+                &[
+                    ("p / Space", t("help_play_menu_or_replay")),
+                    ("Shift+Space", t("help_stop_playback")),
+                    ("F", t("help_follow_playback")),
+                ],
+            ),
+            (
+                Color32::from_rgb(0xf9, 0x26, 0x72),
+                &[
+                    ("M", t("help_mixer")),
+                    ("T / Shift+t", t("help_instrument_or_layers")),
+                    ("X", t("help_effects")),
+                    ("Ctrl+, → f", "Spectrum / Lissajous"),
+                ],
+            ),
         ],
-    ),
-    (Color32::from_rgb(0xae, 0x81, 0xff), &[("w", "2列menu")]),
-    (
-        Color32::from_rgb(0x66, 0xd9, 0xef),
-        &[
-            ("g", "移動menu"),
-            ("j k / PageDown PageUp", "行 / 10行"),
-            ("l h / J K", "小節 / 拍"),
-            ("Ctrl+→ ←", "次 / 前のトラック"),
-            ("F2", "トラック名変更"),
-            ("Home / End", "track先頭 / 末尾"),
-            ("F6 / Shift+F6", "次 / 前のpane"),
-            ("Ctrl+F6", "paneの折りたたみ"),
-            ("Ctrl+PageDown / PageUp", "次 / 前のタブ"),
-        ],
-    ),
-    (
-        Color32::from_rgb(0xa6, 0xe2, 0x2e),
-        &[
-            ("p / Space", "再生menu / 前回の再生"),
-            ("Shift+Space", "演奏停止"),
-            ("F", "再生に追従"),
-        ],
-    ),
-    (
-        Color32::from_rgb(0xf9, 0x26, 0x72),
-        &[
-            ("M", "ミキサー"),
-            ("T / Shift+t", "音色 / Instrument layers"),
-            ("X", "エフェクト"),
-            ("Ctrl+, → f", "Spectrum / Lissajous"),
-        ],
-    ),
-];
+    );
+}
 
 pub(super) fn key_groups(ui: &mut egui::Ui, groups: &[(Color32, &[(&str, &str)])]) {
     for (i, (color, keys)) in groups.iter().enumerate() {
@@ -80,12 +89,12 @@ pub(super) fn close_guide(ui: &mut egui::Ui) {
             ui,
             &[(
                 Color32::from_rgb(0xe6, 0xdb, 0x74),
-                &[("Ctrl+Shift+P", "コマンドパレット")],
+                &[("Ctrl+Shift+P", t("help_command_palette"))],
             )],
         );
     });
     if windowed(ui) {
-        ui.weak("Esc: 閉じる");
+        ui.weak(t("help_escape_closes"));
     }
 }
 
@@ -100,11 +109,11 @@ pub(crate) fn view_rows(ui: &mut egui::Ui) {
         &[(
             Color32::from_rgb(0x66, 0xd9, 0xef),
             &[
-                ("j k", "候補選択"),
-                ("h l", "階層"),
-                ("Enter", "選択・表示"),
-                ("Esc", "戻る・取消"),
-                ("F1", "ヘルプ"),
+                ("j k", t("help_select_candidate")),
+                ("h l", t("help_level")),
+                ("Enter", t("help_select_and_show")),
+                ("Esc", t("help_back_or_cancel")),
+                ("F1", t("help_help")),
             ],
         )],
     );
@@ -128,13 +137,19 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         Target::Mixer => overlays::mixer(ui),
         Target::Singer => overlays::singer(ui),
         Target::Recent => overlays::recent(ui),
+        Target::LayoutHistory => {
+            overlays::layout_history(ui, app.layout_picker.title().unwrap_or(t("layout_history")))
+        }
         Target::Selection => overlays::selection(ui),
         Target::SelectionMenu => {
-            ui.heading("範囲menu");
+            ui.heading(t("help_range_menu"));
             egui::Grid::new("selection-menu-help").show(ui, |ui| {
                 key_groups(
                     ui,
-                    &[(Color32::from_rgb(0xe6, 0xdb, 0x74), &[("Esc", "戻る")])],
+                    &[(
+                        Color32::from_rgb(0xe6, 0xdb, 0x74),
+                        &[("Esc", t("help_back"))],
+                    )],
                 );
             });
         }
@@ -176,12 +191,12 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
         Target::Scene => pages::arrangement(ui, crate::view::patterns::workspace::Pane::Scene),
         Target::Song => pages::arrangement(ui, crate::view::patterns::workspace::Pane::Song),
         Target::Views => {
-            ui.heading("Views");
+            ui.heading(t("help_views"));
             egui::Grid::new("view-palette-help").show(ui, view_rows);
         }
         target => {
             ui.heading(match target {
-                Target::Piano => "ピアノロール",
+                Target::Piano => t("help_piano_roll"),
                 Target::Tempo => "Tempo curve",
                 Target::Parameter => "Parameter curve",
                 Target::Overview => "Track Overview",
@@ -194,7 +209,7 @@ pub(super) fn body(app: &mut App, ui: &mut egui::Ui) {
                 Target::Overview => {
                     track_overview::rows(ui, crate::view::track_overview::is_song(app))
                 }
-                _ => key_groups(ui, &KEYS),
+                _ => event_list(ui),
             });
             close_guide(ui);
         }
@@ -220,6 +235,8 @@ pub(crate) fn test_target(a: &App) -> String {
 #[cfg(test)]
 mod native_tests;
 
+#[cfg(test)]
+mod language_tests;
 #[cfg(test)]
 mod overlay_tests;
 #[cfg(test)]

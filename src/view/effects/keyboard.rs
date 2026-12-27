@@ -1,9 +1,10 @@
+use cat_smf_editor::i18n::t;
 use eframe::egui;
 
 pub(crate) fn help(ui: &mut egui::Ui) -> bool {
     let mut close = false;
     ui.horizontal(|ui| {
-        ui.heading("エフェクト — ヘルプ");
+        ui.heading(t("help_effects_title"));
         if crate::view::help::windowed(ui) && ui.button("×").clicked() {
             close = true;
         }
@@ -14,16 +15,16 @@ pub(crate) fn help(ui: &mut egui::Ui) -> bool {
             &[
                 (
                     egui::Color32::from_rgb(0x66, 0xd9, 0xef),
-                    &[("j k", "エフェクト"), ("Shift+j k", "順番")],
+                    &[("j k", t("help_effects")), ("Shift+j k", t("help_order"))],
                 ),
                 (
                     egui::Color32::from_rgb(0xf9, 0x26, 0x72),
                     &[
-                        ("a / x", "追加 / 差し替え"),
+                        ("a / x", t("help_add_or_replace")),
                         ("b", "bypass"),
-                        ("Delete", "削除"),
-                        ("Enter / Esc", "閉じる"),
-                        ("Ctrl+Z", "元に戻す"),
+                        ("Delete", t("help_delete")),
+                        ("Enter / Esc", t("help_close")),
+                        ("Ctrl+Z", t("help_undo")),
                     ],
                 ),
             ],

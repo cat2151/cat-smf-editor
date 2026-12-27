@@ -82,7 +82,7 @@ pub(super) fn progress(s: &Session) -> Option<f32> {
     let Looper::Capturing { origin, .. } = &s.sound().looper else {
         return None;
     };
-    let done = s.clock.elapsed().saturating_sub(*origin);
+    let done = s.elapsed().saturating_sub(*origin);
     Some((done.as_secs_f32() / measure(s).as_secs_f32()).min(1.0))
 }
 
@@ -237,7 +237,7 @@ fn follow_capture(a: &mut App, s: &mut Session, i: usize) {
     let Looper::Capturing { origin, notes, .. } = &s.sounds[i].looper else {
         return;
     };
-    if s.clock.elapsed() < *origin + length {
+    if s.elapsed() < *origin + length {
         return;
     }
     let phrase = phrase(notes, length);
@@ -306,7 +306,7 @@ fn follow_capture(a: &mut App, s: &mut Session, i: usize) {
 
 /// Ticks at `division` into Loop pattern `id` that a repeating phrase plays now.
 pub(super) fn tick(s: &Session, id: u64, division: u16) -> Option<u64> {
-    let at = s.clock.elapsed();
+    let at = s.elapsed();
     s.sounds.iter().find_map(|x| {
         let (tempo, start) = match &x.looper {
             Looper::Looping {

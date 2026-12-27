@@ -1,4 +1,5 @@
 use super::*;
+use cat_smf_editor::i18n::t;
 pub fn show(app: &mut App, ctx: &egui::Context) {
     let preview = crate::view::command_input::preview_active(ctx);
     if !preview {
@@ -106,15 +107,18 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 }
             }
             if ui
-                .add_enabled(s.variations.len() < 128, egui::Button::new("複製 [D]"))
+                .add_enabled(
+                    s.variations.len() < 128,
+                    egui::Button::new(t("macro_duplicate")),
+                )
                 .clicked()
             {
                 s.duplicate_variation();
             }
         });
         ui.horizontal(|ui| {
-            confirm = ui.button("確定・終了 [Enter]").clicked();
-            cancel = ui.button("取消 [Esc]").clicked();
+            confirm = ui.button(t("macro_confirm")).clicked();
+            cancel = ui.button(t("macro_cancel")).clicked();
         });
         if let Some(error) = &app.macro_editor.error {
             ui.colored_label(ui.visuals().error_fg_color, error);
@@ -147,7 +151,7 @@ fn step_toast(ctx: &egui::Context, keyboard: &mut keyboard::State, anchor: Optio
     ));
     let accent = egui::Color32::from_rgb(0x66, 0xd9, 0xef);
     let text = painter.layout_no_wrap(
-        format!("変化量 {}", keyboard.step),
+        cat_smf_editor::i18n::render("macro_step", &[("step", &keyboard.step.to_string())]),
         egui::FontId::monospace(14.0),
         egui::Color32::from_rgb(0xdf, 0xf7, 0xfb),
     );

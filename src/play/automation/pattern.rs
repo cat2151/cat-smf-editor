@@ -72,7 +72,7 @@ pub(crate) fn prepare(
     events: &BTreeMap<usize, Vec<cat_smf_editor::model::Event>>,
     tempo: &TempoMap,
 ) -> Result<Automation, String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let mut owners = vec![];
     for (owner, patch, sequence) in parts {
         let mut curves: Vec<Arc<Curve>> = vec![];
@@ -100,22 +100,24 @@ pub(crate) fn prepare(
                 .layers
                 .iter()
                 .find(|l| l.settings.id == c.target.layer)
-                .ok_or("containerのmacro layerが見つかりません")?;
+                .ok_or(cat_smf_editor::i18n::t("container_macro_layer_missing"))?;
             let key = layer
                 .instrument
                 .as_ref()
                 .map(|s| Ok(s.plugin.clone()))
                 .unwrap_or_else(cat_smf_editor::chain::default_instrument)?;
             if key.id != c.target.plugin_id || key.format != c.target.plugin_format {
-                return Err("containerのmacroのinstrumentが変わりました".into());
+                return Err(cat_smf_editor::i18n::t("container_macro_instrument_changed").into());
             }
             if let Some(curve) = curves.iter().find(|curve| same(&curve.target, &c.target)) {
-                let value = c.value_at(0.0).ok_or("固定macroの基準値が見つかりません")?;
+                let value = c
+                    .value_at(0.0)
+                    .ok_or(cat_smf_editor::i18n::t("fixed_macro_baseline_missing"))?;
                 if c.value_space != curve.value_space
                     || c.minimum != curve.minimum
                     || c.maximum != curve.maximum
                 {
-                    return Err("containerのmacro基準値の値域が変わりました".into());
+                    return Err(cat_smf_editor::i18n::t("container_macro_range_changed").into());
                 }
                 for w in windows.get_mut(&curve.target).into_iter().flatten() {
                     w.baseline = value;
@@ -149,7 +151,7 @@ pub(crate) fn prepare(
                     ticks.push(
                         w.start
                             .checked_add(p.tick)
-                            .ok_or("pattern curveの時間が上限を超えました")?,
+                            .ok_or(cat_smf_editor::i18n::t("pattern_curve_time_overflow"))?,
                     );
                 }
             }

@@ -4,7 +4,7 @@
 pub fn decode(bytes: &[u8]) -> Result<(u32, Vec<f32>), String> {
     let invalid = |why: &str| format!("VOICEVOX WAV: {why}");
     if bytes.get(..4) != Some(b"RIFF") || bytes.get(8..12) != Some(b"WAVE") {
-        return Err(invalid("RIFF/WAVEではありません"));
+        return Err(invalid(crate::i18n::t("wav_not_riff_wave")));
     }
     let u16_at = |at: usize| {
         bytes
@@ -27,16 +27,15 @@ pub fn decode(bytes: &[u8]) -> Result<(u32, Vec<f32>), String> {
                     || u16_at(body + 2) != Some(2)
                     || u16_at(body + 14) != Some(16)
                 {
-                    return Err(invalid("16-bit PCM stereoではありません"));
+                    return Err(invalid(crate::i18n::t("wav_not_16bit_stereo")));
                 }
                 rate = u32_at(body + 4);
             }
             b"data" => {
-                let rate =
-                    rate.ok_or_else(|| invalid("dataチャンクがfmtチャンクより前にあります"))?;
+                let rate = rate.ok_or_else(|| invalid(crate::i18n::t("wav_data_before_fmt")))?;
                 let data = bytes
                     .get(body..body + size)
-                    .ok_or_else(|| invalid("dataが途中で切れています"))?;
+                    .ok_or_else(|| invalid(crate::i18n::t("wav_data_truncated")))?;
                 let samples = data
                     .as_chunks::<2>()
                     .0
@@ -49,7 +48,7 @@ pub fn decode(bytes: &[u8]) -> Result<(u32, Vec<f32>), String> {
         }
         at = body + size + size % 2;
     }
-    Err(invalid("dataチャンクがありません"))
+    Err(invalid(crate::i18n::t("wav_no_data_chunk")))
 }
 
 #[cfg(test)]

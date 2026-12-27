@@ -57,7 +57,8 @@ impl Screen {
             | Self::ParameterPicker
             | Self::ParameterInput
             | Self::Patterns
-            | Self::ArrangementInput => Policy::Operation,
+            | Self::ArrangementInput
+            | Self::LayoutPicker => Policy::Operation,
         }
     }
     pub(crate) fn allows_companions(self) -> bool {

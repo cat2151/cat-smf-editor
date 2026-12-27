@@ -24,10 +24,10 @@ pub fn reference(event: &Event) -> Result<Option<u64>, String> {
     let payload = &event.data[PREFIX.len()..];
     let measure = match payload {
         [1, bytes @ ..] if bytes.len() == 8 => u64::from_le_bytes(bytes.try_into().unwrap()),
-        _ => return Err("same measureの中身が不正です".into()),
+        _ => return Err(crate::i18n::t("invalid_same_measure").into()),
     };
     if measure == 0 {
-        return Err("same measureの小節番号は正の数で指定します".into());
+        return Err(crate::i18n::t("same_measure_number_positive").into());
     }
     Ok(Some(measure))
 }
@@ -47,7 +47,7 @@ pub fn event(tick: u64, measure: u64) -> Event {
 
 pub fn bounds(map: &MeterMap, measure: u128) -> Result<(u64, u64), String> {
     if measure == 0 {
-        return Err("小節番号は正の数で指定します".into());
+        return Err(crate::i18n::t("measure_number_positive").into());
     }
     let mut p = Position {
         measure,
@@ -55,12 +55,17 @@ pub fn bounds(map: &MeterMap, measure: u128) -> Result<(u64, u64), String> {
         tick_numerator: 0,
         tick_denominator: 1,
     };
-    let start = map.tick_at(&p).ok_or("小節の始まりが不正です")?;
-    p.measure = p.measure.checked_add(1).ok_or(message::MEASURE_OVERFLOW)?;
+    let start = map
+        .tick_at(&p)
+        .ok_or(crate::i18n::t("invalid_measure_start"))?;
+    p.measure = p
+        .measure
+        .checked_add(1)
+        .ok_or(message::measure_overflow())?;
     let end = map
         .tick_at(&p)
         .filter(|&end| end > start)
-        .ok_or("小節の終わりが不正です")?;
+        .ok_or(crate::i18n::t("invalid_measure_end"))?;
     Ok((start, end))
 }
 
@@ -106,7 +111,7 @@ impl<'a> Notes<'a> {
     fn within(&self, (start, end): (u64, u64)) -> Result<Vec<Event>, String> {
         let before = self.ons.partition_point(|on| on.0 < start.min(end));
         if self.reach[before] > u128::from(start) {
-            return Err(message::NOTE_CROSSES_MEASURE_BOUNDARY.into());
+            return Err(message::note_crosses_measure_boundary().into());
         }
         let first = self.ons.partition_point(|on| on.0 < start);
         let last = self.ons.partition_point(|on| on.0 < end).max(first);
@@ -117,7 +122,7 @@ impl<'a> Notes<'a> {
             let on = &self.events[i];
             let until = until
                 .filter(|&tick| tick <= end)
-                .ok_or(message::NOTE_CROSSES_MEASURE_BOUNDARY)?;
+                .ok_or(message::note_crosses_measure_boundary())?;
             result.push(on.clone());
             result.push(Event {
                 tick: until,
@@ -139,7 +144,7 @@ pub fn expand(music: &Music, track: usize) -> Result<(Cow<'_, [Event]>, u64), St
     let source = &music
         .tracks
         .get(track)
-        .ok_or(message::MISSING_TRACK)?
+        .ok_or(message::missing_track())?
         .events;
     let mut end = source.last().map_or(0, |e| e.tick);
     if !source.iter().any(owned) {
@@ -148,7 +153,7 @@ pub fn expand(music: &Music, track: usize) -> Result<(Cow<'_, [Event]>, u64), St
     let time = MusicalTime::new(music);
     let map = time
         .map(track)
-        .ok_or(message::SAME_MEASURE_REQUIRES_PPQN_TIMING)?;
+        .ok_or(message::same_measure_requires_ppqn_timing())?;
     let notes = Notes::new(source);
     let mut references: Vec<u64> = source.iter().filter(|e| owned(e)).map(|e| e.tick).collect();
     references.sort_unstable();
@@ -163,22 +168,22 @@ pub fn expand(music: &Music, track: usize) -> Result<(Cow<'_, [Event]>, u64), St
             let dest = bounds(map, to)?;
             let origin = bounds(map, from)?;
             if meta.tick != dest.0 {
-                return Err("参照は小節の始まりに置きます".into());
+                return Err(crate::i18n::t("reference_at_measure_start").into());
             }
             if from == to {
-                return Err("自分自身を参照しています".into());
+                return Err(crate::i18n::t("references_itself").into());
             }
             if dest.1 - dest.0 != origin.1 - origin.0 {
-                return Err("小節の長さが違います".into());
+                return Err(crate::i18n::t("measure_length_differs").into());
             }
             if references_in(origin) != 0 {
-                return Err("same measureの参照先がさらに参照しています".into());
+                return Err(crate::i18n::t("same_measure_chained").into());
             }
             if references_in(dest) != 1 {
-                return Err("移動先に参照が複数あります".into());
+                return Err(crate::i18n::t("destination_has_references").into());
             }
             if !notes.within(dest)?.is_empty() {
-                return Err("移動先にnoteがあります".into());
+                return Err(crate::i18n::t("destination_has_notes").into());
             }
             let mut copied = notes.within(origin)?;
             for e in &mut copied {
@@ -187,10 +192,16 @@ pub fn expand(music: &Music, track: usize) -> Result<(Cow<'_, [Event]>, u64), St
             end = end.max(dest.1);
             Ok(copied)
         };
-        result.extend(
-            operation()
-                .map_err(|error| format!("Track {}・tick {}: {error}", track + 1, meta.tick))?,
-        );
+        result.extend(operation().map_err(|error| {
+            crate::i18n::render(
+                "track_tick_error",
+                &[
+                    ("track", &(track + 1).to_string()),
+                    ("tick", &meta.tick.to_string()),
+                    ("error", &error),
+                ],
+            )
+        })?);
     }
     result.sort_by_key(|e| e.tick);
     Ok((Cow::Owned(result), end))

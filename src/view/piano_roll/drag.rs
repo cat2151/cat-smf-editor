@@ -52,14 +52,14 @@ pub(crate) fn apply(
             let tick = track.events[on]
                 .tick
                 .checked_add_signed(shift)
-                .ok_or("始まりはtick 0より前へ動かせません")?;
+                .ok_or(cat_smf_editor::i18n::t("piano_roll_start_before_zero"))?;
             move_start(track, on, tick)
         }
         Part::Middle => move_note(track, on, shift),
         Part::End => {
             let duration = duration
                 .checked_add_signed(shift)
-                .ok_or(message::THE_DURATION_MUST_BE_AT_LEAST_1_TICK)?;
+                .ok_or(message::the_duration_must_be_at_least_1_tick())?;
             set_duration(track, on, duration)
         }
     }

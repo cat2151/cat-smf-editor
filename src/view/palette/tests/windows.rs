@@ -6,7 +6,7 @@ use crate::view::patterns::workspace_tests::{button, context, focus, key, verifi
 use cat_smf_editor::edit::tracks::new_song;
 use eframe::egui::{self, Key, Modifiers};
 
-pub(crate) const ALL: [Screen; 47] = [
+pub(crate) const ALL: [Screen; 48] = [
     Screen::Global,
     Screen::Main,
     Screen::Score,
@@ -53,6 +53,7 @@ pub(crate) const ALL: [Screen; 47] = [
     Screen::Scene,
     Screen::Song,
     Screen::ArrangementInput,
+    Screen::LayoutPicker,
     Screen::Recording,
 ];
 
@@ -204,6 +205,12 @@ pub(crate) fn fixture(screen: Screen) -> Option<(App, egui::Context, Vec<egui::V
             button(&mut a, &c, Pane::Scene, "create");
             (a, c, vec![Pane::Scene.viewport()])
         }
+        Screen::LayoutPicker => {
+            let (a, c, _) = on_root(|a| {
+                dock::picker::open(a, cat_smf_editor::i18n::t("layout_history"), Vec::new())
+            });
+            (a, c, vec![dock::picker::viewport()])
+        }
         Screen::Recording => {
             let (mut a, c, _, _, _) = verification_song();
             key(&mut a, &c, Pane::Song.viewport(), Key::R, Modifiers::SHIFT);
@@ -273,6 +280,7 @@ fn every_window_is_tried() {
         );
         registered += native.find_iter(&source).count();
     }
-    // Analysis, help, Scene/Song, keyboard, Capture, settings, piano, dock (`dock::window::tests`).
-    assert_eq!(registered, 8, "add a fixture for each new native window");
+    // Analysis, help, Scene/Song, keyboard, Capture, settings, piano, dock (`dock::window::tests`),
+    // layout picker (`dock::picker::tests`).
+    assert_eq!(registered, 9, "add a fixture for each new native window");
 }

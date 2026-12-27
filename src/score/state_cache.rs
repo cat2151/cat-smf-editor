@@ -72,7 +72,7 @@ fn stamp(path: &Path, output: &mut Vec<u8>) -> Result<(), String> {
                 .file_type()
                 .is_symlink()
             {
-                return Err("symlinkのplugin bundleは安全にcacheできません".into());
+                return Err(crate::i18n::t("symlink_bundle_not_cacheable").into());
             }
             stamp(&child, output)?;
         }
@@ -146,12 +146,15 @@ impl Cache {
             } else {
                 let state = generate(reference)?;
                 if current.is_some() && fingerprint(reference).ok() != current {
-                    return Err("state生成中にpatchかpluginが変わりました".into());
+                    return Err(crate::i18n::t("patch_changed_during_state").into());
                 }
                 self.remember(reference, state)?;
             }
         }
-        let entry = self.used.get(&id).ok_or("生成したstateが残っていません")?;
+        let entry = self
+            .used
+            .get(&id)
+            .ok_or(crate::i18n::t("generated_state_missing"))?;
         Ok(PluginState {
             reference: Some(reference.clone()),
             plugin: reference.plugin.clone(),
@@ -164,7 +167,7 @@ impl Cache {
     pub fn remember(&mut self, reference: &PatchReference, state: Vec<u8>) -> Result<(), String> {
         let id = key(reference)?;
         if state.is_empty() || state.len() > MAX_STATE {
-            return Err("生成したstateの大きさが不正です".into());
+            return Err(crate::i18n::t("generated_state_size_invalid").into());
         }
         let fingerprint = fingerprint(reference).unwrap_or_default();
         self.used.insert(
@@ -216,7 +219,13 @@ impl Cache {
                 if created {
                     let _ = std::fs::remove_file(&temp);
                 }
-                return Err(format!("stateのcache {}: {e}", path.display()));
+                return Err(crate::i18n::render(
+                    "state_cache_error",
+                    &[
+                        ("path", &path.display().to_string()),
+                        ("error", &e.to_string()),
+                    ],
+                ));
             }
         }
         Ok(())

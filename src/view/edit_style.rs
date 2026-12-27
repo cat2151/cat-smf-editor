@@ -1,6 +1,7 @@
 //! A first editing destination for each newly created song; never persisted.
 use super::commands::{Command, Screen};
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Key};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -109,17 +110,17 @@ pub fn show(app: &mut App, ctx: &egui::Context, input: Option<egui::InputState>)
         let mut choice = None;
         crate::view::presentation::modal(ctx, egui::Id::unique("edit-style")).show(ctx, |ui| {
             ui.set_min_width(300.0);
-            ui.heading("editスタイルを選んでください");
+            ui.heading(t("edit_style_heading"));
             for (style, label) in [
-                (Style::Pattern, "P: Patternスタイル"),
-                (Style::Direct, "D: Directスタイル"),
+                (Style::Pattern, t("edit_style_pattern")),
+                (Style::Direct, t("edit_style_direct")),
             ] {
                 if ui.selectable_label(selected == style, label).clicked() {
                     choice = Some(style);
                 }
             }
             ui.separator();
-            ui.small("↑ ↓: 選択　Enter: 確定　Esc: 閉じる");
+            ui.small(t("edit_style_keys"));
         });
         if let Some(style) = choice {
             choose(app, ctx, style);

@@ -48,7 +48,7 @@ impl App {
             Ok(store::startup::Status::default())
         } else {
             let _span = cat_smf_editor::startup_trace::span("minimal_status_read");
-            root.ok_or("LOCALAPPDATAを使えません".into())
+            root.ok_or(cat_smf_editor::i18n::t("localappdata_unavailable").into())
                 .and_then(|root| store::startup::read(&root.join("status.json")))
         };
         match status {
@@ -97,7 +97,7 @@ impl App {
                     app.audition.stop();
                     app.playback.active = None;
                     app.playback.pending = None;
-                    app.load_error = Some(message::AUDIO_DEVICE_DID_NOT_START_PLAYBACK.into());
+                    app.load_error = Some(message::audio_device_did_not_start_playback().into());
                 }
                 // The first audio block can request a metadata rescan. Consume it
                 // and refresh bindings before GUI creation can occupy this thread.
@@ -171,7 +171,7 @@ impl App {
             transport::stop(self);
         }
         if timed_out {
-            self.load_error = Some(message::AUDIO_DEVICE_DID_NOT_START_PLAYBACK.into());
+            self.load_error = Some(message::audio_device_did_not_start_playback().into());
         }
         false
     }

@@ -1,5 +1,6 @@
 //! Editable wording is loaded once per palette opening, never during rendering/search.
 use super::{Command, Screen};
+use cat_smf_editor::i18n::{language, render, t};
 use serde::Deserialize;
 use std::{
     collections::HashMap,
@@ -9,13 +10,17 @@ use std::{
 #[cfg(test)]
 mod id_tests;
 #[cfg(test)]
+mod language_tests;
+#[cfg(test)]
+mod location_tests;
+#[cfg(test)]
 pub(crate) mod tests;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Definitions {
     #[serde(default)]
-    screens: HashMap<Screen, toml::Spanned<String>>,
+    screens: HashMap<Screen, toml::Spanned<Localized>>,
     command: Vec<Item>,
 }
 
@@ -24,22 +29,52 @@ struct Definitions {
 struct Item {
     ids: toml::Spanned<Vec<String>>,
     screen: Option<Screen>,
-    name: Option<String>,
-    tooltip: Option<String>,
+    name: Option<Localized>,
+    tooltip: Option<Localized>,
     search: Option<String>,
+}
+
+/// Both languages are required, so a missing translation fails the whole file.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct Localized {
+    ja: String,
+    en: String,
+}
+
+impl Localized {
+    fn is_empty(&self) -> bool {
+        self.ja.is_empty() || self.en.is_empty()
+    }
+
+    fn shown(&self) -> &str {
+        if language() == "ja" {
+            &self.ja
+        } else {
+            &self.en
+        }
+    }
+
+    fn other(&self) -> &str {
+        if language() == "ja" {
+            &self.en
+        } else {
+            &self.ja
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
 struct Text {
-    name: Option<String>,
-    tooltip: Option<String>,
+    name: Option<Localized>,
+    tooltip: Option<Localized>,
     search: Option<String>,
 }
 
 #[derive(Debug, Default, PartialEq)]
 struct Entries {
     commands: HashMap<(String, Option<Screen>), Text>,
-    screens: HashMap<Screen, String>,
+    screens: HashMap<Screen, Localized>,
 }
 
 fn line_at(text: &str, offset: usize) -> usize {
@@ -56,25 +91,25 @@ fn parse(text: &str) -> Result<Entries, String> {
     for (screen, name) in definitions.screens {
         if name.get_ref().is_empty() {
             let line = line_at(text, name.span().start);
-            return Err(format!("{line}: 画面名は空にできません"));
+            return Err(format!("{line}: {}", t("palette_screen_name_empty")));
         }
         entries.screens.insert(screen, name.into_inner());
     }
     for item in definitions.command {
         let line = line_at(text, item.ids.span().start);
-        let fields = [&item.name, &item.tooltip, &item.search];
-        if fields.iter().all(|field| field.is_none()) {
-            return Err(format!("{line}: name・tooltip・searchのどれかが必要です"));
+        if item.name.is_none() && item.tooltip.is_none() && item.search.is_none() {
+            return Err(format!("{line}: {}", t("palette_text_required")));
         }
-        if fields
+        if [&item.name, &item.tooltip]
             .iter()
-            .any(|field| field.as_ref().is_some_and(|text| text.is_empty()))
+            .any(|field| field.as_ref().is_some_and(Localized::is_empty))
+            || item.search.as_ref().is_some_and(String::is_empty)
         {
-            return Err(format!("{line}: name・tooltip・searchは空にできません"));
+            return Err(format!("{line}: {}", t("palette_text_empty")));
         }
         let ids = item.ids.into_inner();
         if ids.is_empty() || ids.iter().any(String::is_empty) {
-            return Err(format!("{line}: command IDがありません"));
+            return Err(format!("{line}: {}", t("palette_command_id_missing")));
         }
         let entry = Text {
             name: item.name,
@@ -87,7 +122,8 @@ fn parse(text: &str) -> Result<Entries, String> {
                 .insert((id.clone(), item.screen), entry.clone())
                 .is_some()
             {
-                return Err(format!("{line}: command IDが重複しています: {id}"));
+                let reason = render("palette_command_id_duplicated", &[("id", &id)]);
+                return Err(format!("{line}: {reason}"));
             }
         }
     }
@@ -150,33 +186,37 @@ impl Catalog {
     }
 
     /// A screen's entry wins per field, so it can restate only what differs.
-    fn text(&self, command: &Command) -> (Option<&str>, Option<&str>, Option<&str>) {
+    fn text(&self, command: &Command) -> (Option<&Localized>, Option<&Localized>, Option<&str>) {
         let id = command.text_id.unwrap_or(&command.id);
         let entries = &self.entries.commands;
         let scoped = entries.get(&(id.to_owned(), Some(command.screen)));
         let shared = entries.get(&(id.to_owned(), None));
-        let pick = |field: fn(&Text) -> Option<&str>| {
+        let pick = |field: fn(&Text) -> Option<&Localized>| {
             scoped.and_then(field).or_else(|| shared.and_then(field))
         };
         (
-            pick(|text| text.name.as_deref()),
-            pick(|text| text.tooltip.as_deref()),
-            pick(|text| text.search.as_deref()),
+            pick(|text| text.name.as_ref()),
+            pick(|text| text.tooltip.as_ref()),
+            scoped
+                .and_then(|text| text.search.as_deref())
+                .or_else(|| shared.and_then(|text| text.search.as_deref())),
         )
     }
 
+    /// The other language's name is searched too, so either language finds the command.
     pub(crate) fn apply(&self, mut commands: Vec<Command>) -> Vec<Command> {
         for command in &mut commands {
             let (name, tooltip, search) = self.text(command);
-            let name = name.unwrap_or(&command.id).to_owned();
-            command.description = tooltip.unwrap_or_default().to_owned();
-            command.search = search.unwrap_or_default().to_lowercase();
+            command.description = tooltip.map(Localized::shown).unwrap_or_default().to_owned();
+            let words = [search, name.map(Localized::other)];
+            command.search = words.into_iter().flatten().collect::<Vec<_>>().join(" ");
+            command.search = command.search.to_lowercase();
             command.screen_name = match self.entries.screens.get(&command.screen) {
-                Some(name) => name.clone(),
+                Some(name) => name.shown().to_owned(),
                 None => format!("{:?}", command.screen),
             };
             if command.name.is_empty() {
-                command.name = name;
+                command.name = name.map_or(&command.id[..], Localized::shown).to_owned();
             }
         }
         commands

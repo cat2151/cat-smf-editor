@@ -61,8 +61,15 @@ pub fn connect(port: u16, configured: Option<&Path>, timeout: Duration) -> Resul
         });
     }
     let path = executable(configured).ok_or(Failure::NoExecutable)?;
-    let child = spawn(path, port)
-        .map_err(|e| Failure::Failed(format!("{}を起動できません: {e}", path.display())))?;
+    let child = spawn(path, port).map_err(|e| {
+        Failure::Failed(crate::i18n::render(
+            "engine_cannot_start",
+            &[
+                ("path", &path.display().to_string()),
+                ("error", &e.to_string()),
+            ],
+        ))
+    })?;
     let mut engine = Engine {
         client,
         child: Some(child),
@@ -70,16 +77,22 @@ pub fn connect(port: u16, configured: Option<&Path>, timeout: Duration) -> Resul
     let deadline = Instant::now() + timeout;
     while engine.client.version().is_err() {
         if let Some(Ok(Some(status))) = engine.child.as_mut().map(Child::try_wait) {
-            return Err(Failure::Failed(format!(
-                "{}が応答する前に終了しました ({status})",
-                path.display()
+            return Err(Failure::Failed(crate::i18n::render(
+                "engine_exited_before_responding",
+                &[
+                    ("path", &path.display().to_string()),
+                    ("status", &status.to_string()),
+                ],
             )));
         }
         if Instant::now() >= deadline {
-            return Err(Failure::Failed(format!(
-                "{}がport {port}で{} s以内に応答しませんでした",
-                path.display(),
-                timeout.as_secs()
+            return Err(Failure::Failed(crate::i18n::render(
+                "engine_did_not_respond",
+                &[
+                    ("path", &path.display().to_string()),
+                    ("port", &port.to_string()),
+                    ("seconds", &timeout.as_secs().to_string()),
+                ],
             )));
         }
         std::thread::sleep(Duration::from_millis(250));
@@ -101,16 +114,19 @@ pub fn kill_listener(port: u16) -> Result<(), String> {
     let output = hidden("netstat")
         .args(["-ano", "-p", "TCP"])
         .output()
-        .map_err(|e| format!("netstatを実行できません: {e}"))?;
+        .map_err(|e| crate::i18n::render("netstat_failed", &[("error", &e.to_string())]))?;
     for pid in listeners(&String::from_utf8_lossy(&output.stdout), port) {
         let output = hidden("taskkill")
             .args(["/F", "/PID", &pid.to_string()])
             .output()
-            .map_err(|e| format!("taskkillを実行できません: {e}"))?;
+            .map_err(|e| crate::i18n::render("taskkill_failed", &[("error", &e.to_string())]))?;
         if !output.status.success() {
-            return Err(format!(
-                "VOICEVOX engine (PID {pid})を終了できません: {}",
-                String::from_utf8_lossy(&output.stderr).trim()
+            return Err(crate::i18n::render(
+                "engine_cannot_stop",
+                &[
+                    ("pid", &pid.to_string()),
+                    ("error", String::from_utf8_lossy(&output.stderr).trim()),
+                ],
             ));
         }
     }

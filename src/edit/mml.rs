@@ -41,7 +41,7 @@ pub fn replace(
     let source = source(input)?;
     let end = phrase_tick(music, tick, &source)?;
     let mut next = music.clone();
-    let destination = next.tracks.get_mut(track).ok_or(message::INVALID_TRACK)?;
+    let destination = next.tracks.get_mut(track).ok_or(message::invalid_track())?;
     clear(destination, tick, end)?;
     if source.tracks.iter().flat_map(|t| &t.events).any(note_on) {
         insert_smf(&mut next, track, tick, channel, &source)?;
@@ -62,11 +62,11 @@ pub fn replace_measure(
 ) -> Result<(), String> {
     let source = source(input)?;
     if phrase_tick(music, range.0, &source)? > range.1 {
-        return Err("MMLが1小節を超えています".into());
+        return Err(crate::i18n::t("mml_exceeds_measure").into());
     }
     let mut next = music.clone();
     clear(
-        next.tracks.get_mut(track).ok_or(message::INVALID_TRACK)?,
+        next.tracks.get_mut(track).ok_or(message::invalid_track())?,
         range.0,
         range.1,
     )?;
@@ -129,7 +129,7 @@ fn phrase_tick(music: &Music, tick: u64, source: &Music) -> Result<u64, String> 
         || music.division & 0x8000 != 0
         || source.division & 0x8000 != 0
     {
-        return Err("MMLの挿入には四分音符あたりのtick数が必要です".into());
+        return Err(crate::i18n::t("mml_requires_ticks_per_quarter").into());
     }
     let source_end = source
         .tracks
@@ -141,8 +141,8 @@ fn phrase_tick(music: &Music, tick: u64, source: &Music) -> Result<u64, String> 
     let offset = (u128::from(source_end) * u128::from(music.division)
         + u128::from(source.division) / 2)
         / u128::from(source.division);
-    tick.checked_add(u64::try_from(offset).map_err(|_| message::TICK_OVERFLOW)?)
-        .ok_or_else(|| message::TICK_OVERFLOW.into())
+    tick.checked_add(u64::try_from(offset).map_err(|_| message::tick_overflow())?)
+        .ok_or_else(|| message::tick_overflow().into())
 }
 
 fn phrase_end(input: &str) -> u64 {
@@ -179,13 +179,13 @@ pub fn insert_smf(
     source: &Music,
 ) -> Result<u64, String> {
     if channel > 15 {
-        return Err("MIDI channelが不正です".into());
+        return Err(crate::i18n::t("invalid_midi_channel").into());
     }
     let end = phrase_tick(music, tick, source)?;
     let mut destination = music
         .tracks
         .get(track)
-        .ok_or(message::INVALID_TRACK)?
+        .ok_or(message::invalid_track())?
         .clone();
     let mut notes = Vec::new();
     for event in source.tracks.iter().flat_map(|t| &t.events) {
@@ -196,8 +196,8 @@ pub fn insert_smf(
             + u128::from(source.division) / 2)
             / u128::from(source.division);
         let at = tick
-            .checked_add(u64::try_from(offset).map_err(|_| message::TICK_OVERFLOW)?)
-            .ok_or(message::TICK_OVERFLOW)?;
+            .checked_add(u64::try_from(offset).map_err(|_| message::tick_overflow())?)
+            .ok_or(message::tick_overflow())?;
         let mut note = event.clone();
         note.tick = at;
         note.delta = 0;
@@ -205,7 +205,7 @@ pub fn insert_smf(
         notes.push(note);
     }
     if !notes.iter().any(note_on) {
-        return Err("MMLに発音ノートがありません".into());
+        return Err(crate::i18n::t("mml_has_no_notes").into());
     }
     // Preserve source order for simultaneous events, including zero-length notes.
     notes.sort_by_key(|e| e.tick);

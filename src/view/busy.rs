@@ -95,7 +95,7 @@ pub fn show(app: &App, ctx: &egui::Context) {
         ui.painter().text(
             screen.center() + egui::vec2(0.0, SPINNER),
             egui::Align2::CENTER_CENTER,
-            "Preparing playback, please wait...",
+            cat_smf_editor::i18n::t("busy_preparing_playback_please_wait"),
             egui::FontId::proportional(20.0),
             egui::Color32::WHITE,
         );

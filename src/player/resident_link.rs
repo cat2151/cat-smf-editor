@@ -95,7 +95,7 @@ pub(crate) fn target(selection: &super::selection::State) -> Option<Open> {
 
 /// Shows the requested browser, starting the player if this editor has none.
 pub fn request(app: &mut App, request: Request) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let open = match request.browser {
         Browser::Patch => Open::Layer {
             track: request.track,
@@ -108,7 +108,7 @@ pub fn request(app: &mut App, request: Request) -> Result<(), String> {
                         .first()
                         .map(|l| l.settings.id)
                 })
-                .ok_or("trackにinstrument layerがありません")?,
+                .ok_or(cat_smf_editor::i18n::t("track_has_no_instrument_layer"))?,
             song: app.song_id,
         },
         Browser::Kit => Open::Kit {
@@ -254,9 +254,12 @@ impl Link {
             "start player {} on {name}",
             executable.display()
         ));
-        let listener = Listener::create(&name).map_err(|e| format!("待ち受けできません: {e}"))?;
-        let child =
-            launch(executable, &name).map_err(|e| format!("playerを起動できません: {e}"))?;
+        let listener = Listener::create(&name).map_err(|e| {
+            cat_smf_editor::i18n::render("cannot_listen", &[("error", &e.to_string())])
+        })?;
+        let child = launch(executable, &name).map_err(|e| {
+            cat_smf_editor::i18n::render("player_cannot_start", &[("error", &e.to_string())])
+        })?;
         let (deliver, events) = mpsc::channel();
         let context = Arc::new(Mutex::new(None::<egui::Context>));
         let repaint = context.clone();
@@ -344,7 +347,9 @@ impl Link {
                     cursor: self.cursor.clone().map(Box::new),
                     random_patch_role: self.random_patch_role.clone(),
                 })
-                .map_err(|e| format!("cat-plugin-playerにつながりません: {e}")),
+                .map_err(|e| {
+                    cat_smf_editor::i18n::render("player_unreachable", &[("error", &e.to_string())])
+                }),
             None => Ok(()),
         }
     }

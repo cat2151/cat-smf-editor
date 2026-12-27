@@ -72,7 +72,7 @@ fn replaced(editing: &Editing, replacing: &Replacing) -> Result<Music, String> {
 
 /// Shows `music` unless it is already shown; true when the song changed.
 fn install(app: &mut App, music: Music) -> Result<bool, String> {
-    let current = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let current = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     let encode = cat_smf_editor::smf_io::encode;
     if encode(current)? == encode(&music)? {
         return Ok(false);

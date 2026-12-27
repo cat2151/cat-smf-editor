@@ -29,7 +29,7 @@ pub fn set(track: &mut Track, on: usize, text: &str) -> Result<(), String> {
         .events
         .get(on)
         .filter(|e| note_on(e))
-        .ok_or(message::NOT_A_NOTE_ON)?;
+        .ok_or(message::not_a_note_on())?;
     let tick = note.tick;
     let removed_before = track.events[..on]
         .iter()

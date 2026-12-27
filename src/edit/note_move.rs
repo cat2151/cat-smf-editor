@@ -11,12 +11,12 @@ use crate::{
 pub fn move_note(track: &mut Track, on: usize, shift: i64) -> Result<(), String> {
     let events = &track.events;
     if !events.get(on).is_some_and(note_on) {
-        return Err(message::NOT_A_NOTE_ON.into());
+        return Err(message::not_a_note_on().into());
     }
-    let off = pairs(events.iter())[on].ok_or(message::THIS_NOTE_HAS_NO_NOTE_OFF)?;
+    let off = pairs(events.iter())[on].ok_or(message::this_note_has_no_note_off())?;
     let shifted = |tick: u64| {
         tick.checked_add_signed(shift)
-            .ok_or("noteはtick 0より前やそこまで遠くへは動かせません")
+            .ok_or(crate::i18n::t("note_move_out_of_range"))
     };
     let start = shifted(events[on].tick)?;
     let end = shifted(events[off].tick)?;

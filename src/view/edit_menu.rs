@@ -90,7 +90,10 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
     .show(ctx, |ui| {
         if ui
-            .add_enabled(app.undo.available(), egui::Button::new("u: Undo"))
+            .add_enabled(
+                app.undo.available(),
+                egui::Button::new(cat_smf_editor::i18n::t("edit_u_undo")),
+            )
             .clicked()
         {
             app.edit_menu.open = false;

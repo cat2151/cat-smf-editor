@@ -56,9 +56,9 @@ impl Cache {
             .output()
             .map_err(|e| e.to_string())?;
         if !output.status.success() {
-            return Err(format!(
-                "playerのroot探索に失敗しました: {}",
-                String::from_utf8_lossy(&output.stderr)
+            return Err(cat_smf_editor::i18n::render(
+                "player_root_search_failed",
+                &[("error", String::from_utf8_lossy(&output.stderr).as_ref())],
             ));
         }
         let table: Table = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;

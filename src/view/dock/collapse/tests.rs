@@ -108,6 +108,11 @@ fn click(pos: egui::Pos2) -> Vec<egui::Event> {
     vec![egui::Event::PointerMoved(pos), button(true), button(false)]
 }
 
+/// The palette name of the entry that folds the pane named `name`.
+fn fold(name: &str) -> String {
+    cat_smf_editor::i18n::render("palette_fold_pane", &[("name", name)])
+}
+
 fn redraw(a: &mut App, c: &egui::Context) {
     frame(a, c, ROOT, vec![]);
     frame(a, c, ROOT, vec![]);
@@ -317,11 +322,11 @@ fn hovering_the_toggle_tells_what_a_click_does() {
     };
     let at = toggle_of(&c, dock(), "mixer");
     hover(&mut a, at);
-    assert!(text(&c, dock(), "折りたたむ").is_some());
+    assert!(text(&c, dock(), cat_smf_editor::i18n::t("pane_fold")).is_some());
 
     frame(&mut a, &c, dock(), click(at));
     redraw(&mut a, &c);
     hover(&mut a, egui::pos2(450.0, 300.0));
     hover(&mut a, toggle_of(&c, dock(), "mixer"));
-    assert!(text(&c, dock(), "折りたたみを解除する").is_some());
+    assert!(text(&c, dock(), cat_smf_editor::i18n::t("pane_unfold")).is_some());
 }

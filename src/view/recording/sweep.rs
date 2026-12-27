@@ -6,7 +6,7 @@ impl Session {
     /// Where the CC1 written for the keys starts its sweep; until the sweep starts, after
     /// every key so far.
     pub(super) fn sweep_start(&self) -> Duration {
-        self.sweep.unwrap_or_else(|| self.clock.elapsed())
+        self.sweep.unwrap_or_else(|| self.elapsed())
     }
     /// The CC1 sent at `at`; the sweep waits at its start until the keys are recorded.
     pub(super) fn cc1(&self, at: Duration) -> Option<u8> {

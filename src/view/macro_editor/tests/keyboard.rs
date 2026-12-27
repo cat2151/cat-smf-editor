@@ -181,8 +181,9 @@ fn step_toast_shows_latest_value_for_500ms_after_last_change() {
             .iter()
             .any(|s| matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == label))
     };
+    let step = |v: &str| cat_smf_editor::i18n::render("macro_step", &[("step", v)]);
     frame(0.0, None::<Key>);
-    assert!(!contains(&frame(0.1, None), "変化量 0.125"));
+    assert!(!contains(&frame(0.1, None), &step("0.125")));
     frame(1.0, Some(Key::OpenBracket));
     let visible = frame(1.001, None);
     let bar = visible
@@ -201,19 +202,19 @@ fn step_toast_shows_latest_value_for_500ms_after_last_change() {
         .shapes
         .iter()
         .find_map(|s| match &s.shape {
-            egui::epaint::Shape::Text(t) if t.galley.text() == "変化量 0.0625" => Some(t),
+            egui::epaint::Shape::Text(t) if t.galley.text() == step("0.0625") => Some(t),
             _ => None,
         })
         .unwrap();
     assert!(toast.pos.x > bar.left() + bar.width() * 0.25);
     assert!(toast.pos.y + toast.galley.size().y < bar.top());
-    assert!(contains(&frame(1.499, None), "変化量 0.0625"));
+    assert!(contains(&frame(1.499, None), &step("0.0625")));
     frame(1.5, Some(Key::CloseBracket));
     let updated = frame(1.501, None);
-    assert!(contains(&updated, "変化量 0.125"));
-    assert!(!contains(&updated, "変化量 0.0625"));
-    assert!(contains(&frame(1.999, None), "変化量 0.125"));
-    assert!(!contains(&frame(2.0, None), "変化量 0.125"));
+    assert!(contains(&updated, &step("0.125")));
+    assert!(!contains(&updated, &step("0.0625")));
+    assert!(contains(&frame(1.999, None), &step("0.125")));
+    assert!(!contains(&frame(2.0, None), &step("0.125")));
     assert!(
         app.macro_editor
             .session

@@ -10,7 +10,10 @@ pub(super) fn replace<'a>(
     text: &'a str,
 ) -> Result<&'a str, String> {
     let (input, lyrics) = split(text)?;
-    let channel = mml::channel(music.tracks.get(track).ok_or(message::INVALID_TRACK)?, None);
+    let channel = mml::channel(
+        music.tracks.get(track).ok_or(message::invalid_track())?,
+        None,
+    );
     mml::replace_measure(music, track, range, channel, input)?;
     // Old lyrics on surviving ticks must not leak into a shorter replacement.
     music.tracks[track].events.retain(|e| {

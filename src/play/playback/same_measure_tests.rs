@@ -97,7 +97,7 @@ fn same_measure_invalid_meta_reports_error_without_partial_playback() {
         a.load_error
             .as_ref()
             .unwrap()
-            .contains("さらに参照しています")
+            .contains("is itself a reference")
     );
 }
 

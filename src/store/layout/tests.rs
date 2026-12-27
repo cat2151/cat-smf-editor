@@ -8,7 +8,7 @@ fn view(kind: ViewKind, size: f32) -> (Node, f32) {
 }
 
 /// A nested layout with a dock window of two views.
-const NESTED: &str = r#"
+pub(super) const NESTED: &str = r#"
 [root]
 row = [
   { view = "event_list", width = 2 },

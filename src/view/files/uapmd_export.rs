@@ -4,6 +4,7 @@ use crate::{
     play::{playback::Mode, transport},
 };
 use cat_smf_editor::{
+    i18n::t,
     model::{Event, Track},
     score::audition_timing::TempoMap,
     uapmd_project::export::{self, Layer, Part, Singer},
@@ -31,7 +32,7 @@ pub(crate) fn dialog(app: &mut App) {
             .zip(dunce::canonicalize(&path).ok())
             .is_some_and(|(source, output)| source == output)
     }) {
-        app.load_error = Some("Projectの出力先には編集用SMFと別のファイルを指定します".into());
+        app.load_error = Some(t("file_project_output_is_the_source").into());
         return;
     }
     if let Err(error) = bytes(app).and_then(|bytes| export::write(&path, &bytes)) {
@@ -57,7 +58,7 @@ pub(super) fn bytes(app: &App) -> Result<Vec<u8>, String> {
     let loaded = app
         .loaded
         .as_ref()
-        .ok_or(cat_smf_editor::message::NO_SMF_LOADED)?;
+        .ok_or(cat_smf_editor::message::no_smf_loaded())?;
     let music = &loaded.music;
     let collection = cat_smf_editor::score::scene::read(music)?;
     let prepared = if !collection.song.is_empty() {

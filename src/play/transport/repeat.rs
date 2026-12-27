@@ -88,18 +88,21 @@ pub(crate) fn start_song(app: &mut App, range: (u64, u64)) {
 pub(crate) fn start_pattern(app: &mut App, id: u64) -> Result<(), String> {
     use cat_smf_editor::{message, score::pattern::Catalog};
 
-    let music = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     let catalog = Catalog::read(music)?;
-    let pattern = catalog.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let pattern = catalog
+        .patterns
+        .get(&id)
+        .ok_or(message::missing_pattern())?;
     let end = pattern
         .meters
         .first()
-        .ok_or(message::MISSING_PATTERN_METER)?
+        .ok_or(message::missing_pattern_meter())?
         .ticks;
     if start_in(app, (0, end), Mode::Pattern(id)) {
         Ok(())
     } else {
-        Err("patternを試聴できません".into())
+        Err(cat_smf_editor::i18n::t("pattern_cannot_audition").into())
     }
 }
 

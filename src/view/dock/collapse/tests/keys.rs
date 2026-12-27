@@ -62,13 +62,13 @@ fn the_palette_folds_and_opens_each_pane_of_the_focused_window() {
     choose(&mut a, "piano oritatami", "pane.fold-Piano");
     assert!(folded(&a, ViewKind::Piano));
     assert_eq!(focus::focused(&a), ViewKind::Mixer);
-    choose(&mut a, "mixer の折りたたみ", "pane.fold-Mixer");
+    choose(&mut a, &fold("mixer"), "pane.fold-Mixer");
     assert!(folded(&a, ViewKind::Mixer));
     assert_eq!(focus::focused(&a), ViewKind::TempoCurve);
     // A folded pane cannot take the focus, yet it opens from the palette.
-    choose(&mut a, "mixer の折りたたみ", "pane.fold-Mixer");
+    choose(&mut a, &fold("mixer"), "pane.fold-Mixer");
     assert!(!folded(&a, ViewKind::Mixer));
-    choose(&mut a, "piano の折りたたみ", "pane.fold-Piano");
+    choose(&mut a, &fold("piano"), "pane.fold-Piano");
     assert!(!folded(&a, ViewKind::Piano));
 }
 

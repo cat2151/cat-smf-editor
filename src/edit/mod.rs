@@ -61,8 +61,8 @@ pub fn refresh_deltas(track: &mut Track) -> Result<(), String> {
         let delta = event
             .tick
             .checked_sub(previous)
-            .ok_or("SMFのeventがtick順に並んでいません")?;
-        event.delta = u32::try_from(delta).map_err(|_| "delta timeが大きすぎます")?;
+            .ok_or(crate::i18n::t("smf_events_not_sorted"))?;
+        event.delta = u32::try_from(delta).map_err(|_| crate::i18n::t("delta_too_large"))?;
         previous = event.tick;
     }
     Ok(())

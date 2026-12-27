@@ -17,16 +17,16 @@ pub(super) fn run(music: &Music, curve: Option<&Curve>, plans: &mut [Plan]) -> R
             if e.status == 0xff && e.meta_type == 0x51 {
                 if curve.is_some() {
                     if ti != 0 {
-                        return Err("trillのtempo curveではtempoをconductorだけに置きます".into());
+                        return Err(crate::i18n::t("trill_tempo_on_conductor").into());
                     }
                     continue;
                 }
                 let [a, b, c] = e.data.as_slice() else {
-                    return Err("trillのtempo eventが不正です".into());
+                    return Err(crate::i18n::t("invalid_trill_tempo_event").into());
                 };
                 let value = u32::from_be_bytes([0, *a, *b, *c]);
                 if value == 0 {
-                    return Err("trillのtempoが0で不正です".into());
+                    return Err(crate::i18n::t("trill_tempo_zero").into());
                 }
                 tempos.insert(e.tick, value);
                 fixed.insert(e.tick);
@@ -68,14 +68,14 @@ pub(super) fn run(music: &Music, curve: Option<&Curve>, plans: &mut [Plan]) -> R
                 // Another voice's boundary may make this tick the nearest
                 // representable position under its new tempo.
                 if plan.onsets.last() == Some(&tick) {
-                    return Err(message::TRILL_INTERVAL_BELOW_TICK_RESOLUTION.into());
+                    return Err(message::trill_interval_below_tick_resolution().into());
                 }
                 plan.onsets.push(tick);
                 count += 1;
                 target = plan.start_seconds + plan.region.metadata.onset_seconds(plan.onsets.len());
                 distance = (target - seconds) / slope;
                 if distance.round() < 1.0 {
-                    return Err(message::TRILL_INTERVAL_BELOW_TICK_RESOLUTION.into());
+                    return Err(message::trill_interval_below_tick_resolution().into());
                 }
             }
             // Beyond this region there is no next onset. Avoid float->u64 overflow.
@@ -101,7 +101,7 @@ pub(super) fn run(music: &Music, curve: Option<&Curve>, plans: &mut [Plan]) -> R
             }
         }
         if count > MAX_NOTES {
-            return Err("trillの再生成が100万noteを超えました".into());
+            return Err(crate::i18n::t("trill_rebuild_too_many_notes").into());
         }
     }
     Ok(())

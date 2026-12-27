@@ -89,7 +89,7 @@ pub(crate) fn run(
                 .map_err(|failure| match failure {
                     Failure::NoExecutable => {
                         no_executable = true;
-                        message::VOICEVOX_ENGINE_IS_NOT_SET.to_owned()
+                        message::voicevox_engine_is_not_set().to_owned()
                     }
                     Failure::Failed(error) => error,
                 })?;
@@ -178,7 +178,8 @@ fn spawn(app: &mut App, missing: Vec<(String, Score)>, rate: u32) -> Result<(), 
     let port = app.voicevox.port.0;
     #[cfg(test)]
     let port = app.voicevox.prerender.target.as_ref().map_or(0, |t| t.0);
-    let directory = directory(app).ok_or("VOICEVOX: cacheフォルダがありません")?;
+    let directory =
+        directory(app).ok_or(cat_smf_editor::i18n::t("voicevox_cache_folder_missing"))?;
     let request = Request {
         port,
         configured: app.config.voicevox_engine.clone(),
@@ -347,7 +348,7 @@ fn finish(app: &mut App) {
     let outcome = match job.join() {
         Ok(outcome) => outcome,
         Err(_) => {
-            app.voicevox.error = Some("VOICEVOX: 事前合成の処理が異常終了しました".into());
+            app.voicevox.error = Some(cat_smf_editor::i18n::t("voicevox_prerender_crashed").into());
             return;
         }
     };

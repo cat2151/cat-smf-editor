@@ -5,7 +5,9 @@ use crate::model::{Event, Music, Track};
 pub fn delete(track: &mut Track, selected: &[usize], notes: bool) -> Result<(), String> {
     let mut remove = vec![false; track.events.len()];
     for &i in selected {
-        *remove.get_mut(i).ok_or("eventの選択が不正です")? = true;
+        *remove
+            .get_mut(i)
+            .ok_or(crate::i18n::t("invalid_event_selection"))? = true;
     }
     if notes {
         for (on, off) in super::relocate::pairs(track.events.iter())
@@ -31,7 +33,7 @@ pub fn delete(track: &mut Track, selected: &[usize], notes: bool) -> Result<(), 
 /// Reset to the whole-event intersection of all other tracks' initial events.
 pub fn initialize(music: &mut Music, target: usize) -> Result<(), String> {
     if target >= music.tracks.len() {
-        return Err(message::INVALID_TRACK.into());
+        return Err(message::invalid_track().into());
     }
     let events = super::tracks::common_initial(
         music

@@ -123,7 +123,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, view: ViewKind, leaf: &mut Leaf) {
 fn event_list(app: &mut App, ui: &mut egui::Ui, leaf: &mut Leaf) {
     // Raw rows are too wide for two columns.
     let Some(tracks) = app.track_view.split.filter(|_| app.note_mode) else {
-        if let Some(tick) = super::pane(
+        if let Some(tick) = super::track_pane::with_map(
             app,
             ui,
             app.track,
@@ -139,7 +139,7 @@ fn event_list(app: &mut App, ui: &mut egui::Ui, leaf: &mut Leaf) {
         let active = app.track_view.active;
         for slot in [active, 1 - active] {
             panes[slot].push_id(slot, |ui| {
-                if let Some(tick) = super::pane(
+                if let Some(tick) = super::track_pane::with_map(
                     app,
                     ui,
                     tracks[slot],

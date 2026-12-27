@@ -30,7 +30,7 @@ pub(super) fn prepare(app: &mut App) -> Result<Arc<Music>, String> {
             let mut music = app
                 .loaded
                 .as_ref()
-                .ok_or(message::NO_SMF_LOADED)?
+                .ok_or(message::no_smf_loaded())?
                 .music
                 .clone();
             initial_meta::initialize(&mut music)?;

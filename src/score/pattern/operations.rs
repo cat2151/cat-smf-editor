@@ -36,7 +36,7 @@ pub(super) fn free_tick(c: &Catalog, track: usize) -> Result<u64, String> {
         .filter(|p| p.track == track)
         .map(|p| {
             p.range()
-                .and_then(|r| r.1.checked_add(1).ok_or(message::STORAGE_OVERFLOW.into()))
+                .and_then(|r| r.1.checked_add(1).ok_or(message::storage_overflow().into()))
         })
         .collect::<Result<Vec<_>, _>>()
         .map(|ends| ends.into_iter().max().unwrap_or(0))
@@ -44,7 +44,7 @@ pub(super) fn free_tick(c: &Catalog, track: usize) -> Result<u64, String> {
 /// An ordinary pattern of `id`'s container with the same meters and body as `id`.
 pub fn same_normal(music: &Music, id: u64) -> Result<Option<u64>, String> {
     let c = Catalog::read(music)?;
-    let p = c.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let p = c.patterns.get(&id).ok_or(message::missing_pattern())?;
     let body = |p: &Definition| -> Result<Vec<_>, String> {
         Ok(body::extract(&music.tracks[p.track].events, p.range()?)?
             .into_iter()
@@ -70,7 +70,7 @@ pub fn placeable(music: &mut Music, id: u64) -> Result<u64, String> {
     let p = Catalog::read(music)?
         .patterns
         .remove(&id)
-        .ok_or(message::MISSING_PATTERN)?;
+        .ok_or(message::missing_pattern())?;
     if p.kind != Kind::Loop {
         return Ok(id);
     }
@@ -87,20 +87,23 @@ fn commit(music: &mut Music, next: Music) -> Result<(), String> {
 pub fn create(music: &mut Music, source: usize, duplicate: Option<u64>) -> Result<u64, String> {
     let c = Catalog::read(music)?;
     if !c.sources.contains(&source) {
-        return Err("sound containerを選んでください".into());
+        return Err(crate::i18n::t("select_a_sound_container").into());
     }
     let tick = free_tick(&c, source)?;
     let id = c.fresh_id();
     let (kind, name, meters, mut events) = if let Some(original) = duplicate {
-        let p = c.patterns.get(&original).ok_or(message::MISSING_PATTERN)?;
+        let p = c
+            .patterns
+            .get(&original)
+            .ok_or(message::missing_pattern())?;
         if p.track != source {
-            return Err("複製は元のcontainerのままです。後から移動してください".into());
+            return Err(crate::i18n::t("duplicate_stays_in_container").into());
         }
         let mut events = body::extract(&music.tracks[p.track].events, p.range()?)?;
         for e in &mut events {
             e.tick = tick
                 .checked_add(e.tick - p.tick)
-                .ok_or(message::STORAGE_OVERFLOW)?;
+                .ok_or(message::storage_overflow())?;
         }
         // A container keeps one Loop, so its copy is an ordinary pattern.
         let (kind, name) = match p.kind {
@@ -112,7 +115,7 @@ pub fn create(music: &mut Music, source: usize, duplicate: Option<u64>) -> Resul
         let ticks = u64::from(music.division)
             .checked_mul(4)
             .filter(|_| music.division & 0x8000 == 0 && music.division > 0)
-            .ok_or(message::PATTERN_REQUIRES_PPQN_TIMING)?;
+            .ok_or(message::pattern_requires_ppqn_timing())?;
         (
             Kind::Normal,
             format!("Pattern {}", c.patterns.len() + 1),
@@ -149,9 +152,9 @@ pub fn create_as(music: &mut Music, source: usize, kind: Kind) -> Result<u64, St
         .events
         .iter_mut()
         .find(|e| matches!(record(e), Ok(Some(Record::Pattern(r))) if r.id == id))
-        .ok_or(message::MISSING_DEFINITION)?;
+        .ok_or(message::missing_definition())?;
     let Ok(Some(Record::Pattern(mut r))) = record(meta) else {
-        return Err(message::MISSING_DEFINITION.into());
+        return Err(message::missing_definition().into());
     };
     r.kind = kind;
     r.name = kind.label().into();
@@ -170,9 +173,9 @@ pub fn delete(music: &mut Music, id: u64) -> Result<(), String> {
             .iter()
             .any(|s| s.cells.iter().any(|cell| cell.pattern == id))
     {
-        return Err("patternは使用中です".into());
+        return Err(crate::i18n::t("pattern_in_use").into());
     }
-    let p = c.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let p = c.patterns.get(&id).ok_or(message::missing_pattern())?;
     let mut next = music.clone();
     remove(&mut next.tracks[p.track], p)?;
     commit(music, next)
@@ -188,24 +191,24 @@ pub(super) fn remove(track: &mut Track, p: &Definition) -> Result<(), String> {
 /// Change storage location or ownership without changing the pattern ID or event bytes.
 pub fn relocate(music: &mut Music, id: u64, container: u64, tick: u64) -> Result<(), String> {
     let c = Catalog::read(music)?;
-    let p = c.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let p = c.patterns.get(&id).ok_or(message::missing_pattern())?;
     let dest = *c
         .tracks
         .get(&container)
         .filter(|t| c.sources.contains(t))
-        .ok_or(message::MISSING_CONTAINER)?;
+        .ok_or(message::missing_container())?;
     if p.track != dest
         && crate::score::drums::read(&music.tracks[p.track])?.is_some()
             != crate::score::drums::read(&music.tracks[dest])?.is_some()
     {
-        return Err("patternのdrumの行の解釈が移動先のcontainerに合いません".into());
+        return Err(crate::i18n::t("pattern_drum_rows_mismatch").into());
     }
     let mut events = body::extract(&music.tracks[p.track].events, p.range()?)?;
     super::automation::retarget(&mut events, container)?;
     for e in &mut events {
         e.tick = tick
             .checked_add(e.tick - p.tick)
-            .ok_or(message::STORAGE_OVERFLOW)?;
+            .ok_or(message::storage_overflow())?;
     }
     events.push(event(
         tick,
@@ -231,7 +234,7 @@ pub fn relocate(music: &mut Music, id: u64, container: u64, tick: u64) -> Result
 }
 pub fn resize(music: &mut Music, id: u64, meters: Vec<Meter>) -> Result<(), String> {
     let c = Catalog::read(music)?;
-    let p = c.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let p = c.patterns.get(&id).ok_or(message::missing_pattern())?;
     body::meter_music(&meters, music.division)?;
     let length = body::length(&meters)?;
     if body::extract(&music.tracks[p.track].events, p.range()?)?
@@ -241,13 +244,13 @@ pub fn resize(music: &mut Music, id: u64, meters: Vec<Meter>) -> Result<(), Stri
                 || (e.tick - p.tick == length && !crate::score::note_view::note_off(e))
         })
     {
-        return Err("patternの中身が指定の長さを超えています".into());
+        return Err(crate::i18n::t("pattern_content_exceeds_length").into());
     }
     let mut next = music.clone();
     let end = p
         .tick
         .checked_add(length)
-        .ok_or(message::PATTERN_RANGE_OVERFLOW)?;
+        .ok_or(message::pattern_range_overflow())?;
     if c.patterns.values().any(|other| {
         other.id != id
             && other.track == p.track
@@ -259,7 +262,7 @@ pub fn resize(music: &mut Music, id: u64, meters: Vec<Meter>) -> Result<(), Stri
         .events
         .iter_mut()
         .find(|e| matches!(record(e),Ok(Some(Record::Pattern(r))) if r.id == id))
-        .ok_or(message::MISSING_DEFINITION)?;
+        .ok_or(message::missing_definition())?;
     *meta = event(
         meta.tick,
         &Record::Pattern(PatternRecord {
@@ -295,7 +298,7 @@ pub(super) fn fill(
             .tick
             .checked_add(offset)
             .and_then(|t| t.checked_add(event.tick))
-            .ok_or(message::STORAGE_OVERFLOW)?;
+            .ok_or(message::storage_overflow())?;
         edit::insert(&mut music.tracks[p.track], event);
     }
     edit::refresh_deltas(&mut music.tracks[p.track])?;
@@ -306,12 +309,12 @@ pub(super) fn fill(
 /// first one starts the pattern, and shortens the pattern to the leading bars that hold them.
 pub fn crop(music: &mut Music, id: u64, mut kept: Vec<Event>) -> Result<(), String> {
     let c = Catalog::read(music)?;
-    let p = c.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let p = c.patterns.get(&id).ok_or(message::missing_pattern())?;
     let first = kept
         .iter()
         .map(|e| e.tick)
         .min()
-        .ok_or("残すeventを選んでください")?;
+        .ok_or(crate::i18n::t("select_events_to_keep"))?;
     for e in &mut kept {
         e.tick -= first;
     }

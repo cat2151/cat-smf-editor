@@ -44,7 +44,7 @@ impl Native {
             .layers
             .iter()
             .position(|l| l.settings.id == layer)
-            .ok_or(message::MISSING_INSTRUMENT_LAYER)?;
+            .ok_or(message::missing_instrument_layer())?;
         self.layers[index].parameters()
     }
     pub fn parameter_text(
@@ -57,7 +57,7 @@ impl Native {
             .layers
             .iter()
             .position(|l| l.settings.id == layer)
-            .ok_or(message::MISSING_INSTRUMENT_LAYER)?;
+            .ok_or(message::missing_instrument_layer())?;
         self.layers[index].parameter_text(value)
     }
     pub fn open(rate: u32, patch: &Patch) -> Result<Self, String> {
@@ -92,7 +92,7 @@ impl Native {
     /// Bypass changes reach the running chain without reopening it.
     pub fn set_bypass(&mut self, patch: &Patch) -> Result<(), String> {
         if !self.settings.same_except_bypass(patch) {
-            return Err("bypassの切り替えでchainを変えられません".into());
+            return Err(cat_smf_editor::i18n::t("bypass_cannot_change_chain").into());
         }
         if let Some(effects) = &self.effects {
             effects.set_master_bypass(&patch.effects)?;
@@ -182,15 +182,20 @@ impl Native {
                 .layers
                 .iter()
                 .position(|l| l.settings.id == curve.target.layer)
-                .ok_or_else(|| format!("automationのlayerが見つかりません: {}", curve.name))?;
+                .ok_or_else(|| {
+                    cat_smf_editor::i18n::render(
+                        "automation_layer_missing",
+                        &[("name", &curve.name.to_string())],
+                    )
+                })?;
             let key = match &self.settings.layers[layer].instrument {
                 Some(slot) => slot.plugin.clone(),
                 None => cat_smf_editor::chain::default_instrument()?,
             };
             if key.format != curve.target.plugin_format || key.id != curve.target.plugin_id {
-                return Err(format!(
-                    "automationのinstrumentが変わりました: {}",
-                    curve.name
+                return Err(cat_smf_editor::i18n::render(
+                    "automation_instrument_changed",
+                    &[("name", &curve.name.to_string())],
                 ));
             }
             let parameters = self.layers[layer].parameters()?;
@@ -198,10 +203,19 @@ impl Native {
                 .iter()
                 .filter(|p| p.stable_id == curve.target.parameter_id);
             let parameter = matching.next().ok_or_else(|| {
-                format!("parameterが見つかりません: {} / {}", curve.path, curve.name)
+                cat_smf_editor::i18n::render(
+                    "parameter_missing_named",
+                    &[
+                        ("path", &curve.path.to_string()),
+                        ("name", &curve.name.to_string()),
+                    ],
+                )
             })?;
             if matching.next().is_some() {
-                return Err(format!("parameter IDが1つに決まりません: {}", curve.name));
+                return Err(cat_smf_editor::i18n::render(
+                    "parameter_id_ambiguous",
+                    &[("name", &curve.name.to_string())],
+                ));
             }
             validate_parameter(
                 curve,
@@ -225,7 +239,7 @@ impl Native {
                 result.len() - 1
             };
             if result[index].lanes.len() >= 256 {
-                return Err("1つのlayerでautomationするparameterが多すぎます".into());
+                return Err(cat_smf_editor::i18n::t("too_many_automated_parameters").into());
             }
             result[index].values.push(parameter.binding);
             result[index].lanes.push(Binding {
@@ -331,6 +345,10 @@ fn open_effects(rate: u32, patch: &Patch) -> Result<Chain, String> {
 #[cfg(test)]
 #[path = "layer_native_tests.rs"]
 mod tests;
+
+#[cfg(all(test, windows))]
+#[path = "unloading_native_tests.rs"]
+mod unloading_tests;
 
 #[path = "audition_native_settle.rs"]
 pub mod settle;

@@ -49,7 +49,7 @@ fn event_list_is_drawn_under_the_dialog_and_on_its_closing_frame() {
         })
     );
     assert!(!first.shapes.iter().any(|s| {
-        matches!(&s.shape, egui::epaint::Shape::Text(t) if t.galley.text() == "editスタイルを選んでください")
+        matches!(&s.shape, egui::epaint::Shape::Text(text) if text.galley.text() == t("edit_style_heading"))
     }));
     frame(&mut app, &ctx, &[]);
     let output = frame(&mut app, &ctx, &[]);
@@ -71,7 +71,7 @@ fn event_list_is_drawn_under_the_dialog_and_on_its_closing_frame() {
         .expect("event list behind dialog");
     let dialog = texts
         .iter()
-        .position(|t| *t == "editスタイルを選んでください")
+        .position(|text| *text == t("edit_style_heading"))
         .expect("style dialog");
     assert!(tracks < dialog && events < dialog);
     let output = frame(&mut app, &ctx, &[Key::Escape]);
@@ -145,7 +145,11 @@ fn both_pattern_entries_offer_instruments_without_mutating_a_new_song() {
         frame(&mut app, &ctx, &[]);
         frame(&mut app, &ctx, &[]);
         let output = frame(&mut app, &ctx, &[]);
-        for label in ["楽器を選んでください", "Surge XT / Init Saw", "Drums"] {
+        for label in [
+            cat_smf_editor::i18n::t("song_choose_instrument"),
+            "Surge XT / Init Saw",
+            "Drums",
+        ] {
             assert!(
                 output.shapes.iter().any(|s| {
                     matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == label)
@@ -241,7 +245,7 @@ fn opening_an_existing_document_clears_the_new_song_prompt() {
 
 #[test]
 fn both_style_choices_work_with_the_mouse() {
-    for label in ["P: Patternスタイル", "D: Directスタイル"] {
+    for label in [t("edit_style_pattern"), t("edit_style_direct")] {
         let mut app = new_song();
         let ctx = egui::Context::default();
         frame(&mut app, &ctx, &[]);

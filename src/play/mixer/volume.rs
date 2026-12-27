@@ -7,17 +7,17 @@ pub(crate) fn set(app: &mut App, track: usize, gain: f32) -> Result<(), String> 
 }
 
 pub(crate) fn change(app: &mut App, track: usize, gain: f32, dragging: bool) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let source = loaded
         .music
         .tracks
         .get(track)
-        .ok_or(message::TRACK_WAS_REMOVED)?;
+        .ok_or(message::track_was_removed())?;
     if !gain.is_finite()
         || !(0.0..=crate::play::track_volume::db_to_gain(crate::play::track_volume::MAX_DB))
             .contains(&gain)
     {
-        return Err(message::INVALID_TRACK_VOLUME.into());
+        return Err(message::invalid_track_volume().into());
     }
     if crate::play::track_volume::read(source)? == gain {
         return Ok(());

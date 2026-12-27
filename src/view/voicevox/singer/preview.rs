@@ -1,6 +1,7 @@
 //! Selection-driven WAV previews and one-at-a-time background reservations.
 use super::*;
 use crate::play::sung::prerender;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::voicevox::{cache, score};
 use std::{
     collections::HashSet,
@@ -220,7 +221,7 @@ pub(super) fn poll(app: &mut App) {
         Err(_) => {
             app.voicevox.catalog.preview.failed.insert(voice);
             if active(app) {
-                app.voicevox.catalog.error = Some("VOICEVOX: 試聴の処理が異常終了しました".into());
+                app.voicevox.catalog.error = Some(t("voicevox_preview_crashed").into());
             }
         }
     }

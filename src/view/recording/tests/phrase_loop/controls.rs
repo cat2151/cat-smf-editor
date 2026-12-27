@@ -130,11 +130,10 @@ fn the_arrow_goes_round_once_while_the_measure_is_captured() {
     press(&mut a, &ctx, Key::E, Modifiers::CTRL);
     assert_eq!(phrase::progress(session(&a)), None);
     frame(&mut a, &ctx, vec![key(Key::Z, true, Modifiers::NONE)], true);
-    assert!(phrase::progress(session(&a)).unwrap() < 0.05);
+    assert_eq!(phrase::progress(session(&a)), Some(0.0));
     let half = measure(&a) / 2;
     rewind(&mut a, half);
-    let shown = phrase::progress(session(&a)).unwrap();
-    assert!((0.45..0.55).contains(&shown), "{shown}");
+    assert_eq!(phrase::progress(session(&a)), Some(0.5));
     rewind(&mut a, half);
     frame(&mut a, &ctx, vec![], true);
     assert!(phrase::looping(session(&a)));

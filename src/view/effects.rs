@@ -79,11 +79,11 @@ fn effects(app: &App, target: Target) -> Option<Vec<PluginState>> {
 fn store(app: &mut App, target: Target, effects: Vec<PluginState>) -> Result<(), String> {
     match target {
         Target::Track(track) => {
-            let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+            let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
             let mut patch = loaded
                 .patches
                 .get(track)
-                .ok_or(message::NO_SUCH_TRACK)?
+                .ok_or(message::no_such_track())?
                 .clone();
             patch.effects = effects;
             patch.validate()?;

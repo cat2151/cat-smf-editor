@@ -156,7 +156,7 @@ fn the_palette_has_one_entry_per_tab_group_that_folds_and_opens_it() {
     assert_eq!(focus::focused(&a), ViewKind::Mixer);
     let entries = |a: &mut App| {
         open(a, &c);
-        query(a, &c, "の折りたたみ");
+        query(a, &c, "fold");
         let ids: Vec<String> = listed(a)
             .into_iter()
             .filter(|id| id.starts_with("pane.fold-"))
@@ -179,16 +179,16 @@ fn the_palette_has_one_entry_per_tab_group_that_folds_and_opens_it() {
         assert!(!a.palette.is_open());
         redraw(a, &c);
     };
-    choose(&mut a, "mixer の折りたたみ");
+    choose(&mut a, &fold("mixer"));
     assert!(folded(&a, ViewKind::Mixer));
     assert!(folded(&a, ViewKind::TempoCurve));
-    choose(&mut a, "mixer の折りたたみ");
+    choose(&mut a, &fold("mixer"));
     assert!(!folded(&a, ViewKind::TempoCurve));
     // The entry takes the name of the tab the group shows.
     let views = tabs::group(&focus::root(&a), ViewKind::Mixer).unwrap();
     tabs::select(&mut a, &views, ViewKind::TempoCurve);
     redraw(&mut a, &c);
-    choose(&mut a, "tempo_curve の折りたたみ");
+    choose(&mut a, &fold("tempo_curve"));
     assert!(folded(&a, ViewKind::Mixer));
 }
 

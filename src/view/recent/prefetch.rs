@@ -8,7 +8,7 @@ use crate::{
         sung::{Take, audition::stored},
     },
 };
-use cat_smf_editor::message;
+use cat_smf_editor::{i18n::t, message};
 use cat_smf_editor::{
     master_effects,
     score::{instrument::Patch, note_view::note_on, state_cache::Cache},
@@ -116,7 +116,7 @@ fn refresh<'a>(app: &'a mut App, path: &Path) -> Result<&'a Known, String> {
             .or_else(|| {
                 cat_smf_editor::storage_paths::cache_directory().map(|c| c.join("recent-preview"))
             })
-            .ok_or("cacheフォルダを使えません")?;
+            .ok_or(t("recent_cache_folder_unavailable"))?;
         let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let wav = directory.join(format!("{}.wav", hash(&bytes)));
         let status = if wav.exists() {
@@ -150,11 +150,11 @@ pub(super) fn wav(app: &mut App, path: &Path) -> Result<Option<PathBuf>, String>
 pub(super) fn status(app: &App, path: &Path) -> &'static str {
     let state = &app.recent.prefetch;
     if state.work.as_ref().is_some_and(|w| w.path == path) {
-        return "準備中…";
+        return t("recent_preparing");
     }
     match state.known.get(path).map(|k| &k.status) {
-        Some(Status::Ready) => "準備済み",
-        Some(Status::Failed(_)) => "準備失敗",
+        Some(Status::Ready) => t("recent_ready"),
+        Some(Status::Failed(_)) => t("recent_failed"),
         _ => "",
     }
 }
@@ -198,10 +198,14 @@ fn load(
     if let Some(error) = preview.load_error.take() {
         return Err(error);
     }
-    let range = first_measure(&preview).ok_or(message::NO_NOTES)?;
+    let range = first_measure(&preview).ok_or(message::no_notes())?;
     let prepared =
-        crate::play::transport::repeat::prepare(&preview, range).ok_or(message::NO_NOTES)?;
-    let music = &preview.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+        crate::play::transport::repeat::prepare(&preview, range).ok_or(message::no_notes())?;
+    let music = &preview
+        .loaded
+        .as_ref()
+        .ok_or(message::no_smf_loaded())?
+        .music;
     let tracks = music.tracks.len();
     let takes = voices.map_or_else(Vec::new, |directory| {
         stored(
@@ -300,7 +304,7 @@ pub(crate) fn update(app: &mut App, ctx: &egui::Context) {
                 match receiver.try_recv() {
                     Ok(result) => work.phase = Phase::Loaded(result),
                     Err(mpsc::TryRecvError::Disconnected) => {
-                        work.phase = Phase::Loaded(Err("先読み処理が止まりました".into()))
+                        work.phase = Phase::Loaded(Err(t("recent_prefetch_stopped").into()))
                     }
                     Err(mpsc::TryRecvError::Empty) => {}
                 }
@@ -317,7 +321,7 @@ pub(crate) fn update(app: &mut App, ctx: &egui::Context) {
                     let result = thread.take().unwrap().join();
                     Some(match result {
                         Ok(Some(result)) => result,
-                        _ => Err("書き出しが止まりました".into()),
+                        _ => Err(t("rendering_stopped").into()),
                     })
                 } else {
                     None

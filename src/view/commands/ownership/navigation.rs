@@ -55,7 +55,7 @@ pub fn navigate(a: &mut App, ctx: &egui::Context, current: Screen, home: Screen)
         return true;
     }
     if !leave_to_main(a, ctx) {
-        a.load_error = Some("入力中の編集を確定または取消してから実行してください".into());
+        a.load_error = Some(cat_smf_editor::i18n::t("palette_finish_the_input_first").into());
         return false;
     }
     if ctx.viewport_id() != egui::ViewportId::ROOT {

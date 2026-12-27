@@ -124,7 +124,7 @@ impl Store {
         match directory() {
             Some(root) => Self::open_directory(root),
             None => Self {
-                error: Some("sessionを保存できません: LOCALAPPDATAを使えません".into()),
+                error: Some(cat_smf_editor::i18n::t("session_cannot_save").into()),
                 ..Self::default()
             },
         }
@@ -141,7 +141,10 @@ impl Store {
         })();
         let mut store = Self::open(path);
         if let Err(error) = migration {
-            store.error = Some(format!("config.jsonをstatus.jsonへ改名できません: {error}"));
+            store.error = Some(cat_smf_editor::i18n::render(
+                "config_rename_failed",
+                &[("error", &error.to_string())],
+            ));
         }
         store
     }

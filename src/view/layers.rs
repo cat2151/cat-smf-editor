@@ -1,5 +1,6 @@
 //! Track-local layers with a keyboard cursor shared by mouse and keys.
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use cat_smf_editor::score::instrument::{Patch, ResolvedLayer};
 use eframe::egui;
@@ -100,7 +101,7 @@ pub(crate) fn add(patch: &mut Patch) -> Result<(), String> {
 fn duplicate(patch: &mut Patch, source: usize) -> Result<(), String> {
     patch.validate()?;
     if patch.layers.len() >= 64 {
-        return Err("instrument layerが多すぎます".into());
+        return Err(t("layer_too_many").into());
     }
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
     let floor = patch
@@ -115,7 +116,7 @@ fn duplicate(patch: &mut Patch, source: usize) -> Result<(), String> {
             std::sync::atomic::Ordering::Relaxed,
             |n| n.max(floor).checked_add(1),
         )
-        .map_err(|_| "layerのIDを使い切りました")?;
+        .map_err(|_| t("layer_ids_exhausted"))?;
     let mut layer = patch.layers.get(source).cloned().unwrap_or(ResolvedLayer {
         settings: Default::default(),
         instrument: None,
@@ -188,16 +189,20 @@ impl State {
         self.editing = Some(Editing { text, focus: true });
     }
     fn commit(&mut self, patch: &mut Patch) -> Result<(), String> {
-        let text = &self.editing.as_ref().ok_or("編集中の値がありません")?.text;
+        let text = &self
+            .editing
+            .as_ref()
+            .ok_or(t("layer_no_value_being_edited"))?
+            .text;
         let mut candidate = patch.clone();
         let layer = candidate
             .layers
             .get_mut(self.row(patch))
-            .ok_or(message::LAYER_WAS_REMOVED)?;
+            .ok_or(message::layer_was_removed())?;
         match self.field {
-            1 => layer.settings.octave = text.parse().map_err(|_| "octaveの整数が不正です")?,
-            2 => layer.settings.volume_db = text.parse().map_err(|_| "dBが不正です")?,
-            _ => return Err("数値の欄を選んでいません".into()),
+            1 => layer.settings.octave = text.parse().map_err(|_| t("layer_invalid_octave"))?,
+            2 => layer.settings.volume_db = text.parse().map_err(|_| t("edit_invalid_db"))?,
+            _ => return Err(t("layer_no_number_field").into()),
         }
         candidate.validate()?;
         *patch = candidate;

@@ -44,7 +44,7 @@ impl Setup {
                     Err(_) => {
                         self.destination = Some(
                             exe.parent()
-                                .ok_or("実行ファイルのフォルダがありません")?
+                                .ok_or(cat_smf_editor::i18n::t("executable_folder_missing"))?
                                 .to_owned(),
                         );
                         self.download(ctx);
@@ -83,7 +83,7 @@ impl Setup {
         if let Some(result) = self.download.as_ref().and_then(|rx| match rx.try_recv() {
             Ok(result) => Some(result),
             Err(mpsc::TryRecvError::Disconnected) => {
-                Some(Err("ダウンロード処理が止まりました".into()))
+                Some(Err(cat_smf_editor::i18n::t("download_stopped").into()))
             }
             Err(mpsc::TryRecvError::Empty) => None,
         }) {
@@ -110,6 +110,9 @@ impl Setup {
                 Err(error) => self.fail(error),
             }
         }
+        // The dialog follows `--lang` too, not only the Windows language.
+        self.instrument
+            .set_japanese(cat_smf_editor::i18n::language() == "ja");
         if let Some(result) = self.instrument.show(ctx, self.scan.is_none()) {
             match result {
                 Ok(()) => {
@@ -167,12 +170,15 @@ fn show_setup(app: &mut App, ctx: &egui::Context) -> bool {
         let mut close = false;
         let modal = crate::view::presentation::modal(ctx, egui::Id::unique("dependency-error"))
             .show(ctx, |ui| {
-                ui.heading("Setup");
+                ui.heading(cat_smf_editor::i18n::t("player_setup"));
                 ui.colored_label(egui::Color32::LIGHT_RED, error);
-                ui.hyperlink_to("Download cat-plugin-player", super::selection::DOWNLOAD);
+                ui.hyperlink_to(
+                    cat_smf_editor::i18n::t("player_download_cat_plugin_player"),
+                    super::selection::DOWNLOAD,
+                );
                 ui.horizontal(|ui| {
-                    retry = ui.button("Retry").clicked();
-                    close = ui.button("Later").clicked();
+                    retry = ui.button(cat_smf_editor::i18n::t("player_retry")).clicked();
+                    close = ui.button(cat_smf_editor::i18n::t("player_later")).clicked();
                 });
             });
         if retry {
@@ -221,6 +227,38 @@ mod tests {
         show(&mut app, &egui::Context::default());
         assert!(app.analysis.is_open());
         assert!(app.config.analysis_open);
+    }
+
+    #[test]
+    fn the_install_dialog_follows_the_app_language_not_windows() {
+        fn texts(shape: &egui::Shape, found: &mut Vec<String>) {
+            match shape {
+                egui::Shape::Text(text) => found.push(text.galley.text().to_owned()),
+                egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| texts(s, found)),
+                _ => {}
+            }
+        }
+        assert_eq!(cat_smf_editor::i18n::language(), "en");
+        let mut setup = Setup::default();
+        // Windows' language would be kept from here on a Japanese machine.
+        setup.instrument.set_japanese(true);
+        setup.instrument.on_scan(&[]);
+        let ctx = egui::Context::default();
+        let mut found = vec![];
+        // A modal is measured on its first frame and painted on the second.
+        for _ in 0..2 {
+            let output = crate::egui_frame::headless(ctx.run_ui(egui::RawInput::default(), |ui| {
+                setup.poll(ui.ctx());
+            }));
+            found.clear();
+            for clipped in &output.shapes {
+                texts(&clipped.shape, &mut found);
+            }
+        }
+        assert!(
+            found.iter().any(|t| t == "No instrument found"),
+            "{found:?}"
+        );
     }
 
     #[test]

@@ -13,7 +13,7 @@ fn save_at(directory: &Path, source: &Path, bytes: &[u8], stamp: &str) -> io::Re
     std::fs::create_dir_all(directory)?;
     let stem = source
         .file_stem()
-        .ok_or_else(|| io::Error::other("SMFのファイル名がありません"))?;
+        .ok_or_else(|| io::Error::other(cat_smf_editor::i18n::t("smf_file_name_missing")))?;
     let mut sequence = 1u64;
     loop {
         let mut name = OsString::from(stem);
@@ -33,9 +33,9 @@ fn save_at(directory: &Path, source: &Path, bytes: &[u8], stamp: &str) -> io::Re
         {
             Ok(file) => file,
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
-                sequence = sequence
-                    .checked_add(1)
-                    .ok_or_else(|| io::Error::other("バックアップの通し番号を使い切りました"))?;
+                sequence = sequence.checked_add(1).ok_or_else(|| {
+                    io::Error::other(cat_smf_editor::i18n::t("backup_numbers_exhausted"))
+                })?;
                 continue;
             }
             Err(error) => return Err(error),

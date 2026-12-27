@@ -19,7 +19,7 @@ pub struct Editing {
 }
 
 pub(crate) fn begin(app: &mut App, track: usize, event: usize) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let music = loaded.music.clone();
     begin_prepared(app, track, event, &music)
 }
@@ -30,7 +30,7 @@ pub(crate) fn begin_prepared(
     event: usize,
     music: &cat_smf_editor::model::Music,
 ) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     if let Some(region) = trill::for_event(music, track, event)? {
         app.trill_edit = Some(Editing {
             track,
@@ -86,13 +86,21 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
         crate::view::presentation::modal(ctx, egui::Id::unique("trill-edit")).show(ctx, |ui| {
             ui.heading("Trill");
             egui::Grid::new("trill-timing").show(ui, |ui| {
-                ui.label("First pitch");
+                ui.label(cat_smf_editor::i18n::t("trill_first_pitch"));
                 ui.horizontal(|ui| {
                     changed |= ui
-                        .selectable_value(&mut editing.upper, true, "Upper")
+                        .selectable_value(
+                            &mut editing.upper,
+                            true,
+                            cat_smf_editor::i18n::t("trill_upper"),
+                        )
                         .changed();
                     changed |= ui
-                        .selectable_value(&mut editing.upper, false, "Lower")
+                        .selectable_value(
+                            &mut editing.upper,
+                            false,
+                            cat_smf_editor::i18n::t("trill_lower"),
+                        )
                         .changed();
                 });
                 ui.end_row();
@@ -116,8 +124,8 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
                 ui.colored_label(egui::Color32::LIGHT_RED, error);
             }
             ui.horizontal(|ui| {
-                apply = ui.button("Apply").clicked();
-                cancel = ui.button("Cancel").clicked();
+                apply = ui.button(cat_smf_editor::i18n::t("trill_apply")).clicked();
+                cancel = ui.button(cat_smf_editor::i18n::t("trill_cancel")).clicked();
             });
         });
     cancel |= response.should_close() && !crate::view::modal::suspended(ctx);
@@ -157,7 +165,7 @@ impl Editing {
             trill::set_first_note(&mut music, self.track, self.id, self.upper)?;
             cat_smf_editor::edit::regenerate(&mut music)?;
         }
-        let before = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+        let before = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
         if cat_smf_editor::smf_io::encode(before)? != cat_smf_editor::smf_io::encode(&music)? {
             app.apply_music(music)?;
             self.previewed = true;

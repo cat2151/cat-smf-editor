@@ -314,7 +314,7 @@ fn the_loop_is_not_placed_in_the_song_or_a_scene() {
     let before = m.clone();
     assert_eq!(
         arrangement::place(&mut m, None, lane, 1, Some(PatternOrScene::Pattern(id))),
-        Err(crate::message::LOOP_IS_NOT_PLACED.into())
+        Err(crate::message::loop_is_not_placed().into())
     );
     assert_eq!(
         crate::smf_io::encode(&m).unwrap(),
@@ -339,7 +339,7 @@ fn the_loop_is_not_placed_in_the_song_or_a_scene() {
             1,
             Some(PatternOrScene::Pattern(id))
         ),
-        Err(crate::message::LOOP_IS_NOT_PLACED.into())
+        Err(crate::message::loop_is_not_placed().into())
     );
 }
 

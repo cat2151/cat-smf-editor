@@ -138,7 +138,7 @@ fn direct_save_preserves_payloads_backs_up_and_detects_external_changes() {
         document
             .save()
             .unwrap_err()
-            .contains("読み込んだ後に変わった")
+            .contains("changed after it was loaded")
     );
     assert!(document.dirty());
     assert_eq!(std::fs::read(&path).unwrap(), b"external change");

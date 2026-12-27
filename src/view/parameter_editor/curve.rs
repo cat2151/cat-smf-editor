@@ -1,5 +1,6 @@
 use super::*;
 use crate::view::{piano_roll, tempo_curve::Target as Kind};
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::score::automation::{ParameterSpec, validate_parameter};
 use egui::Color32;
 
@@ -11,12 +12,12 @@ pub(super) fn resolve(app: &mut App) -> Result<(), String> {
     let patch = loaded.patches[owner].clone();
     let key = plugin(&patch, c.target.layer)?;
     if key.format != c.target.plugin_format || key.id != c.target.plugin_id {
-        return Err("automationのinstrumentが変わりました".into());
+        return Err(t("parameter_curve_instrument_changed").into());
     }
     let p = catalog(app, owner, &patch, c.target.layer)?
         .into_iter()
         .find(|p| p.stable_id == c.target.parameter_id)
-        .ok_or("automationのparameterを使えません")?;
+        .ok_or(t("parameter_curve_parameter_unavailable"))?;
     validate_parameter(
         &c,
         ParameterSpec {
@@ -169,8 +170,8 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::U
                 if let Some(text) = &value_text {
                     ui.label(text);
                 }
-                confirm = ui.button("Apply  Enter").clicked();
-                cancel = ui.button("Cancel  Esc").clicked();
+                confirm = ui.button(t("parameter_apply_enter")).clicked();
+                cancel = ui.button(t("parameter_cancel_esc")).clicked();
             });
         } else if let Some((kind, index)) = s.selected {
             let point = if kind == Kind::Point {
@@ -320,10 +321,16 @@ pub(super) fn commit_input(app: &mut App) {
             .parameter_editor
             .input
             .as_ref()
-            .ok_or("値の入力がありません")?;
-        let tick = i.tick.parse::<u64>().map_err(|_| "tickの整数が不正です")?;
+            .ok_or(t("parameter_no_value_input"))?;
+        let tick = i
+            .tick
+            .parse::<u64>()
+            .map_err(|_| t("parameter_invalid_tick"))?;
         let value = i.value;
-        let (kind, index) = app.parameter_editor.selected.ok_or("点を選んでいません")?;
+        let (kind, index) = app
+            .parameter_editor
+            .selected
+            .ok_or(t("parameter_no_point_selected"))?;
         let mut c = app
             .parameter_editor
             .draft

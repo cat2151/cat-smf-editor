@@ -22,13 +22,13 @@ pub(super) fn edit(a: &mut App) -> Result<(), String> {
     if patterns::mode::editing(a, a.track).is_some() {
         return Ok(());
     }
-    let l = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let l = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let c = Catalog::read(&l.music)?;
     let owner = c
         .tracks
         .iter()
         .find_map(|(&id, &t)| (t == a.track).then_some(id))
-        .ok_or(message::MISSING_SOUND_CONTAINER)?;
+        .ok_or(message::missing_sound_container())?;
     a.patterns.container = Some(owner);
     let selected = a
         .patterns

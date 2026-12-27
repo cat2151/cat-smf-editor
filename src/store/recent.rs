@@ -31,7 +31,7 @@ impl History {
         match super::config::directory() {
             Some(root) => Self::open(root.join("recent-files.json")),
             None => Self {
-                error: Some("最近使ったファイルを保存できません: LOCALAPPDATAを使えません".into()),
+                error: Some(cat_smf_editor::i18n::t("recent_files_cannot_save").into()),
                 ..Default::default()
             },
         }

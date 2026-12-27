@@ -10,7 +10,6 @@ const WAITING: egui::Color32 = egui::Color32::from_rgb(0xe6, 0xdb, 0x74);
 pub(crate) const LOOPING: egui::Color32 = egui::Color32::from_rgb(0xa6, 0xe2, 0x2e);
 const LED_SIZE: egui::Vec2 = egui::vec2(220.0, 26.0);
 const BROWSE: egui::Vec2 = egui::vec2(64.0, 26.0);
-const TO_SONG: &str = "鳴っているLoopをSongの末尾に並べてA-B repeat  Ctrl+Enter";
 
 /// The arrow head on the ring at `angle` clockwise from the right, pointing clockwise.
 fn arrow(center: egui::Pos2, radius: f32, angle: f32) -> Vec<egui::Pos2> {
@@ -30,7 +29,7 @@ pub(super) fn switch(ui: &mut egui::Ui, s: &mut Session) {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(BUTTON, BUTTON), egui::Sense::click());
     let response = response
         .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .on_hover_text("Phrase loop  Ctrl+E");
+        .on_hover_text(cat_smf_editor::i18n::t("recording_phrase_loop_tooltip"));
     let (back, fill) = match s.sound().looper {
         Looper::Off => (egui::Color32::from_gray(75), egui::Color32::from_gray(150)),
         Looper::Waiting | Looper::Capturing { .. } => (egui::Color32::from_gray(210), WAITING),
@@ -57,11 +56,11 @@ pub(super) fn switch(ui: &mut egui::Ui, s: &mut Session) {
 
 /// Takes the repeating phrases to the Song; dim until a phrase repeats.
 pub(super) fn to_song(ui: &mut egui::Ui, s: &mut Session) {
-    let button = egui::Button::new("to song");
+    let button = egui::Button::new(cat_smf_editor::i18n::t("recording_to_song"));
     let response = ui
         .add_enabled(phrase::any_looping(s), button)
-        .on_hover_text(TO_SONG)
-        .on_disabled_hover_text(TO_SONG);
+        .on_hover_text(cat_smf_editor::i18n::t("recording_loop_to_song"))
+        .on_disabled_hover_text(cat_smf_editor::i18n::t("recording_loop_to_song"));
     if response.clicked() {
         s.clicked = Some(Button::ToSong);
     }
@@ -137,7 +136,7 @@ fn led(ui: &mut egui::Ui, s: &mut Session) {
         s.clicked = Some(Button::Browse);
     }
     if browse {
-        let button = egui::Button::new("browse");
+        let button = egui::Button::new(cat_smf_editor::i18n::t("recording_browse"));
         if ui
             .add_sized(BROWSE, button)
             .on_hover_text("Ctrl+T")

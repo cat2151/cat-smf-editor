@@ -8,7 +8,7 @@ impl App {
         owner: usize,
         curve: Curve,
     ) -> Result<usize, String> {
-        let original = &self.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+        let original = &self.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
         let mut next = original.clone();
         let track = parameter_curve::create(&mut next, owner, curve)?;
         if cat_smf_editor::smf_io::encode(original)? != cat_smf_editor::smf_io::encode(&next)? {

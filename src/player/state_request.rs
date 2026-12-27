@@ -37,18 +37,18 @@ pub fn generate(reference: &PatchReference, explicit: Option<PathBuf>) -> Result
     let sent = child
         .stdin
         .take()
-        .ok_or("playerの標準入力を使えません")?
+        .ok_or(cat_smf_editor::i18n::t("player_stdin_unavailable"))?
         .write_all(&bytes);
     let output = child.wait_with_output().map_err(|e| e.to_string())?;
     sent.map_err(|e| e.to_string())?;
     if !output.status.success() {
-        return Err(format!(
-            "playerの復元に失敗しました: {}",
-            String::from_utf8_lossy(&output.stderr)
+        return Err(cat_smf_editor::i18n::render(
+            "player_restore_failed",
+            &[("error", String::from_utf8_lossy(&output.stderr).as_ref())],
         ));
     }
     if output.stdout.is_empty() || output.stdout.len() > 16 * 1024 * 1024 {
-        return Err("playerが返したstateの大きさが不正です".into());
+        return Err(cat_smf_editor::i18n::t("player_state_size_invalid").into());
     }
     Ok(output.stdout)
 }

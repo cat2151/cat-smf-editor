@@ -31,8 +31,12 @@ pub fn answer(
 ) -> std::io::Result<()> {
     let result = check(app, &selected, target)
         .and_then(|bulk| {
-            let state = resident_ipc::read_state(&selected.state)
-                .map_err(|error| format!("pluginのstateを読めませんでした: {error}"))?;
+            let state = resident_ipc::read_state(&selected.state).map_err(|error| {
+                cat_smf_editor::i18n::render(
+                    "plugin_state_unreadable",
+                    &[("error", &error.to_string())],
+                )
+            })?;
             Ok((bulk, state))
         })
         .and_then(|(bulk, state)| {
@@ -115,19 +119,23 @@ fn check(app: &App, selected: &Selected, target: Option<&Target>) -> Result<bool
                 .and_then(|l| l.patches.get(track))
                 .is_some_and(|p| p.layers.iter().any(|l| l.settings.id == layer))
         {
-            return Err("layerの選択先が無くなったか、既に有効です".into());
+            return Err(cat_smf_editor::i18n::t("layer_target_gone_or_enabled").into());
         }
     }
-    let original = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.original;
+    let original = &app
+        .loaded
+        .as_ref()
+        .ok_or(message::no_smf_loaded())?
+        .original;
     target
         .filter(|t| t.open == selected.target && t.original == *original)
         .map(|t| t.bulk && matches!(t.open, Open::Patch { .. } | Open::Layer { .. }))
-        .ok_or_else(|| "browserを開いている間に選択先が変わったので、結果を捨てました".into())
+        .ok_or_else(|| cat_smf_editor::i18n::t("target_changed_while_browsing").into())
 }
 
 /// A patch replaces the instrument; an effect replaces or adds one chain slot.
 pub fn apply(app: &mut App, target: Open, slot: PluginState) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     match target {
         Open::Kit { .. } => Err("Kit metadata is required".into()),
         Open::Layer {
@@ -136,18 +144,18 @@ pub fn apply(app: &mut App, target: Open, slot: PluginState) -> Result<(), Strin
             song,
         } => {
             if song != app.song_id {
-                return Err("Songが変わりました".into());
+                return Err(cat_smf_editor::i18n::t("song_changed").into());
             }
             let mut settings = loaded
                 .patches
                 .get(track)
-                .ok_or(message::NO_SUCH_TRACK)?
+                .ok_or(message::no_such_track())?
                 .clone();
             let layer = settings
                 .layers
                 .iter_mut()
                 .find(|l| l.settings.id == id)
-                .ok_or(message::LAYER_WAS_REMOVED)?;
+                .ok_or(message::layer_was_removed())?;
             layer.instrument = Some(slot);
             settings.validate()?;
             store_track(app, track, &settings)
@@ -156,12 +164,12 @@ pub fn apply(app: &mut App, target: Open, slot: PluginState) -> Result<(), Strin
             let mut settings = loaded
                 .patches
                 .get(track)
-                .ok_or(message::NO_SUCH_TRACK)?
+                .ok_or(message::no_such_track())?
                 .clone();
             let layer = settings
                 .layers
                 .first_mut()
-                .ok_or("trackにlayerがありません")?;
+                .ok_or(cat_smf_editor::i18n::t("track_has_no_layer"))?;
             layer.instrument = Some(slot);
             settings.validate()?;
             store_track(app, track, &settings)
@@ -170,7 +178,7 @@ pub fn apply(app: &mut App, target: Open, slot: PluginState) -> Result<(), Strin
             let mut settings = loaded
                 .patches
                 .get(track)
-                .ok_or(message::NO_SUCH_TRACK)?
+                .ok_or(message::no_such_track())?
                 .clone();
             place(&mut settings.effects, at, slot)?;
             settings.validate()?;
@@ -178,7 +186,7 @@ pub fn apply(app: &mut App, target: Open, slot: PluginState) -> Result<(), Strin
         }
         Open::MasterEffect { slot: at } => {
             if loaded.music.format != 1 {
-                return Err(message::MASTER_EFFECTS_REQUIRE_SMF_FORMAT_1.into());
+                return Err(message::master_effects_require_smf_format_1().into());
             }
             let mut master = app.audition.master().clone();
             place(&mut master.effects, at, slot)?;
@@ -200,15 +208,17 @@ fn place(
             && effect.plugin.format == slot.plugin.format
             && effect.plugin.id == slot.plugin.id
     }) {
-        return Err(format!(
-            "{}は既に別のslotにつながっています",
-            slot.plugin.name
+        return Err(cat_smf_editor::i18n::render(
+            "plugin_in_other_slot",
+            &[("plugin", &slot.plugin.name.to_string())],
         ));
     }
     match at.cmp(&effects.len()) {
         std::cmp::Ordering::Less => effects[at] = slot,
         std::cmp::Ordering::Equal => effects.push(slot),
-        std::cmp::Ordering::Greater => return Err("そのeffect slotはありません".into()),
+        std::cmp::Ordering::Greater => {
+            return Err(cat_smf_editor::i18n::t("no_such_effect_slot").into());
+        }
     }
     Ok(())
 }

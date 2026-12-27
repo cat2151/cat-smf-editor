@@ -5,7 +5,6 @@ use super::*;
 const ROLL: egui::Vec2 = egui::vec2(260.0, 30.0);
 const NOTE: egui::Color32 = egui::Color32::from_rgb(0x66, 0xd9, 0xef);
 const SOUNDING: egui::Color32 = egui::Color32::from_rgb(0xa6, 0xe2, 0x2e);
-const TAKE: &str = "pattern化";
 
 /// The notes of `p` across `rect`, lowest pitch at the bottom.
 fn roll(painter: &egui::Painter, rect: egui::Rect, p: &Captured, color: egui::Color32) {
@@ -51,7 +50,9 @@ pub(super) fn list(
         ui.horizontal(|ui| {
             clicked = filter::dropdown(ui, s);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let clear = ui.button("履歴を全削除").on_hover_text("Ctrl+Shift+Delete");
+                let clear = ui
+                    .button(cat_smf_editor::i18n::t("recording_clear_history"))
+                    .on_hover_text("Ctrl+Shift+Delete");
                 #[cfg(test)]
                 ui.ctx()
                     .data_mut(|d| d.insert_temp(egui::Id::unique("capture-clear"), clear.rect));
@@ -86,7 +87,8 @@ pub(super) fn list(
                 }
                 ui.label(name(p.container));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.button(TAKE).on_hover_text("Enter")
+                    ui.button(cat_smf_editor::i18n::t("recording_take"))
+                        .on_hover_text("Enter")
                 })
                 .inner
             });

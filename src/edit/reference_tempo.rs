@@ -36,22 +36,22 @@ pub fn read(music: &Music) -> Result<Vec<Reference>, String> {
     for (track, t) in music.tracks.iter().enumerate() {
         for event in t.events.iter().filter(|e| owned(e)) {
             if music.format != 1 || track != 0 {
-                return Err(message::REFERENCE_TEMPO_REQUIRES_FORMAT_1_TRACK_0.into());
+                return Err(message::reference_tempo_requires_format_1_track_0().into());
             }
             let (value, rank) = std::str::from_utf8(&event.data[PREFIX.len()..])
                 .ok()
                 .and_then(|s| s.trim().split_once(" BPM; rank="))
-                .ok_or("Reference Tempoのmetadataが不正です")?;
+                .ok_or(crate::i18n::t("invalid_reference_tempo_metadata"))?;
             let bpm = value
                 .parse::<f64>()
                 .ok()
                 .filter(|b| bpm_range().contains(b))
-                .ok_or(message::INVALID_REFERENCE_TEMPO_BPM)?;
+                .ok_or(message::invalid_reference_tempo_bpm())?;
             let rank = rank
                 .parse::<usize>()
                 .ok()
                 .filter(|r| *r > 0)
-                .ok_or("Reference Tempoの順位が不正です")?;
+                .ok_or(crate::i18n::t("invalid_reference_tempo_order"))?;
             if points
                 .insert(
                     event.tick,
@@ -63,7 +63,7 @@ pub fn read(music: &Music) -> Result<Vec<Reference>, String> {
                 )
                 .is_some()
             {
-                return Err("Reference Tempoのtickが重複しています".into());
+                return Err(crate::i18n::t("reference_tempo_tick_duplicated").into());
             }
         }
     }
@@ -76,17 +76,17 @@ pub fn initialize(music: &mut Music) -> Result<(), String> {
         return Ok(());
     }
     if music.format != 1 || music.tracks.is_empty() {
-        return Err(message::REFERENCE_TEMPO_REQUIRES_FORMAT_1_TRACK_0.into());
+        return Err(message::reference_tempo_requires_format_1_track_0().into());
     }
     let mut points = BTreeMap::from([(0, 120.0)]);
     for e in &music.tracks[0].events {
         if e.status == 0xff && e.meta_type == 0x51 {
             let [a, b, c] = e.data.as_slice() else {
-                return Err("tempo eventが不正です".into());
+                return Err(crate::i18n::t("invalid_tempo_event").into());
             };
             let micros = u32::from_be_bytes([0, *a, *b, *c]);
             if micros == 0 {
-                return Err("tempoが0で不正です".into());
+                return Err(crate::i18n::t("tempo_zero").into());
             }
             points.insert(e.tick, 60_000_000.0 / f64::from(micros));
         }
@@ -116,12 +116,12 @@ fn event(point: Reference) -> Event {
 pub fn set(music: &mut Music, tick: u64, bpm: f64) -> Result<(), String> {
     let points = read(music)?;
     if !bpm_range().contains(&bpm) {
-        return Err(message::INVALID_REFERENCE_TEMPO_BPM.into());
+        return Err(message::invalid_reference_tempo_bpm().into());
     }
     let original = points
         .iter()
         .find(|p| p.tick == tick)
-        .ok_or("このtickにReference Tempoがありません")?;
+        .ok_or(crate::i18n::t("no_reference_tempo_at_tick"))?;
     let target = music.tracks[0]
         .events
         .iter_mut()

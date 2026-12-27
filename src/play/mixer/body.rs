@@ -21,7 +21,13 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui) -> Outcome {
     let chain = &mut outcome.chain;
     let volume_change = &mut outcome.volume_change;
     let mut auto_gain = app.audition.auto_gain_enabled();
-    if ui.checkbox(&mut auto_gain, "Master auto gain").changed() {
+    if ui
+        .checkbox(
+            &mut auto_gain,
+            cat_smf_editor::i18n::t("mixer_master_auto_gain"),
+        )
+        .changed()
+    {
         app.audition.set_auto_gain_enabled(auto_gain);
     }
     ui.separator();
@@ -38,7 +44,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui) -> Outcome {
         }
     });
     let Some(loaded) = &app.loaded else {
-        ui.label("Open an SMF first");
+        ui.label(cat_smf_editor::i18n::t("mixer_open_an_smf_first"));
         return outcome;
     };
     let count = loaded.track_titles.len();

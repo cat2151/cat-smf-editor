@@ -5,6 +5,7 @@
 pub(crate) mod collapse;
 pub(crate) mod focus;
 pub(crate) mod locate;
+pub(crate) mod picker;
 pub(crate) mod tabs;
 pub(crate) mod tiles;
 pub(crate) mod window;

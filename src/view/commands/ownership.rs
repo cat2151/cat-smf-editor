@@ -52,6 +52,8 @@ pub enum Screen {
     Scene,
     Song,
     ArrangementInput,
+    /// The list of layouts to go back to.
+    LayoutPicker,
     /// Virtual MIDI keyboard とその付属窓。
     Recording,
 }
@@ -84,6 +86,9 @@ pub fn owner(a: &App, ctx: &egui::Context) -> Screen {
         return Screen::Waiting;
     }
     use crate::view::dock::{Host, ViewKind, focus, locate};
+    if ctx.viewport_id() == crate::view::dock::picker::viewport() {
+        return Screen::LayoutPicker;
+    }
     let view = locate::view_at(a, ctx);
     if view == Some(ViewKind::Help) {
         return Screen::Help;
@@ -156,6 +161,9 @@ pub(crate) fn root_owner(a: &App) -> Screen {
     }
     if a.track_rename.is_some() {
         return Screen::TrackRename;
+    }
+    if a.layout_picker.active() {
+        return Screen::LayoutPicker;
     }
     if a.macro_editor.open() {
         return Screen::MacroEditor;
@@ -285,6 +293,7 @@ impl Screen {
                 | Self::ParameterInput
                 | Self::Patterns
                 | Self::ArrangementInput
+                | Self::LayoutPicker
         )
     }
     /// App-wide dialogs, where even screen-independent commands are withheld.

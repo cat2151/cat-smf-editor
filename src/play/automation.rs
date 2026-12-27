@@ -98,7 +98,7 @@ fn prepare(
     all: bool,
     selected: &[usize],
 ) -> Result<Vec<Arc<OwnerPlan>>, String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let collection = parameter_curve::read(&loaded.music)?;
     let patches: Vec<_> = parts
         .iter()
@@ -116,18 +116,25 @@ fn prepare(
         if !included {
             continue;
         }
-        let owner = owner
-            .ok_or_else(|| format!("持ち主が見つかりません: {} / {}", curve.path, curve.name))?;
+        let owner = owner.ok_or_else(|| {
+            cat_smf_editor::i18n::render(
+                "automation_owner_missing",
+                &[
+                    ("path", &curve.path.to_string()),
+                    ("name", &curve.name.to_string()),
+                ],
+            )
+        })?;
         if cat_smf_editor::voicevox::is_singer(&loaded.music.tracks[owner]) {
-            return Err(format!(
-                "VOICEVOXではpluginのparameterをautomationできません: {}",
-                curve.name
+            return Err(cat_smf_editor::i18n::render(
+                "voicevox_no_plugin_automation",
+                &[("name", &curve.name.to_string())],
             ));
         }
         let patch = patches
             .iter()
             .find_map(|(t, p)| (*t == owner).then_some(p))
-            .ok_or("automationの持ち主が再生範囲の外です")?;
+            .ok_or(cat_smf_editor::i18n::t("automation_owner_outside_playback"))?;
         let fallback = if patch
             .layers
             .iter()

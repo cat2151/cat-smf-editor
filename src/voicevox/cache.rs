@@ -46,7 +46,10 @@ pub fn load_or_sing(
 fn check(bytes: &[u8], rate: u32) -> Result<Vec<f32>, String> {
     let (actual, samples) = pcm::decode(bytes)?;
     if actual != rate {
-        return Err(format!("VOICEVOX WAV: {actual} Hzです（{rate} Hzのはず）"));
+        return Err(crate::i18n::render(
+            "voicevox_wav_rate",
+            &[("actual", &actual.to_string()), ("rate", &rate.to_string())],
+        ));
     }
     Ok(samples)
 }

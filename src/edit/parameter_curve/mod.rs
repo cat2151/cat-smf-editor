@@ -59,19 +59,19 @@ impl Curve {
             || self.target.plugin_id.is_empty()
             || self.target.parameter_id.is_empty()
         {
-            return Err("parameter curveのversionか対象の識別子が不正です".into());
+            return Err(crate::i18n::t("invalid_parameter_curve_version").into());
         }
         match (&*self.target.plugin_format, self.value_space) {
             ("CLAP", ValueSpace::Plain) => (),
             ("VST3", ValueSpace::Normalized) if self.minimum == 0.0 && self.maximum == 1.0 => (),
-            _ => return Err("parameterの形式と値域が合いません".into()),
+            _ => return Err(crate::i18n::t("parameter_format_mismatch").into()),
         }
         self.domain()?;
         if self.controls.len() != self.points.len().saturating_sub(1) {
-            return Err("parameter curveには区間ごとにcontrolが1つ必要です".into());
+            return Err(crate::i18n::t("parameter_curve_requires_controls").into());
         }
         if self.points.windows(2).any(|p| p[0].tick >= p[1].tick) {
-            return Err("parameterの点は重複の無い昇順のtickに置きます".into());
+            return Err(crate::i18n::t("parameter_points_ascending").into());
         }
         if self
             .points
@@ -79,17 +79,17 @@ impl Curve {
             .zip(&self.controls)
             .any(|(p, c)| !(p[0].tick..=p[1].tick).contains(&c.tick))
         {
-            return Err("parameterのcontrolは区間の中に置きます".into());
+            return Err(crate::i18n::t("parameter_control_inside_segment").into());
         }
         if self
             .points
             .iter()
             .any(|p| !p.value.is_finite() || !(self.minimum..=self.maximum).contains(&p.value))
         {
-            return Err(message::PARAMETER_VALUE_IS_OUTSIDE_ITS_NATIVE_RANGE.into());
+            return Err(message::parameter_value_is_outside_its_native_range().into());
         }
         if self.controls.iter().any(|p| !p.value.is_finite()) {
-            return Err(message::PARAMETER_CONTROL_MUST_BE_FINITE.into());
+            return Err(message::parameter_control_must_be_finite().into());
         }
         Ok(())
     }
@@ -119,13 +119,13 @@ impl Curve {
 
     pub fn move_control(&mut self, index: usize, tick: u64, value: f64) -> Result<(), String> {
         if !value.is_finite() {
-            return Err(message::PARAMETER_CONTROL_MUST_BE_FINITE.into());
+            return Err(message::parameter_control_must_be_finite().into());
         }
         let Some(pair) = self.points.get(index..index.saturating_add(2)) else {
-            return Err("そのparameterの区間はありません".into());
+            return Err(crate::i18n::t("no_such_parameter_segment").into());
         };
         if pair.len() != 2 || index >= self.controls.len() {
-            return Err("そのparameter controlはありません".into());
+            return Err(crate::i18n::t("no_such_parameter_control").into());
         }
         self.controls[index] = Point {
             tick: tick.clamp(pair[0].tick, pair[1].tick),
@@ -138,7 +138,7 @@ impl Curve {
         if value.is_finite() && (self.minimum..=self.maximum).contains(&value) {
             Ok(())
         } else {
-            Err(message::PARAMETER_VALUE_IS_OUTSIDE_ITS_NATIVE_RANGE.into())
+            Err(message::parameter_value_is_outside_its_native_range().into())
         }
     }
 }

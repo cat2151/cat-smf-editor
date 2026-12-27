@@ -42,7 +42,7 @@ pub fn edit_choice(a: &mut App, ctx: &egui::Context, p: Pane) {
             result(a, r);
             focus(a, ctx, Pane::Scene);
         }
-        None => result(a, Err(message::SELECT_A_PATTERN_OR_SCENE.into())),
+        None => result(a, Err(message::select_a_pattern_or_scene().into())),
     }
 }
 /// Open the body editor, bound to the placement under the selected cell.

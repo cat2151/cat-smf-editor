@@ -311,7 +311,7 @@ fn a_selection_for_another_browser_or_song_is_refused() {
     let other_song = shown(patch, "another.mid".into());
     for target in [None, Some(&effect), Some(&other_song)] {
         let result = select(&mut app, patch, target, slot("synth", vec![1]));
-        assert!(result.unwrap_err().contains("選択先が変わった"));
+        assert!(result.unwrap_err().contains("target changed"));
     }
     assert_eq!(tracks(&app), before);
     let current = shown(patch, original);
@@ -427,3 +427,6 @@ fn timing_from_a_selection_to_the_new_sound() {
 
 #[path = "resident_layer_tests.rs"]
 mod layers;
+
+#[path = "resident_built_in_tests.rs"]
+mod built_in;

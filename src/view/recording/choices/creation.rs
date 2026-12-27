@@ -59,10 +59,16 @@ pub(in crate::view::recording) fn show(ctx: &egui::Context, s: &mut Session) {
                 }
             }
             ui.horizontal(|ui| {
-                if ui.button("Enter: Create").clicked() {
+                if ui
+                    .button(cat_smf_editor::i18n::t("recording_enter_create"))
+                    .clicked()
+                {
                     confirm(s);
                 }
-                if ui.button("Esc: Cancel").clicked() {
+                if ui
+                    .button(cat_smf_editor::i18n::t("recording_esc_cancel"))
+                    .clicked()
+                {
                     s.new_sound = None;
                 }
             });

@@ -60,8 +60,8 @@ impl Item {
     pub(super) fn label(self) -> &'static str {
         match self {
             Self::Sound => "Container",
-            Self::Range => "録音範囲",
-            Self::Measures => "小節数",
+            Self::Range => cat_smf_editor::i18n::t("recording_range"),
+            Self::Measures => cat_smf_editor::i18n::t("recording_measures"),
             Self::Bpm => "BPM",
             Self::Mode => "Mode",
             Self::Tonic => "Tonic",

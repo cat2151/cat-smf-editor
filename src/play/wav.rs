@@ -41,7 +41,9 @@ fn encode(format: u16, bits: u16, rate: u32, data: Vec<u8>) -> Vec<u8> {
 }
 
 fn persist(path: &Path, bytes: Vec<u8>) -> Result<(), String> {
-    let directory = path.parent().ok_or("WAVのpathにフォルダがありません")?;
+    let directory = path
+        .parent()
+        .ok_or(cat_smf_editor::i18n::t("wav_path_has_no_folder"))?;
     let directory = if directory.as_os_str().is_empty() {
         Path::new(".")
     } else {
@@ -109,7 +111,7 @@ impl Player {
     pub fn play(rate: u32, samples: Vec<f32>) -> Result<Self, String> {
         let device = cpal::default_host()
             .default_output_device()
-            .ok_or(message::NO_AUDIO_OUTPUT_DEVICE)?;
+            .ok_or(message::no_audio_output_device())?;
         let supported = device.default_output_config().map_err(|e| e.to_string())?;
         let config = supported.config();
         let stream = match supported.sample_format() {

@@ -60,7 +60,10 @@ pub(super) fn show(
                                 state.reveal = false;
                             }
                             crate::view::presentation::context_menu(&response, |ui| {
-                                if ui.button("Automation…").clicked() {
+                                if ui
+                                    .button(cat_smf_editor::i18n::t("layer_automation"))
+                                    .clicked()
+                                {
                                     state.selected = Some(id);
                                     state.automation = Some(id);
                                     ui.close();

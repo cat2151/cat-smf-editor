@@ -48,11 +48,11 @@ pub fn apply(track: &mut Track, tick: u64, change: Change) -> Result<u64, String
     let offs = pairs(track.events.iter());
     let chord = notes(track, tick);
     if chord.is_empty() {
-        return Err("このtickから始まるnoteがありません".into());
+        return Err(crate::i18n::t("no_note_starts_at_tick").into());
     }
     let shifted = |t: u64, by: i64| {
         t.checked_add_signed(by)
-            .ok_or_else(|| "曲の先頭より前へは動かせません".to_string())
+            .ok_or_else(|| crate::i18n::t("cannot_move_before_start").to_string())
     };
     let mut moves = Vec::with_capacity(chord.len());
     for &on in &chord {

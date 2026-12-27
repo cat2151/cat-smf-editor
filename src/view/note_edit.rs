@@ -1,6 +1,7 @@
 //! Typing over a Note On's MBT or Duration cell moves only that note's start or end;
 //! its lyric is typed over the Note cell.
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use eframe::egui;
 
@@ -79,7 +80,7 @@ pub fn begin(
         return;
     }
     if !app.can_edit_notes(track) {
-        app.load_error = Some(message::EDIT_PATTERN_FROM_DESTINATION_TRACK.into());
+        app.load_error = Some(message::edit_pattern_from_destination_track().into());
         return;
     }
     app.note_edit = Some(Editing {
@@ -100,9 +101,9 @@ pub fn begin(
 
 fn apply(app: &mut App, editing: &Editing) -> Result<(), String> {
     if editing.generation != app.generation {
-        return Err("noteの編集対象が変わりました".into());
+        return Err(t("note_edit_target_changed").into());
     }
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let (track, event) = (editing.track, editing.event);
     cat_smf_editor::edit::trill::ensure_note_editable(loaded.visible(), track, event)?;
     match editing.field {
@@ -116,7 +117,7 @@ fn apply(app: &mut App, editing: &Editing) -> Result<(), String> {
             let value = editing
                 .text
                 .parse::<u8>()
-                .map_err(|_| "velocityが不正です")?;
+                .map_err(|_| t("note_edit_invalid_velocity"))?;
             app.edit_music(|music| {
                 cat_smf_editor::edit::note_value::set_velocity(
                     &mut music.tracks[track],
@@ -128,7 +129,7 @@ fn apply(app: &mut App, editing: &Editing) -> Result<(), String> {
         Field::Mbt => {
             let tick = crate::store::session::parse_mbt(&editing.text)
                 .and_then(|position| loaded.time.map(track)?.tick_at(&position))
-                .ok_or("MBTが不正です")?;
+                .ok_or(t("note_edit_invalid_mbt"))?;
             app.edit_music(|music| {
                 cat_smf_editor::edit::note_start::move_start(&mut music.tracks[track], event, tick)
             })
@@ -137,7 +138,7 @@ fn apply(app: &mut App, editing: &Editing) -> Result<(), String> {
             let duration = editing
                 .text
                 .parse::<u64>()
-                .map_err(|_| "長さが不正です".to_string())?;
+                .map_err(|_| t("note_edit_invalid_length").to_string())?;
             app.edit_music(|music| {
                 cat_smf_editor::edit::note_length::set_duration(
                     &mut music.tracks[track],

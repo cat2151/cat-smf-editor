@@ -65,7 +65,7 @@ fn whole_occurrence_conflicts_include_scene_instances_but_distinct_targets_and_n
     assert!(
         grid::place(&mut m, None, song2, 1, Some(PatternOrScene::Scene(s)))
             .unwrap_err()
-            .contains("CC重複")
+            .contains("duplicate CC")
     );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     // A second body with the same controller conflicts for its entire duration, even equal values.
@@ -98,11 +98,9 @@ fn unsupported_cc_and_program_change_refuse_performance_without_deleting_content
     control(&mut m, a, 101, 0);
     let before = crate::smf_io::encode(&m).unwrap();
     let c = Catalog::read(&m).unwrap();
-    assert!(
-        render::expand(&m, &c, &[(a, 0)], 1920)
-            .err()
-            .unwrap()
-            .contains("対応していない")
+    assert_eq!(
+        render::expand(&m, &c, &[(a, 0)], 1920).err().unwrap(),
+        crate::i18n::render("cc_unsupported_transition", &[("cc", "101")])
     );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     m.tracks[t]
@@ -124,10 +122,11 @@ fn unsupported_cc_and_program_change_refuse_performance_without_deleting_content
         let before = crate::smf_io::encode(&m).unwrap();
         let c = Catalog::read(&m).unwrap();
         let error = render::expand(&m, &c, &[(a, 0)], 1920).err().unwrap();
-        assert!(
-            error.contains("対応して") && error.contains("そのまま残します"),
-            "{error}"
-        );
+        let unsupported = [
+            crate::i18n::t("pattern_aftertouch_unsupported"),
+            crate::i18n::t("pattern_sysex_unsupported"),
+        ];
+        assert!(unsupported.contains(&error.as_str()), "{error}");
         assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
     }
 }
@@ -213,11 +212,20 @@ fn an_overlap_names_the_patterns_the_container_and_the_controller() {
     let error = render::expand(&m, &c, &[(a, 0), (b, 0)], 3840)
         .err()
         .unwrap();
-    assert!(
-        error.starts_with("ERROR : CC重複 : ")
-            && names.iter().all(|n| error.contains(n.as_str()))
-            && error.ends_with("は、Init Sawに同じ時間帯に同じCC1 Modulationを送信しています")
-            && !error.contains(&owner.to_string()),
-        "{error}"
-    );
+    let overlap = |other: &str, pattern: &str| {
+        crate::i18n::render(
+            "pattern_overlap",
+            &[
+                ("kind", "CC"),
+                ("other", other),
+                ("pattern", pattern),
+                ("container", "Init Saw"),
+                ("label", "CC1 Modulation"),
+            ],
+        )
+    };
+    // Pattern IDs decide which of the two comes first.
+    let expected = [overlap(&names[0], &names[1]), overlap(&names[1], &names[0])];
+    assert!(expected.contains(&error), "{error}");
+    assert!(!error.contains(&owner.to_string()), "{error}");
 }

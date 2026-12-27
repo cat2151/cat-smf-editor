@@ -36,40 +36,56 @@ pub fn resolve_in<'a>(
     let curve = collection
         .curves
         .get(&track)
-        .ok_or(message::NOT_A_PARAMETER_TRACK)?;
+        .ok_or(message::not_a_parameter_track())?;
     if collection
         .conflicts()
         .iter()
         .any(|tracks| tracks.contains(&track))
     {
-        return Err(format!(
-            "parameter curveが重複しています: {} / {}",
-            curve.path, curve.name
+        return Err(crate::i18n::render(
+            "parameter_curve_duplicated",
+            &[
+                ("path", &curve.path.to_string()),
+                ("name", &curve.name.to_string()),
+            ],
         ));
     }
-    let owner = collection
-        .owner(track)
-        .ok_or_else(|| format!("parameter {}の持ち主が見つかりません", curve.name))?;
+    let owner = collection.owner(track).ok_or_else(|| {
+        crate::i18n::render(
+            "parameter_owner_missing",
+            &[("name", &curve.name.to_string())],
+        )
+    })?;
     let patch = patches
         .into_iter()
         .find_map(|(index, patch)| (index == owner).then_some(patch))
-        .ok_or_else(|| format!("持ち主のtrack {}を使えません", owner + 1))?;
+        .ok_or_else(|| {
+            crate::i18n::render(
+                "owner_track_unavailable",
+                &[("track", &(owner + 1).to_string())],
+            )
+        })?;
     let layer_index = patch
         .layers
         .iter()
         .position(|layer| layer.settings.id == curve.target.layer)
-        .ok_or_else(|| format!("parameter {}のlayerが見つかりません", curve.name))?;
+        .ok_or_else(|| {
+            crate::i18n::render(
+                "parameter_layer_missing",
+                &[("name", &curve.name.to_string())],
+            )
+        })?;
     let layer = &patch.layers[layer_index];
     let plugin = layer
         .instrument
         .as_ref()
         .map(|slot| &slot.plugin)
         .or(default_plugin)
-        .ok_or("parameterのinstrumentを使えません")?;
+        .ok_or(crate::i18n::t("parameter_instrument_unavailable"))?;
     if plugin.format != curve.target.plugin_format || plugin.id != curve.target.plugin_id {
-        return Err(format!(
-            "parameter {}のinstrumentが変わりました",
-            curve.name
+        return Err(crate::i18n::render(
+            "parameter_instrument_changed",
+            &[("name", &curve.name.to_string())],
         ));
     }
     Ok(ResolvedTarget { owner, layer_index })
@@ -86,18 +102,24 @@ pub struct ParameterSpec<'a> {
 pub fn validate_parameter(curve: &Curve, parameter: ParameterSpec<'_>) -> Result<(), String> {
     curve.validate()?;
     if curve.target.parameter_id != parameter.stable_id || !parameter.eligible {
-        return Err(format!(
-            "parameterが見つからないかautomationできません: {} / {}",
-            curve.path, curve.name
+        return Err(crate::i18n::render(
+            "parameter_not_automatable",
+            &[
+                ("path", &curve.path.to_string()),
+                ("name", &curve.name.to_string()),
+            ],
         ));
     }
     if parameter.normalized != (curve.value_space == ValueSpace::Normalized)
         || parameter.minimum != curve.minimum
         || parameter.maximum != curve.maximum
     {
-        return Err(format!(
-            "parameterの範囲か値域が変わりました: {} / {}",
-            curve.path, curve.name
+        return Err(crate::i18n::render(
+            "parameter_range_changed",
+            &[
+                ("path", &curve.path.to_string()),
+                ("name", &curve.name.to_string()),
+            ],
         ));
     }
     Ok(())

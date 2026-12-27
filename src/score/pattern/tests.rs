@@ -272,7 +272,7 @@ fn resizing_a_song_pattern_still_rejects_overlaps_without_changing_the_song() {
     let before = crate::smf_io::encode(&music).unwrap();
     let meters = body::parse_meters("4/4 4/4", music.division).unwrap();
     let error = operations::resize(&mut music, id, meters).unwrap_err();
-    assert!(error.contains("重なっています"), "{error}");
+    assert_eq!(error, crate::i18n::t("placements_overlap"));
     assert_eq!(crate::smf_io::encode(&music).unwrap(), before);
 }
 

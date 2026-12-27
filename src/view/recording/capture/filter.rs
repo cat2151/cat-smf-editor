@@ -48,10 +48,17 @@ pub(super) fn dropdown(ui: &mut egui::Ui, s: &Session) -> Option<rows::Click> {
     containers.sort_unstable();
     containers.dedup();
     let combo = egui::ComboBox::from_id_salt("capture-container")
-        .selected_text(selected.map_or_else(|| "全container".into(), label))
+        .selected_text(selected.map_or_else(
+            || cat_smf_editor::i18n::t("recording_all_containers").into(),
+            label,
+        ))
         .width(160.0)
         .show_ui(ui, |ui| {
-            let _all = ui.selectable_value(&mut selected, None, "全container");
+            let _all = ui.selectable_value(
+                &mut selected,
+                None,
+                cat_smf_editor::i18n::t("recording_all_containers"),
+            );
             #[cfg(test)]
             ui.ctx()
                 .data_mut(|d| d.insert_temp(egui::Id::unique("capture-filter-all"), _all.rect));

@@ -236,7 +236,10 @@ impl Job {
             let max = (self.frames - mixer.elapsed).min(1024) as usize;
             out.extend_from_slice(mixer.block(&mut self.renders, &self.command, max, &failed));
             if failed.load(Ordering::Relaxed) {
-                return Some(Err("音声: 書き出し中にpluginが止まりました".into()));
+                return Some(Err(cat_smf_editor::i18n::t(
+                    "audio_plugin_stopped_while_rendering",
+                )
+                .into()));
             }
         }
         fade_out(&mut out, self.rate);

@@ -104,7 +104,7 @@ pub(crate) fn close_for_exit(a: &mut App) -> bool {
     let done = state.session.as_mut().is_none_or(|s| {
         // Closing from the editor moves the focus there first, so the last of the two counts.
         a.config.select_keyboard_focused(s.focused);
-        play::close(a, s, s.clock.elapsed())
+        play::close(a, s, s.elapsed())
     });
     if done {
         shut(a, &mut state);

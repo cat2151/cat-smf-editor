@@ -3,6 +3,7 @@ use crate::{
     app::App,
     view::commands::{Command, Screen},
 };
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use cat_smf_editor::voicevox::{
     Voice,
@@ -89,7 +90,7 @@ pub fn poll(app: &mut App, ctx: &egui::Context) {
                     Ok(voices) => {
                         if voices.is_empty() {
                             app.voicevox.catalog.error =
-                                Some("VOICEVOX: hummingの声がありません".into());
+                                Some(t("voicevox_no_humming_voice").into());
                         }
                         if let Some(picker) = &mut app.voicevox.singer {
                             picker.reveal = true;
@@ -99,7 +100,7 @@ pub fn poll(app: &mut App, ctx: &egui::Context) {
                     }
                     Err(Failure::NoExecutable) => {
                         app.voicevox.catalog.error =
-                            Some(message::VOICEVOX_ENGINE_IS_NOT_SET.into());
+                            Some(message::voicevox_engine_is_not_set().into());
                         if app.voicevox.singer.is_some() {
                             super::open(app);
                         }
@@ -107,10 +108,7 @@ pub fn poll(app: &mut App, ctx: &egui::Context) {
                     Err(Failure::Failed(error)) => app.voicevox.catalog.error = Some(error),
                 }
             }
-            Err(_) => {
-                app.voicevox.catalog.error =
-                    Some("VOICEVOX: catalogの処理が異常終了しました".into())
-            }
+            Err(_) => app.voicevox.catalog.error = Some(t("voicevox_catalog_crashed").into()),
         }
     }
     let catalog = &app.voicevox.catalog;
@@ -206,7 +204,7 @@ fn apply(app: &mut App, voice: Option<Voice>) {
     }
     match app.edit_music(|m| {
         cat_smf_editor::voicevox::voice::write(
-            m.tracks.get_mut(track).ok_or(message::NO_SUCH_TRACK)?,
+            m.tracks.get_mut(track).ok_or(message::no_such_track())?,
             voice.as_ref(),
         )
     }) {
@@ -245,7 +243,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     preview::inventory(app);
     crate::view::presentation::modal(ctx, egui::Id::unique("voicevox-singer")).show(ctx, |ui| {
         ui.set_width(400.0);
-        ui.heading("VOICEVOX 歌声");
+        ui.heading(t("voicevox_singer_heading"));
         let p = app.voicevox.singer.as_mut().unwrap();
         let response = ui.add(
             egui::TextEdit::singleline(&mut p.query)
@@ -266,7 +264,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         if let Some(error) = &app.voicevox.catalog.error {
             ui.colored_label(egui::Color32::LIGHT_RED, error);
         }
-        if app.voicevox.catalog.error.is_some() && ui.button("再取得").clicked() {
+        if app.voicevox.catalog.error.is_some() && ui.button(t("voicevox_fetch_again")).clicked() {
             preview::retry(app);
         }
         if let Some(voice) = &current
@@ -322,16 +320,19 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 ui.spinner();
             }
             if ui
-                .add_enabled(!indices.is_empty(), egui::Button::new("Enter: 確定"))
+                .add_enabled(
+                    !indices.is_empty(),
+                    egui::Button::new(t("voicevox_confirm")),
+                )
                 .clicked()
             {
                 chosen = indices
                     .get(p.selected)
                     .map(|&i| app.voicevox.catalog.voices[i].clone());
             }
-            cancel = ui.button("Esc: 取消").clicked();
+            cancel = ui.button(t("voicevox_cancel")).clicked();
             if current.is_some() {
-                disable = ui.button("歌声を解除").clicked();
+                disable = ui.button(t("voicevox_remove_singer")).clicked();
             }
         });
     });

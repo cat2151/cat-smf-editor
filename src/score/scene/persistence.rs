@@ -6,17 +6,18 @@ pub fn read(m: &Music) -> Result<Collection, String> {
     for (track, t) in m.tracks.iter().enumerate() {
         for e in t.events.iter().filter(|e| super::owned(e)) {
             if track != 0 || e.tick != 0 || found.is_some() {
-                return Err("sceneのmetadataが重複しているか置き場所が違います".into());
+                return Err(crate::i18n::t("scene_metadata_misplaced").into());
             }
             found = Some(
-                serde_json::from_slice::<Collection>(&e.data[PREFIX.len()..])
-                    .map_err(|e| format!("sceneのmetadataが不正です: {e}"))?,
+                serde_json::from_slice::<Collection>(&e.data[PREFIX.len()..]).map_err(|e| {
+                    crate::i18n::render("invalid_scene_metadata", &[("error", &e.to_string())])
+                })?,
             );
         }
     }
     let mut c = found.unwrap_or_default();
     if c.version != VERSION {
-        return Err("sceneのversionが不正です".into());
+        return Err(crate::i18n::t("invalid_scene_version").into());
     }
     for t in &m.tracks {
         for e in &t.events {
@@ -37,26 +38,26 @@ pub fn read(m: &Music) -> Result<Collection, String> {
         .chain(c.song.iter().map(|p| p.id))
     {
         if id == 0 || !ids.insert(id) {
-            return Err("配置の識別子が重複しているか0です".into());
+            return Err(crate::i18n::t("placement_id_invalid").into());
         }
     }
     for l in &c.lanes {
         let owners = c.scenes.iter().filter(|s| s.lanes.contains(&l.id)).count()
             + usize::from(c.song_lanes.contains(&l.id));
         if owners != 1 {
-            return Err("laneには持ち主がちょうど1つ必要です".into());
+            return Err(crate::i18n::t("lane_requires_one_owner").into());
         }
     }
     for s in &c.scenes {
         if s.cells.iter().any(|p| !s.lanes.contains(&p.lane)) {
-            return Err("sceneの配置がlaneの外です".into());
+            return Err(crate::i18n::t("scene_placement_outside_lane").into());
         }
     }
     if c.song
         .iter()
         .any(|p| !c.song_lanes.contains(&p.lane) || p.measure == 0)
     {
-        return Err("Songの配置が不正です".into());
+        return Err(crate::i18n::t("invalid_song_placement").into());
     }
     // Presentation order does not depend on edit history.
     c.lanes.sort_by_key(|l| l.id);
@@ -69,7 +70,7 @@ pub fn read(m: &Music) -> Result<Collection, String> {
 pub fn write(m: &mut Music, c: &Collection) -> Result<(), String> {
     let mut next = m.clone();
     if next.tracks.is_empty() {
-        return Err("conductor trackが見つかりません".into());
+        return Err(crate::i18n::t("conductor_track_missing").into());
     }
     next.tracks[0].events.retain(|e| !super::owned(e));
     let data = [

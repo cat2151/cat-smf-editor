@@ -1,5 +1,6 @@
 //! File save, switch and exit confirmations.
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use eframe::egui;
 #[cfg(test)]
 use egui::{Key, Modifiers};
@@ -226,54 +227,54 @@ pub fn confirmation(app: &mut App, ctx: &egui::Context) {
             ui.colored_label(egui::Color32::LIGHT_RED, error);
         }
         if enabling {
-            ui.label("現在の編集内容を保存して、Auto saveを有効にしますか？");
-            save |= ui.button("y: 保存してAuto saveを有効にする").clicked();
-            resume |= ui.button("n / esc: 有効にせず編集を続ける").clicked();
+            ui.label(t("file_enable_auto_save_question"));
+            save |= ui.button(t("file_enable_auto_save")).clicked();
+            resume |= ui.button(t("file_keep_editing_without_enabling")).clicked();
             resume |= discard;
             discard = false;
         } else if saving {
             save |= ui
                 .button(if failed {
-                    "y: 保存を再試行"
+                    t("file_retry_save")
                 } else if app.saved.is_untitled() {
-                    "y: 名前を付けて保存する"
+                    t("file_save_as")
                 } else {
-                    "y: 上書き保存する"
+                    t("file_overwrite")
                 })
                 .clicked();
-            resume |= ui.button("n / esc: 保存せず編集を続ける").clicked();
+            resume |= ui.button(t("file_keep_editing_without_saving")).clicked();
             resume |= discard;
             discard = false;
         } else if closing {
             save |= ui
                 .button(if failed {
-                    "y: 保存を再試行してアプリ終了"
+                    t("file_retry_save_and_quit")
                 } else {
-                    "y: 上書き保存してアプリ終了"
+                    t("file_overwrite_and_quit")
                 })
                 .clicked();
-            discard |= ui.button("n: 編集を破棄してアプリ終了").clicked();
-            resume |= ui.button("esc: 編集を続ける").clicked();
+            discard |= ui.button(t("file_discard_and_quit")).clicked();
+            resume |= ui.button(t("file_keep_editing")).clicked();
         } else if creating {
             save |= ui
                 .button(if failed {
-                    "y: 保存を再試行して新規作成"
+                    t("file_retry_save_and_create")
                 } else {
-                    "y: 保存して新規作成"
+                    t("file_save_and_create")
                 })
                 .clicked();
-            discard |= ui.button("n: 編集を破棄して新規作成").clicked();
-            resume |= ui.button("esc: 編集を続ける").clicked();
+            discard |= ui.button(t("file_discard_and_create")).clicked();
+            resume |= ui.button(t("file_keep_editing")).clicked();
         } else {
             save |= ui
                 .button(if failed {
-                    "y: 保存を再試行してファイルを開く"
+                    t("file_retry_save_and_open")
                 } else {
-                    "y: 上書き保存してファイルを開く"
+                    t("file_overwrite_and_open")
                 })
                 .clicked();
-            discard |= ui.button("n: 編集を破棄してファイルを開く").clicked();
-            resume |= ui.button("esc: 編集を続ける").clicked();
+            discard |= ui.button(t("file_discard_and_open")).clicked();
+            resume |= ui.button(t("file_keep_editing")).clicked();
         }
     });
     super::comma_menu::swallow(ctx);

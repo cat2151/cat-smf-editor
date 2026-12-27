@@ -35,7 +35,7 @@ impl Builder {
         let _span = cat_smf_editor::startup_trace::span("audio_device_config");
         let device = cpal::default_host()
             .default_output_device()
-            .ok_or(message::NO_AUDIO_OUTPUT_DEVICE)?;
+            .ok_or(message::no_audio_output_device())?;
         let supported = device.default_output_config().map_err(|e| e.to_string())?;
         let (reusable, master) = match previous {
             Some(voice) if voice.rate == supported.sample_rate().0 => voice.into_reusable(),
@@ -110,7 +110,7 @@ impl Builder {
                 .patches
                 .iter()
                 .position(|(track, _)| *track == plan.owner)
-                .ok_or("automationの持ち主が開かれていません")?;
+                .ok_or(cat_smf_editor::i18n::t("automation_owner_not_open"))?;
             let bindings = self.natives[index].prepare_automation(plan)?;
             self.renders[index].set_automation(bindings);
             names.extend(plan.curves.iter().map(|c| {

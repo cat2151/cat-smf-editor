@@ -1,9 +1,10 @@
+use cat_smf_editor::i18n::t;
 use eframe::egui;
 
 pub(crate) fn help(ui: &mut egui::Ui) -> bool {
     let mut close = false;
     ui.horizontal(|ui| {
-        ui.heading("レイヤー — ヘルプ");
+        ui.heading(t("help_layers_title"));
         if crate::view::help::windowed(ui) && ui.button("×").clicked() {
             close = true;
         }
@@ -14,19 +15,19 @@ pub(crate) fn help(ui: &mut egui::Ui) -> bool {
             &[
                 (
                     egui::Color32::from_rgb(0x66, 0xd9, 0xef),
-                    &[("j k / h l", "レイヤー / 項目")],
+                    &[("j k / h l", t("help_layer_or_item"))],
                 ),
                 (
                     egui::Color32::from_rgb(0xf9, 0x26, 0x72),
                     &[
-                        ("Enter", "音色選択 / 数値入力"),
+                        ("Enter", t("help_select_instrument_or_number")),
                         ("o / i", "Octave +1 / −1"),
-                        ("] / [", "音量 +6 / −6 dB"),
+                        ("] / [", t("help_layer_volume")),
                         ("m / s", "mute / solo"),
-                        ("a / Delete", "複製 / 削除"),
+                        ("a / Delete", t("help_duplicate_delete")),
                         ("f", "Spectrum / Lissajous"),
                         ("u", "Automation"),
-                        ("Ctrl+Z", "元に戻す"),
+                        ("Ctrl+Z", t("help_undo")),
                     ],
                 ),
             ],

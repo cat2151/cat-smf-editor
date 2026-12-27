@@ -4,6 +4,7 @@ use super::{
     modal::{self, Origin},
 };
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use eframe::egui::{self, Key, Modifiers};
 use modal::clear;
@@ -130,7 +131,7 @@ pub(crate) fn start(
         } => {
             if action == super::patterns::Action::Create {
                 if pattern.is_some() || value.is_some() {
-                    return Err("pattern追加には既存のpatternを指定しません".into());
+                    return Err(t("command_add_pattern_takes_no_pattern").into());
                 }
                 if let Some(id) = container {
                     super::patterns::library::create_for_container(a, id)?;
@@ -153,7 +154,7 @@ pub(crate) fn start(
             if kind == Some(cat_smf_editor::edit::meta_input::Kind::Chord)
                 && !guide_edit::on_guide(a)
             {
-                return Err(message::SELECT_THE_CHORD_GUIDE_TRACK.into());
+                return Err(message::select_the_chord_guide_track().into());
             }
             if let (Some(kind), Some(text)) = (kind, text.as_ref()) {
                 insert_event::apply(a, kind, text)?;
@@ -183,7 +184,7 @@ pub(crate) fn start(
         Operation::Views => state.views = Some(views::State::new(a)),
         Operation::GuideEvent { moving } => {
             state.insert_event =
-                Some(guide_edit::state(a, moving).ok_or("guide eventを選んでいません")?);
+                Some(guide_edit::state(a, moving).ok_or(t("command_no_guide_event_selected"))?);
         }
     }
     state.origin = Some(Origin::capture(a, ctx));

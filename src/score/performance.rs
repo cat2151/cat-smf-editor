@@ -61,11 +61,15 @@ pub fn read(m: &Music) -> Result<BTreeMap<usize, Vec<ParameterInterval>>, String
                 .first()
                 .is_some_and(|e| e.tick != 0 || e.data.strip_prefix(OWNER) != Some(&[1][..]))
         {
-            return Err("演奏表現の持ち主が不正です".into());
+            return Err(crate::i18n::t("invalid_performance_owner").into());
         }
         for e in t.events.iter().filter(|e| owned(e)) {
-            let saved: Saved = serde_json::from_slice(&e.data[PREFIX.len()..])
-                .map_err(|e| format!("演奏表現のparameterが不正です: {e}"))?;
+            let saved: Saved = serde_json::from_slice(&e.data[PREFIX.len()..]).map_err(|e| {
+                crate::i18n::render(
+                    "invalid_performance_parameter",
+                    &[("error", &e.to_string())],
+                )
+            })?;
             saved.curve.validate()?;
             if saved.version != 1
                 || headers.is_empty()
@@ -80,7 +84,7 @@ pub fn read(m: &Music) -> Result<BTreeMap<usize, Vec<ParameterInterval>>, String
                     .iter()
                     .any(|p| p.tick > saved.end - e.tick)
             {
-                return Err("演奏表現のparameterの範囲が不正です".into());
+                return Err(crate::i18n::t("invalid_performance_range").into());
             }
             if windows.iter().any(|w| {
                 let a = &w.curve.target;
@@ -92,7 +96,7 @@ pub fn read(m: &Music) -> Result<BTreeMap<usize, Vec<ParameterInterval>>, String
                     && w.start < saved.end
                     && e.tick < w.end
             }) {
-                return Err("演奏表現のparameterの範囲が重なっています".into());
+                return Err(crate::i18n::t("performance_ranges_overlap").into());
             }
             windows.push(ParameterInterval {
                 start: e.tick,
@@ -134,11 +138,15 @@ pub fn song(m: &Music) -> Result<Music, String> {
     let catalog = pattern::Catalog::read(m)?;
     let collection = scene::read(m)?;
     if collection.song_length == 0 {
-        return Err("Songに演奏の長さの指定がありません".into());
+        return Err(crate::i18n::t("song_has_no_performance_length").into());
     }
     let (occurrences, length) = scene::arrangement::occurrences(m, None)?;
     let expanded = pattern::render::expand(m, &catalog, &occurrences, length)?;
-    let mut conductor = m.tracks.first().ok_or("conductorが見つかりません")?.clone();
+    let mut conductor = m
+        .tracks
+        .first()
+        .ok_or(crate::i18n::t("conductor_missing"))?
+        .clone();
     conductor.events.retain(|e| {
         e.status == 0xff
             && !arrangement_meta(e)
@@ -155,10 +163,7 @@ pub fn song(m: &Music) -> Result<Music, String> {
             .iter()
             .any(|e| e.data.starts_with(super::macro_curve::PREFIX))
         {
-            return Err(
-                "containerのmacro variation curveはpatternの表現ではありません。内容はそのまま残します"
-                    .into(),
-            );
+            return Err(crate::i18n::t("container_macro_curve_not_pattern").into());
         }
         let mut track = Track {
             events: source
@@ -203,7 +208,7 @@ pub fn describe(data: &[u8]) -> String {
                 s.curve.path, s.curve.name, s.end, s.baseline
             )
         })
-        .unwrap_or_else(|_| crate::message::INVALID.into())
+        .unwrap_or_else(|_| crate::message::invalid().into())
 }
 #[cfg(test)]
 mod tests;

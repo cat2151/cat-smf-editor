@@ -93,8 +93,12 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             editing.focus = false;
         }
         ui.horizontal(|ui| {
-            confirm |= ui.button("Rename · Enter").clicked();
-            cancel |= ui.button("Cancel · Esc").clicked();
+            confirm |= ui
+                .button(cat_smf_editor::i18n::t("rename_rename_enter"))
+                .clicked();
+            cancel |= ui
+                .button(cat_smf_editor::i18n::t("rename_cancel_esc"))
+                .clicked();
         });
         if let Some(error) = &editing.error {
             ui.colored_label(egui::Color32::LIGHT_RED, error);
@@ -108,7 +112,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             let track = music
                 .tracks
                 .get_mut(editing.track)
-                .ok_or(message::TRACK_WAS_REMOVED)?;
+                .ok_or(message::track_was_removed())?;
             if track.name().unwrap_or_default() == editing.text {
                 return Ok(());
             }

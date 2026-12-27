@@ -150,7 +150,7 @@ fn lap(ui: &mut egui::Ui, s: &Session) {
         return;
     };
     let beat = Duration::from_micros(u64::from(r.settings().tempo));
-    let now = s.clock.elapsed();
+    let now = s.elapsed();
     let from_count_in = (now + beat * 4).saturating_sub(origin);
     let on_beat = from_count_in.as_nanos() % beat.as_nanos() < 80_000_000;
     let lap = beat.as_nanos() * 4 * u128::from(measures);
@@ -248,9 +248,16 @@ fn menu(ui: &mut egui::Ui, s: &mut Session) {
         // Wide enough for the keys; the popup shifts left inside the window.
         ui.set_min_width(150.0);
         let piano = (!s.piano_placed).then_some(("Piano", "Ctrl+.", &mut s.piano_open));
-        for (label, key, open) in [Some(("設定", "Ctrl+,", &mut s.settings_open)), piano]
-            .into_iter()
-            .flatten()
+        for (label, key, open) in [
+            Some((
+                cat_smf_editor::i18n::t("recording_settings"),
+                "Ctrl+,",
+                &mut s.settings_open,
+            )),
+            piano,
+        ]
+        .into_iter()
+        .flatten()
         {
             // egui paints shortcuts in the weak color, unreadable on the hovered row.
             let key = egui::RichText::new(key).color(ui.visuals().text_color());

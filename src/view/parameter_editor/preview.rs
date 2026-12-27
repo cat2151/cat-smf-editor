@@ -61,27 +61,29 @@ fn prepare(app: &mut App) -> Result<Option<Preview>, String> {
     };
     let parameter = &p.parameters[index];
     parameter.checked_current()?;
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     if app.song_id != p.song
         || app.generation != p.generation
         || app.track != p.owner
         || loaded.patches.get(p.owner) != Some(&p.patch)
     {
-        return Err(message::PARAMETER_TARGET_CHANGED.into());
+        return Err(message::parameter_target_changed().into());
     }
     let map = loaded
         .time
         .map(p.owner)
-        .ok_or(message::MISSING_MEASURE_MAP)?;
+        .ok_or(message::missing_measure_map())?;
     let mut position = map.position(p.tick);
     position.beat = 1;
     position.tick_numerator = 0;
     position.tick_denominator = 1;
     let a = map
         .tick_at(&position)
-        .ok_or(message::MISSING_MEASURE_START)?;
+        .ok_or(message::missing_measure_start())?;
     position.measure += 1;
-    let b = map.tick_at(&position).ok_or(message::MISSING_MEASURE_END)?;
+    let b = map
+        .tick_at(&position)
+        .ok_or(message::missing_measure_end())?;
     let curve = Curve {
         version: 1,
         target: Target {

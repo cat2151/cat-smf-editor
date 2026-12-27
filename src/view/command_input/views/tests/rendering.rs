@@ -146,9 +146,9 @@ fn macros_draw_saved_values_polarity_and_variations_without_starting_audio() {
         "Variation",
         "1",
         "2",
-        "複製 [D]",
-        "確定・終了 [Enter]",
-        "取消 [Esc]",
+        cat_smf_editor::i18n::t("macro_duplicate"),
+        cat_smf_editor::i18n::t("macro_confirm"),
+        cat_smf_editor::i18n::t("macro_cancel"),
     ] {
         assert!(labels.iter().any(|s| s == control), "{control}: {labels:?}");
     }

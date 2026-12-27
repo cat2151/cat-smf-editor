@@ -221,7 +221,7 @@ fn draw(app: &mut App, ctx: &egui::Context) {
         .frame(frame)
         .show(ctx, |ui| {
             ui.set_max_width(max_width);
-            ui.heading("Recent files");
+            ui.heading(cat_smf_editor::i18n::t("recent_heading"));
             if let Some(error) = app
                 .recent
                 .error

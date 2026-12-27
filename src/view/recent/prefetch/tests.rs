@@ -52,7 +52,7 @@ fn only_the_open_overlay_renders_the_first_measure_named_by_the_smf_hash() {
     f.app.recent.open = true;
     idle(&mut f.app, &f.ctx);
     assert!(f.app.recent.prefetch.work.is_some());
-    assert_eq!(status(&f.app, &paths[0]), "準備中…");
+    assert_eq!(status(&f.app, &paths[0]), t("recent_preparing"));
     finish(&mut f.app, &f.ctx);
     let wav = f
         .root
@@ -62,7 +62,7 @@ fn only_the_open_overlay_renders_the_first_measure_named_by_the_smf_hash() {
     let (rate, samples) = crate::play::wav::read(&wav).unwrap();
     // 4/4 at 120 BPM: one measure is two seconds.
     assert_eq!((rate, samples.len()), (48000, 2 * 48000 * CHANNELS));
-    assert_eq!(status(&f.app, &paths[0]), "準備済み");
+    assert_eq!(status(&f.app, &paths[0]), t("recent_ready"));
     idle(&mut f.app, &f.ctx);
     assert!(f.app.recent.prefetch.work.is_none());
     assert!(f.app.playback.active.is_none() && f.app.playback.pending.is_none());
@@ -84,7 +84,7 @@ fn closing_the_overlay_cancels_and_a_known_hash_is_not_rendered_again() {
     // The same SMF under another name reuses the WAV.
     idle(&mut f.app, &f.ctx);
     assert!(f.app.recent.prefetch.work.is_none());
-    assert_eq!(status(&f.app, &paths[1]), "準備済み");
+    assert_eq!(status(&f.app, &paths[1]), t("recent_ready"));
 }
 
 #[test]
@@ -102,13 +102,13 @@ fn failed_files_are_skipped_until_they_change_and_the_cursor_file_goes_first() {
     assert!(f.app.recent.listen.is_none());
     idle(&mut f.app, &f.ctx);
     finish(&mut f.app, &f.ctx);
-    assert_eq!(status(&f.app, &paths[0]), "準備失敗");
+    assert_eq!(status(&f.app, &paths[0]), t("recent_failed"));
     idle(&mut f.app, &f.ctx);
     assert!(f.app.recent.prefetch.work.is_none());
     std::fs::write(&paths[0], &bytes).unwrap();
     idle(&mut f.app, &f.ctx);
     finish(&mut f.app, &f.ctx);
-    assert_eq!(status(&f.app, &paths[0]), "準備済み");
+    assert_eq!(status(&f.app, &paths[0]), t("recent_ready"));
     assert!(f.app.load_error.is_none());
 }
 
@@ -217,7 +217,7 @@ fn a_singer_sung_on_disk_sounds_in_the_first_measure_as_in_the_song_from_its_hea
     // Not sung yet: the singer keeps its instrument (silent without plugins), no engine starts.
     idle(&mut f.app, &f.ctx);
     finish(&mut f.app, &f.ctx);
-    assert_eq!(status(&f.app, &paths[0]), "準備済み");
+    assert_eq!(status(&f.app, &paths[0]), t("recent_ready"));
     let (_, plain) = crate::play::wav::read(&wav).unwrap();
     assert!(plain.iter().all(|s| *s == 0.0));
     assert!(!prerender::running(&f.app));

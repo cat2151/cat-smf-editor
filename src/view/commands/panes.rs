@@ -1,8 +1,17 @@
-//! Moving the keyboard between the panes of a window and between tabs, and folding panes.
+//! Moving the keyboard between the panes of a window and between tabs, folding panes, and
+//! going back to a layout used before or to a preset.
 use super::*;
-use crate::view::dock::{Node, collapse, focus, tabs};
+use crate::view::dock::{Node, collapse, focus, picker, tabs};
 
 pub(super) fn collect(a: &App, s: Screen, out: &mut Vec<Command>) {
+    if s == Screen::Global {
+        out.push(Command::plain(s, "layout.show-history", &[], |a, _| {
+            picker::open_history(a)
+        }));
+        out.push(Command::plain(s, "layout.show-presets", &[], |a, _| {
+            picker::open_presets(a)
+        }));
+    }
     if s == Screen::Score {
         out.push(Command::plain(s, "pane.unfocus", &[Key::Escape], |a, _| {
             a.pane_focus = None
@@ -63,7 +72,10 @@ fn folds(a: &App, s: Screen, out: &mut Vec<Command>) {
             Command::new(s, format!("pane.fold-{view:?}"), &[], move |a, _| {
                 collapse::toggle(a, view)
             })
-            .named(format!("{} の折りたたみ", name.name()))
+            .named(cat_smf_editor::i18n::render(
+                "palette_fold_pane",
+                &[("name", name.name())],
+            ))
             .text_id("pane.fold-entry"),
         );
     }

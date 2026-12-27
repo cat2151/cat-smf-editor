@@ -185,11 +185,13 @@ fn layer_palette_contains_targeted_automation_and_picker_owns_text() {
     assert_eq!(commands::owner(&a, &ctx), Screen::Timeline);
 }
 
-/// `a` の今の曲に向けた `picker()` を開く。
+/// `a` の今の曲に向けた `picker()` を、英語の画面を確かめられるよう ASCII の parameter 名で開く。
 pub(crate) fn open_picker(a: &mut App) {
     let mut p = picker();
     p.song = a.song_id;
     p.generation = a.generation;
+    p.parameters[0].name = "Cutoff".into();
+    p.parameters[0].path = "Filter".into();
     a.parameter_editor.picker = Some(p);
 }
 pub(super) fn picker() -> Picker {
@@ -239,7 +241,7 @@ fn migemo_multiple_terms_and_stale_song_rejection_preserve_document() {
     let mut a = app();
     let before = cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap();
     a.parameter_editor.picker = Some(p);
-    assert!(create(&mut a).unwrap_err().contains("対象が変わりました"));
+    assert!(create(&mut a).unwrap_err().contains("target changed"));
     assert_eq!(
         before,
         cat_smf_editor::smf_io::encode(&a.loaded.as_ref().unwrap().music).unwrap()

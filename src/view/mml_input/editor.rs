@@ -49,17 +49,25 @@ pub(super) fn show(ctx: &egui::Context, state: &mut State, app: &crate::app::App
             ui.scope_builder(row, |ui| {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label("Preparing playback, please wait...");
+                    ui.label(cat_smf_editor::i18n::t(
+                        "mml_preparing_playback_please_wait",
+                    ));
                 });
             });
             if let Some(error) = &state.error {
                 ui.colored_label(ui.visuals().error_fg_color, error);
             }
             ui.horizontal(|ui| {
-                if ui.button("Enter: Confirm").clicked() {
+                if ui
+                    .button(cat_smf_editor::i18n::t("mml_enter_confirm"))
+                    .clicked()
+                {
                     action = Action::Confirm;
                 }
-                if ui.button("Esc: Cancel").clicked() {
+                if ui
+                    .button(cat_smf_editor::i18n::t("mml_esc_cancel"))
+                    .clicked()
+                {
                     action = Action::Cancel;
                 }
             });

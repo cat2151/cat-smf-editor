@@ -10,16 +10,16 @@ use crate::{
 pub fn set_duration(track: &mut Track, on: usize, duration: u64) -> Result<(), String> {
     let events = &track.events;
     if !events.get(on).is_some_and(note_on) {
-        return Err(message::NOT_A_NOTE_ON.into());
+        return Err(message::not_a_note_on().into());
     }
     if duration == 0 {
-        return Err(message::THE_DURATION_MUST_BE_AT_LEAST_1_TICK.into());
+        return Err(message::the_duration_must_be_at_least_1_tick().into());
     }
-    let off = pairs(events.iter())[on].ok_or(message::THIS_NOTE_HAS_NO_NOTE_OFF)?;
+    let off = pairs(events.iter())[on].ok_or(message::this_note_has_no_note_off())?;
     let tick = events[on]
         .tick
         .checked_add(duration)
-        .ok_or("長さが大きすぎます")?;
+        .ok_or(crate::i18n::t("length_too_large"))?;
     relocate(track, off, tick)
 }
 

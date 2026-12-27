@@ -34,7 +34,7 @@ fn invalid_drop_shows_filename_and_japanese_dialog_and_owns_keyboard() {
             })
             .collect();
         assert!(text.contains(&"誤ったファイル.md"));
-        assert!(text.contains(&"このファイルはスタンダードMIDIファイルとして認識できませんでした。ファイルを見直してください"));
+        assert!(text.contains(&cat_smf_editor::i18n::t("file_invalid_smf")));
         assert!(!text.iter().any(|s| s.contains("truncated")));
         let row = f.app.cursor_row;
         press(&mut f.app, &ctx, Key::ArrowDown);

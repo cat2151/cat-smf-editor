@@ -3,6 +3,7 @@ use crate::{
     app::App,
     play::{audio_sequence::Sequence, transport},
 };
+use cat_smf_editor::i18n::{render, t};
 use cat_smf_editor::message;
 use cat_smf_editor::{
     edit::parameter_curve::{Curve, Point, Target, ValueSpace},
@@ -96,11 +97,11 @@ impl State {
 const UNSUPPORTED: &str = "Select Surge XT, Vaporizer2, Six Sines, Floe or Altitude";
 
 fn begin(app: &mut App, layer: u64) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     if super::parameter_editor::is_track(app)
         || cat_smf_editor::voicevox::is_singer(&loaded.music.tracks[app.track])
     {
-        return Err("instrument trackを選んでください".into());
+        return Err(t("macro_select_instrument_track").into());
     }
     let patch = loaded.patches[app.track].clone();
     let slot = patch
@@ -108,7 +109,7 @@ fn begin(app: &mut App, layer: u64) -> Result<(), String> {
         .iter()
         .find(|l| l.settings.id == layer)
         .and_then(|l| l.instrument.as_ref())
-        .ok_or("routeされたmacroがありません")?;
+        .ok_or(t("macro_none_routed"))?;
     let instrument =
         cat_smf_editor::instrument_macros::Instrument::of(&slot.plugin.format, &slot.plugin.id)
             .ok_or(UNSUPPORTED)?;
@@ -116,22 +117,24 @@ fn begin(app: &mut App, layer: u64) -> Result<(), String> {
         .routed(&slot.plugin.format, &slot.state)
         .ok_or_else(|| message::cannot_inspect_macro_routing(instrument.name()))?;
     if macros.is_empty() {
-        return Err(message::THIS_PATCH_HAS_NO_ROUTED_MACROS.into());
+        return Err(message::this_patch_has_no_routed_macros().into());
     }
     let key = slot.plugin.clone();
     let map = loaded
         .time
         .map(app.track)
-        .ok_or(message::MISSING_MEASURE_MAP)?;
+        .ok_or(message::missing_measure_map())?;
     let mut position = map.position(crate::play::playback::location(app).0);
     position.beat = 1;
     position.tick_numerator = 0;
     position.tick_denominator = 1;
     let a = map
         .tick_at(&position)
-        .ok_or(message::MISSING_MEASURE_START)?;
+        .ok_or(message::missing_measure_start())?;
     position.measure += 1;
-    let b = map.tick_at(&position).ok_or(message::MISSING_MEASURE_END)?;
+    let b = map
+        .tick_at(&position)
+        .ok_or(message::missing_measure_end())?;
     let saved = macro_values::read(&loaded.music.tracks[app.track])?;
     let title = format!(
         "{} / {} / Macros",
@@ -144,6 +147,8 @@ fn begin(app: &mut App, layer: u64) -> Result<(), String> {
     let mut rows = vec![];
     for m in macros {
         let n = m.number;
+        let number = n.to_string();
+        let number = [("number", number.as_str())];
         let mut matching = catalog.iter().filter(|p| {
             instrument.parameter(n, &p.name)
                 && p.eligible
@@ -151,9 +156,9 @@ fn begin(app: &mut App, layer: u64) -> Result<(), String> {
         });
         let parameter = matching
             .next()
-            .ok_or_else(|| format!("Macro {n}のparameterが見つかりません"))?;
+            .ok_or_else(|| render("macro_parameter_not_found", &number))?;
         if matching.next().is_some() {
-            return Err(format!("Macro {n}が1つに決まりません"));
+            return Err(render("macro_ambiguous", &number));
         }
         let target = Target {
             group: 1,
@@ -189,8 +194,12 @@ fn begin(app: &mut App, layer: u64) -> Result<(), String> {
             }],
             controls: vec![],
         };
-        let value = initial(&curve, stored, m.position)
-            .ok_or_else(|| format!("Macro {n}の保存位置が見つかりません"))?;
+        let value = initial(&curve, stored, m.position).ok_or_else(|| {
+            render(
+                "macro_stored_position_not_found",
+                &[("name", &format!("Macro {n}"))],
+            )
+        })?;
         curve.points[0].value = value;
         curve.validate()?;
         rows.push(Row {
@@ -205,7 +214,7 @@ fn begin(app: &mut App, layer: u64) -> Result<(), String> {
         });
     }
     if rows.is_empty() {
-        return Err(message::THIS_PATCH_HAS_NO_ROUTED_MACROS.into());
+        return Err(message::this_patch_has_no_routed_macros().into());
     }
     let (variations, variation) = variations::restore(&saved, layer, &rows);
     app.macro_editor = State {
@@ -247,7 +256,7 @@ fn finish(app: &mut App, confirm: bool) {
     let prepared = if confirm {
         (|| {
             if !valid(app, s) {
-                return Err("macroの対象が変わりました。Macro editを開き直してください".into());
+                return Err(t("macro_target_changed").into());
             }
             let mut values = macro_values::read(&app.loaded.as_ref().unwrap().music.tracks[owner])?;
             values.parameters.retain(|c| c.target.layer != s.layer);

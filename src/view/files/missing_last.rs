@@ -1,4 +1,5 @@
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use eframe::egui;
 
 /// Owns input until the user picks a new song or quits.
@@ -15,9 +16,9 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context) -> bool {
     crate::view::presentation::modal(ctx, egui::Id::unique("missing-last-mid")).show(ctx, |ui| {
         ui.set_max_width(480.0);
         ui.strong(path.display().to_string());
-        ui.label("前回開いていたファイルが見つかりません");
-        create |= ui.button("n: 新規SMF").clicked();
-        quit |= ui.button("q: アプリ終了").clicked();
+        ui.label(t("file_last_missing"));
+        create |= ui.button(t("file_last_missing_new")).clicked();
+        quit |= ui.button(t("file_last_missing_quit")).clicked();
     });
     super::super::comma_menu::swallow(ctx);
     if create {

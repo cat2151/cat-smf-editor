@@ -75,7 +75,7 @@ fn workspace_form_invalid_ime_click_cancel_and_stale_target_are_atomic() {
             .error
             .as_ref()
             .unwrap()
-            .contains(cat_smf_editor::message::ARRANGEMENT_INPUT_TARGET_CHANGED)
+            .contains(cat_smf_editor::message::arrangement_input_target_changed())
     );
 }
 #[test]
@@ -178,7 +178,7 @@ fn workspace_query_owns_letters_arrows_help_palette_and_scene_deletion() {
             .error
             .as_ref()
             .unwrap()
-            .contains("使用中です")
+            .contains("in use")
     );
 }
 

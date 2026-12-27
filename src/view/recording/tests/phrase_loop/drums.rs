@@ -61,7 +61,7 @@ fn a_drum_phrase_goes_on_under_the_next_which_replaces_only_the_lanes_it_plays()
     let lap = |_: &App, n: u32| first + length * n;
     // Three quarters through the first lap, the snare.
     rewind(&mut a, length / 2);
-    due(&a, Instant::now());
+    due(&a, session(&a).now());
     frame(&mut a, &ctx, vec![key(Key::A, true, Modifiers::NONE)], true);
     let Looper::Capturing { origin, .. } = &session(&a).sound().looper else {
         panic!("{:?}", session(&a).sound().looper)
@@ -157,18 +157,16 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
         panic!("{:?}", session(&a).sound().looper)
     };
     // Into the sixth sixteenth of a lap, half a step past its start.
-    let into = (session(&a).clock.elapsed() - start).as_nanos() % length.as_nanos();
+    let into = (session(&a).elapsed() - start).as_nanos() % length.as_nanos();
     let to = length * 5 / 16 + length / 32;
     rewind(&mut a, length - Duration::from_nanos(into as u64) + to);
     let grid = egui::Context::default();
     let step = |a: &App| {
-        let into = (session(a).clock.elapsed() - start).as_nanos() % length.as_nanos();
+        let into = (session(a).elapsed() - start).as_nanos() % length.as_nanos();
         (into * 16 / length.as_nanos()) as usize
     };
     let mut framed = None;
-    let mut played = (0, 0);
     for _ in 0..2 {
-        let before = step(&a);
         let _ = crate::egui_frame::headless(grid.run_pass(
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -179,7 +177,6 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
             },
             |c| crate::view::drums::show(&mut a, c),
         ));
-        played = (before, step(&a));
         let cells = grid
             .data(|d| {
                 d.get_temp::<(egui::Rect, egui::Rect, Vec<egui::Rect>)>(egui::Id::unique(
@@ -198,11 +195,5 @@ fn the_drum_sequencer_frames_the_step_the_drum_phrase_plays() {
             });
     }
     assert_eq!(a.patterns.editing.as_ref().map(|e| e.pattern), Some(id));
-    // The clock runs while the frame is drawn, so the step may change on the way.
-    let (before, after) = played;
-    let framed = framed.unwrap();
-    assert!(
-        (framed + 16 - before) % 16 <= (after + 16 - before) % 16,
-        "{framed} is outside {before}..={after}"
-    );
+    assert_eq!(framed, Some(step(&a)));
 }

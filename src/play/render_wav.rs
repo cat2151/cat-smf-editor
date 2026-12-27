@@ -41,7 +41,7 @@ fn load(player: Option<std::path::PathBuf>, mid: std::path::PathBuf) -> Result<A
 
 /// `track` is 0-based; None prepares all-track playback.
 fn prepare(app: &mut App, track: Option<usize>) -> Result<Prepared, String> {
-    let music = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     let tracks = music.tracks.len();
     let song = !cat_smf_editor::score::scene::read(music)?.song.is_empty();
     // A song solos a container as its overview row does; otherwise track playback.
@@ -62,7 +62,7 @@ fn prepare(app: &mut App, track: Option<usize>) -> Result<Prepared, String> {
         }
         None => crate::play::transport::prepare(app, Mode::AllTracks),
     }
-    .ok_or(message::NO_NOTES)?;
+    .ok_or(message::no_notes())?;
     if let Some(error) = &prepared.active.automation.error {
         return Err(message::automation(error));
     }
@@ -71,7 +71,7 @@ fn prepare(app: &mut App, track: Option<usize>) -> Result<Prepared, String> {
 
 /// Interleaved stereo at `RATE` from the playback start.
 fn samples(app: &App, prepared: Prepared) -> Result<Vec<f32>, String> {
-    let music = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     let tracks = music.tracks.len();
     let takes = crate::play::sung::prerender::directory(app).map_or_else(Vec::new, |d| {
         stored(
@@ -110,7 +110,10 @@ fn samples(app: &App, prepared: Prepared) -> Result<Vec<f32>, String> {
         }
         thread.join()
     });
-    rendered.ok().flatten().ok_or("書き出しが止まりました")?
+    rendered
+        .ok()
+        .flatten()
+        .ok_or(cat_smf_editor::i18n::t("rendering_stopped"))?
 }
 
 #[cfg(test)]

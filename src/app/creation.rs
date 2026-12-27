@@ -42,7 +42,7 @@ impl App {
         let before = self
             .loaded
             .as_ref()
-            .ok_or(message::NO_SMF_LOADED)?
+            .ok_or(message::no_smf_loaded())?
             .music
             .clone();
         let mut music = before.clone();
@@ -103,7 +103,7 @@ impl App {
         let before = self
             .loaded
             .as_ref()
-            .ok_or(message::NO_SMF_LOADED)?
+            .ok_or(message::no_smf_loaded())?
             .music
             .clone();
         let mut music = before.clone();

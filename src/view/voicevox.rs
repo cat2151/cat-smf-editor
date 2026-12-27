@@ -1,4 +1,5 @@
 //! VOICEVOX engine の `run.exe` を選ぶ wizard と、editor が繋いだ engine。
+use cat_smf_editor::i18n::t;
 pub(crate) mod progress;
 pub(crate) mod singer;
 
@@ -51,7 +52,7 @@ pub(crate) fn request_executable(app: &mut App) {
 pub(crate) fn close(app: &mut App) {
     app.voicevox.wizard = false;
     if std::mem::take(&mut app.voicevox.for_prerender) {
-        app.voicevox.error = Some(message::VOICEVOX_ENGINE_IS_NOT_SET.into());
+        app.voicevox.error = Some(message::voicevox_engine_is_not_set().into());
     }
 }
 
@@ -68,9 +69,12 @@ fn open_page(app: &mut App, ctx: &egui::Context) {
         .arg(OFFICIAL_PAGE)
         .spawn()
         .map(drop);
-    app.voicevox.error = result
-        .err()
-        .map(|e| format!("{OFFICIAL_PAGE}を開けません: {e}"));
+    app.voicevox.error = result.err().map(|e| {
+        cat_smf_editor::i18n::render(
+            "voicevox_cannot_open_page",
+            &[("page", OFFICIAL_PAGE), ("error", &e.to_string())],
+        )
+    });
 }
 
 /// editor が起動していない engine も落とす。落とせなければ終了せず、GPU を握ったままにしない。
@@ -232,12 +236,12 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 ui.colored_label(Color32::LIGHT_RED, text);
             }
         }
-        if ui.button("r: run.exe").clicked() {
+        if ui.button(t("voicevox_r_run_exe")).clicked() {
             app.voicevox.pick_requested = true;
         }
         ui.horizontal(|ui| {
             if ui
-                .button("o: 公式ページ")
+                .button(t("voicevox_official_page"))
                 .on_hover_text(OFFICIAL_PAGE)
                 .clicked()
             {

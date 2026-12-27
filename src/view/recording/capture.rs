@@ -57,7 +57,7 @@ pub(super) fn flush(a: &mut App, s: &mut Session, all: bool) -> Result<(), Strin
     let phrases = if all {
         s.pending.keys.finish()
     } else {
-        let now = s.clock.elapsed().as_millis() as u64;
+        let now = s.elapsed().as_millis() as u64;
         s.pending.keys.take(now, GAP)
     };
     for phrase in phrases {
@@ -146,7 +146,7 @@ fn read(a: &mut App, s: &mut Session) -> Result<(), String> {
     if generation.is_none() {
         flush(a, s, true)?;
     }
-    let phrases = capture::captured(&a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music)?;
+    let phrases = capture::captured(&a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music)?;
     let b = s.capture.as_mut().unwrap();
     b.all_phrases = phrases;
     filter::refresh(b);

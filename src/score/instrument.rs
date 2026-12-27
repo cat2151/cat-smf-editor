@@ -5,7 +5,7 @@ pub fn read(
     roots: &mut dyn crate::patch_roots::Roots,
 ) -> Result<Patch, String> {
     let mut patch = Patch::resolve(crate::instrument_layers::read(track, roots)?, |_| {
-        Err("patchのstateにはsessionの復元が必要です".into())
+        Err(crate::i18n::t("patch_state_requires_session").into())
     })?;
     patch.drums = super::drums::read(track)?;
     patch.validate()?;

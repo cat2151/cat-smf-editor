@@ -96,16 +96,26 @@ fn initial_pair_uses_supplied_drum_settings_and_preserves_normal_tracks_atomical
     a.undo_music().unwrap();
     assert_eq!(bytes(&a), normal);
 }
-fn shows_heading(a: &mut App) -> bool {
+/// The texts of the choice dialog, drawn after its sizing pass.
+fn drawn(a: &mut App) -> Vec<String> {
     let c = egui::Context::default();
-    let mut shown = false;
+    let mut texts = vec![];
     for _ in 0..2 {
         let out = crate::egui_frame::headless(c.run_pass(Default::default(), |ctx| show(a, ctx)));
-        shown = out.shapes.iter().any(|s| {
-            matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "楽器を選んでください")
-        });
+        texts = out
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(text) => Some(text.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
     }
-    shown
+    texts
+}
+fn shows_heading(a: &mut App) -> bool {
+    let heading = cat_smf_editor::i18n::t("song_choose_instrument");
+    drawn(a).iter().any(|text| text == heading)
 }
 #[test]
 fn instrument_choice_has_title_and_container_choice_does_not() {
@@ -115,6 +125,27 @@ fn instrument_choice_has_title_and_container_choice_does_not() {
     let mut a = containers();
     open(&mut a).unwrap();
     assert!(!shows_heading(&mut a));
+}
+#[test]
+fn both_choice_dialogs_are_english() {
+    use cat_smf_editor::i18n::{contains_japanese, t};
+    for mut a in [app(), containers()] {
+        open(&mut a).unwrap();
+        let texts = drawn(&mut a);
+        assert!(!texts.is_empty());
+        let japanese: Vec<_> = texts
+            .iter()
+            .filter(|text| contains_japanese(text))
+            .collect();
+        assert!(japanese.is_empty(), "{japanese:?}");
+    }
+    let rows = choices(&containers()).unwrap();
+    for (choice, key) in [
+        (Choice::New(true), "song_new_drums"),
+        (Choice::Kit, "song_new_kit"),
+    ] {
+        assert!(rows.contains(&(choice, t(key).to_owned())), "{rows:?}");
+    }
 }
 #[test]
 fn first_drum_pattern_keeps_song_visible_while_the_grid_owns_keys() {

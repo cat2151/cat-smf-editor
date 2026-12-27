@@ -1,3 +1,4 @@
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Color32};
 
 const EDIT: Color32 = Color32::from_rgb(0xe6, 0xdb, 0x74);
@@ -16,9 +17,9 @@ pub(super) fn recording(ui: &mut egui::Ui) {
                 (
                     PLAY,
                     &[
-                        ("Space", "録音開始"),
-                        ("Shift+Space", "録音停止"),
-                        ("↑ ↓", "音域"),
+                        ("Space", t("help_start_recording")),
+                        ("Shift+Space", t("help_stop_recording")),
+                        ("↑ ↓", t("help_range_octave")),
                         ("Ctrl+E", "Phrase loop"),
                         ("Ctrl+Enter", "to song"),
                     ],
@@ -28,7 +29,7 @@ pub(super) fn recording(ui: &mut egui::Ui) {
                     &[
                         ("← → / Ctrl+P", "Container"),
                         ("Ctrl+Shift+N", "New container"),
-                        ("Ctrl+T", "音色選択"),
+                        ("Ctrl+T", t("help_select_instrument")),
                         ("Ctrl+X", "Effects"),
                         ("Ctrl+V", "Velocity"),
                         ("Ctrl+W", "Modulation"),
@@ -37,28 +38,28 @@ pub(super) fn recording(ui: &mut egui::Ui) {
                 (
                     EDIT,
                     &[
-                        ("Ctrl+,", "設定"),
+                        ("Ctrl+,", t("help_settings")),
                         ("Ctrl+.", "Piano"),
                         ("Ctrl+J", "Capture"),
-                        ("Esc", "pattern確定"),
-                        ("Shift+Esc", "録音破棄"),
+                        ("Esc", t("help_commit_pattern")),
+                        ("Shift+Esc", t("help_discard_recording")),
                     ],
                 ),
             ],
         );
     });
-    ui.heading("設定");
+    ui.heading(t("help_settings"));
     egui::Grid::new("recording-settings-help").show(ui, |ui| {
         super::key_groups(
             ui,
             &[
-                (MOVE, &[("↑ ↓", "項目選択")]),
+                (MOVE, &[("↑ ↓", t("help_select_item"))]),
                 (
                     EDIT,
                     &[
-                        ("← →", "値変更"),
-                        ("Shift+← →", "大きく変更"),
-                        ("Esc", "閉じる"),
+                        ("← →", t("help_change_value")),
+                        ("Shift+← →", t("help_change_value_coarse")),
+                        ("Esc", t("help_close")),
                     ],
                 ),
             ],
@@ -69,14 +70,14 @@ pub(super) fn recording(ui: &mut egui::Ui) {
         super::key_groups(
             ui,
             &[
-                (MOVE, &[("↑ ↓", "phrase選択")]),
-                (PLAY, &[("Space", "試聴")]),
+                (MOVE, &[("↑ ↓", t("help_select_phrase"))]),
+                (PLAY, &[("Space", t("help_audition"))]),
                 (
                     EDIT,
                     &[
-                        ("Enter", "pattern化"),
-                        ("Ctrl+Shift+Delete", "履歴を全削除"),
-                        ("Esc", "閉じる"),
+                        ("Enter", t("help_make_pattern")),
+                        ("Ctrl+Shift+Delete", t("help_clear_history")),
+                        ("Esc", t("help_close")),
                     ],
                 ),
             ],
@@ -93,21 +94,24 @@ pub(super) fn mml(ui: &mut egui::Ui) {
                 (
                     EDIT,
                     &[
-                        ("Ctrl+A", "全選択"),
-                        ("Ctrl+X / Ctrl+C / Ctrl+V", "切り取り / コピー / 貼り付け"),
-                        ("Ctrl+Z", "入力を元に戻す"),
-                        ("Backspace / Delete", "前 / 後の文字削除"),
+                        ("Ctrl+A", t("help_select_all")),
+                        ("Ctrl+X / Ctrl+C / Ctrl+V", t("help_cut_copy_paste")),
+                        ("Ctrl+Z", t("help_undo_input")),
+                        (
+                            "Backspace / Delete",
+                            t("help_delete_previous_next_character"),
+                        ),
                     ],
                 ),
                 (
                     MOVE,
                     &[
-                        ("← → / ↑ ↓", "文字 / 行移動・試聴"),
-                        ("Home / End", "行頭 / 行末"),
-                        ("Shift+← → ↑ ↓", "文字選択"),
+                        ("← → / ↑ ↓", t("help_move_character_line_audition")),
+                        ("Home / End", t("help_line_start_end")),
+                        ("Shift+← → ↑ ↓", t("help_select_characters")),
                     ],
                 ),
-                (PLAY, &[("Shift+Space", "演奏停止")]),
+                (PLAY, &[("Shift+Space", t("help_stop_playback"))]),
             ],
         );
     });
@@ -119,16 +123,16 @@ fn candidates(ui: &mut egui::Ui) {
         &[(
             MOVE,
             &[
-                ("↑ ↓", "候補選択"),
-                ("PageUp / PageDown", "10候補移動"),
-                ("Ctrl+Home / Ctrl+End", "候補先頭 / 末尾"),
+                ("↑ ↓", t("help_select_candidate")),
+                ("PageUp / PageDown", t("help_move_ten_candidates")),
+                ("Ctrl+Home / Ctrl+End", t("help_first_last_candidate")),
             ],
         )],
     );
 }
 
 pub(super) fn palette(ui: &mut egui::Ui) {
-    ui.heading("コマンドパレット");
+    ui.heading(t("help_command_palette"));
     egui::Grid::new("command-palette-help").show(ui, |ui| {
         candidates(ui);
         ui.end_row();
@@ -136,7 +140,11 @@ pub(super) fn palette(ui: &mut egui::Ui) {
             ui,
             &[(
                 EDIT,
-                &[("F1", "コマンド説明"), ("Enter", "実行"), ("Esc", "取消")],
+                &[
+                    ("F1", t("help_command_description")),
+                    ("Enter", t("help_run")),
+                    ("Esc", t("help_cancel")),
+                ],
             )],
         );
     });
@@ -147,7 +155,7 @@ pub(super) fn singer(ui: &mut egui::Ui) {
     egui::Grid::new("singer-help").show(ui, |ui| {
         candidates(ui);
         ui.end_row();
-        super::key_groups(ui, &[(EDIT, &[("Enter", "確定")])]);
+        super::key_groups(ui, &[(EDIT, &[("Enter", t("help_confirm"))])]);
     });
 }
 
@@ -157,21 +165,21 @@ pub(super) fn mixer(ui: &mut egui::Ui) {
         super::key_groups(
             ui,
             &[
-                (MOVE, &[("h l", "Track / Master選択")]),
+                (MOVE, &[("h l", t("help_select_track_or_master"))]),
                 (
                     SOUND,
                     &[
-                        ("j k", "Track音量 −3 / +3 dB"),
-                        ("Enter", "エフェクト"),
+                        ("j k", t("help_track_volume")),
+                        ("Enter", t("help_effects")),
                         ("f", "Spectrum / Lissajous"),
                     ],
                 ),
-                (PLAY, &[("Shift+Space", "演奏停止")]),
+                (PLAY, &[("Shift+Space", t("help_stop_playback"))]),
                 (
                     EDIT,
                     &[
-                        ("Ctrl+Z", "元に戻す"),
-                        ("m", "閉じる"),
+                        ("Ctrl+Z", t("help_undo")),
+                        ("m", t("help_close")),
                         ("Esc", "Event list"),
                     ],
                 ),
@@ -181,7 +189,7 @@ pub(super) fn mixer(ui: &mut egui::Ui) {
 }
 
 pub(super) fn recent(ui: &mut egui::Ui) {
-    ui.heading("最近開いたファイル");
+    ui.heading(t("help_recent_files"));
     egui::Grid::new("recent-help").show(ui, |ui| {
         super::key_groups(
             ui,
@@ -189,19 +197,39 @@ pub(super) fn recent(ui: &mut egui::Ui) {
                 (
                     MOVE,
                     &[
-                        ("j k", "ファイル選択・試聴"),
-                        ("PageUp / PageDown", "10ファイル移動"),
+                        ("j k", t("help_select_file_audition")),
+                        ("PageUp / PageDown", t("help_move_ten_files")),
                     ],
                 ),
-                (EDIT, &[("Enter", "開く"), ("Esc", "取消")]),
-                (PLAY, &[("Shift+Space", "プレビュー停止")]),
+                (
+                    EDIT,
+                    &[("Enter", t("help_open")), ("Esc", t("help_cancel"))],
+                ),
+                (PLAY, &[("Shift+Space", t("help_stop_preview"))]),
+            ],
+        );
+    });
+}
+
+/// F2 and P are left out: the list's buttons already show them.
+pub(super) fn layout_history(ui: &mut egui::Ui, title: &str) {
+    ui.heading(title);
+    egui::Grid::new("layout-history-help").show(ui, |ui| {
+        super::key_groups(
+            ui,
+            &[
+                (MOVE, &[("↑ ↓", t("help_select_layout_preview"))]),
+                (
+                    EDIT,
+                    &[("Enter", t("help_confirm")), ("Esc", t("help_cancel"))],
+                ),
             ],
         );
     });
 }
 
 pub(super) fn selection(ui: &mut egui::Ui) {
-    ui.heading("範囲選択");
+    ui.heading(t("help_range_selection"));
     egui::Grid::new("selection-help").show(ui, |ui| {
         super::key_groups(
             ui,
@@ -209,13 +237,19 @@ pub(super) fn selection(ui: &mut egui::Ui) {
                 (
                     MOVE,
                     &[
-                        ("j k / PageDown PageUp", "行 / 10行"),
-                        ("l h / J K", "小節 / 拍"),
-                        ("Home / End", "Track先頭 / 末尾"),
+                        ("j k / PageDown PageUp", t("help_row_or_ten_rows")),
+                        ("l h / J K", t("help_measure_or_beat")),
+                        ("Home / End", t("help_track_start_end_capital")),
                     ],
                 ),
-                (EDIT, &[("s", "範囲menu"), ("Esc", "戻る・取消")]),
-                (PLAY, &[("Shift+Space", "演奏停止")]),
+                (
+                    EDIT,
+                    &[
+                        ("s", t("help_range_menu")),
+                        ("Esc", t("help_back_or_cancel")),
+                    ],
+                ),
+                (PLAY, &[("Shift+Space", t("help_stop_playback"))]),
             ],
         );
     });

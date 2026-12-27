@@ -148,7 +148,11 @@ fn help_switches_between_preparing_and_playing_keys() {
     // The settings window shows the item shortcuts beside the items; Enter is the Capture window's.
     assert!(!playing.iter().any(|t| t == "Tab"));
     assert_eq!(playing.iter().filter(|t| *t == "Enter").count(), 1);
-    assert!(playing.iter().any(|t| t == "pattern化"));
+    assert!(
+        playing
+            .iter()
+            .any(|t| t == cat_smf_editor::i18n::t("help_make_pattern"))
+    );
 }
 
 #[test]
@@ -170,15 +174,10 @@ fn space_waits_for_the_audio_threads_first_click_before_fixing_the_loop_origin()
     // No audio block has run yet, so the press before the first click is not recorded.
     tap(&mut a, &ctx, Key::Z, Some(Key::Z));
     assert!(!recorder(&a).started());
-    let before = session(&a).clock.elapsed();
     crate::view::recording::render_click(&mut a);
-    let after = session(&a).clock.elapsed();
     let measure = Duration::from_micros(u64::from(recorder(&a).settings().tempo) * 4);
     let origin = recorder(&a).origin().unwrap();
-    assert!(
-        before + measure <= origin + Duration::from_millis(1) && origin <= after + measure,
-        "{before:?} {origin:?} {after:?}"
-    );
+    assert_eq!(origin, session(&a).elapsed() + measure);
     assert!(!recorder(&a).recorded());
     // A second Space neither restarts the click nor moves the origin.
     frame(

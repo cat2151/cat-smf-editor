@@ -140,7 +140,7 @@ fn voicevox_connect_reports_an_executable_that_exits_without_answering() {
     let Err(Failure::Failed(error)) = connect(50122, Some(&shell), Duration::from_secs(30)) else {
         panic!("cmd.exe must not count as an engine");
     };
-    assert!(error.contains("応答する前に終了しました"), "{error}");
+    assert!(error.contains("exited before responding"), "{error}");
 }
 
 #[test]

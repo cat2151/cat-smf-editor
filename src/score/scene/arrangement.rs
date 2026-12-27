@@ -32,51 +32,53 @@ pub fn length(c: &Collection, part: PatternOrScene) -> Result<u64, String> {
             .pattern_lengths
             .get(&id)
             .copied()
-            .ok_or(message::MISSING_PATTERN.into()),
+            .ok_or(message::missing_pattern().into()),
         PatternOrScene::Scene(id) => c
             .scenes
             .iter()
             .find(|s| s.id == id)
             .map(|s| s.meters.len() as u64)
-            .ok_or(message::MISSING_SCENE.into()),
+            .ok_or(message::missing_scene().into()),
     }
 }
 pub fn validate(m: &Music, catalog: &Catalog, c: &Collection) -> Result<(), String> {
     let mut ids = BTreeSet::new();
     for l in &c.lanes {
         if l.id == 0 || l.name.trim().is_empty() || !ids.insert(l.id) {
-            return Err("配置のlaneが不正です".into());
+            return Err(crate::i18n::t("invalid_placement_lane").into());
         }
     }
     let mut song_lanes = BTreeSet::new();
     for lane in &c.song_lanes {
         if !ids.contains(lane) || !song_lanes.insert(*lane) {
-            return Err("Songのlaneが不正です".into());
+            return Err(crate::i18n::t("invalid_song_lane").into());
         }
     }
     if c.song.is_empty() {
         return Ok(());
     }
     let time = MusicalTime::new(m);
-    let map = time.map(0).ok_or("配置にはPPQNの時間単位が必要です")?;
+    let map = time
+        .map(0)
+        .ok_or(crate::i18n::t("placement_requires_ppqn"))?;
     let mut occupied = vec![];
     for p in &c.song {
         if !song_lanes.contains(&p.lane) || p.measure == 0 {
-            return Err("配置のlaneか小節が見つかりません".into());
+            return Err(crate::i18n::t("placement_lane_or_measure_missing").into());
         }
         let end = p
             .measure
             .checked_add(length(c, p.part)?)
-            .ok_or("配置が上限を超えました")?;
+            .ok_or(crate::i18n::t("placement_overflow"))?;
         if occupied
             .iter()
             .any(|&(lane, start, stop)| lane == p.lane && p.measure < stop && end > start)
         {
-            return Err("同じlaneで配置が重なっています".into());
+            return Err(crate::i18n::t("placements_overlap").into());
         }
         occupied.push((p.lane, p.measure, end));
         if same_measure::bounds(map, u128::from(end) - 1)?.1 > c.song_length {
-            return Err("配置が宣言したSongの長さを超えています".into());
+            return Err(crate::i18n::t("placement_exceeds_song").into());
         }
         match p.part {
             PatternOrScene::Pattern(id) => check_pattern(m, catalog, id, p.measure)?,
@@ -85,13 +87,13 @@ pub fn validate(m: &Music, catalog: &Catalog, c: &Collection) -> Result<(), Stri
                     .scenes
                     .iter()
                     .find(|s| s.id == id)
-                    .ok_or(message::MISSING_SCENE)?;
+                    .ok_or(message::missing_scene())?;
                 for (i, meter) in s.meters.iter().enumerate() {
                     let r = same_measure::bounds(map, u128::from(p.measure) + i as u128)?;
                     if r.1 - r.0 != meter.ticks
                         || map.signature(r.0) != (meter.numerator, meter.exponent)
                     {
-                        return Err("sceneとsongの小節の長さが違います".into());
+                        return Err(crate::i18n::t("scene_song_measure_length_differs").into());
                     }
                 }
             }
@@ -100,16 +102,19 @@ pub fn validate(m: &Music, catalog: &Catalog, c: &Collection) -> Result<(), Stri
     Ok(())
 }
 fn check_pattern(m: &Music, c: &Catalog, id: u64, measure: u64) -> Result<(), String> {
-    let p = c.patterns.get(&id).ok_or("配置のpatternが見つかりません")?;
+    let p = c
+        .patterns
+        .get(&id)
+        .ok_or(crate::i18n::t("placement_pattern_missing"))?;
     if p.kind == crate::score::pattern::Kind::Loop {
-        return Err(message::LOOP_IS_NOT_PLACED.into());
+        return Err(message::loop_is_not_placed().into());
     }
     let time = MusicalTime::new(m);
-    let map = time.map(0).ok_or(message::MISSING_SONG_METER)?;
+    let map = time.map(0).ok_or(message::missing_song_meter())?;
     for (i, meter) in p.meters.iter().enumerate() {
         let r = same_measure::bounds(map, u128::from(measure) + i as u128)?;
         if r.1 - r.0 != meter.ticks || map.signature(r.0) != (meter.numerator, meter.exponent) {
-            return Err("patternとSongの拍子が違います".into());
+            return Err(crate::i18n::t("pattern_song_meter_differs").into());
         }
     }
     Ok(())
@@ -133,7 +138,7 @@ pub(crate) fn commit(m: &mut Music, c: &Collection) -> Result<(), String> {
     let mut next = m.clone();
     let mut c = c.clone();
     let time = MusicalTime::new(m);
-    c.song_length = song_end(time.map(0).ok_or(message::MISSING_SONG_METER)?, &c)?;
+    c.song_length = song_end(time.map(0).ok_or(message::missing_song_meter())?, &c)?;
     write(&mut next, &c)?;
     Catalog::read(&next)?;
     *m = next;
@@ -155,7 +160,7 @@ pub fn add_lane(m: &mut Music, scene: Option<u64>) -> Result<u64, String> {
         c.scenes
             .iter_mut()
             .find(|s| s.id == scene)
-            .ok_or(message::MISSING_SCENE)?
+            .ok_or(message::missing_scene())?
             .lanes
             .push(id);
     } else {
@@ -166,11 +171,11 @@ pub fn add_lane(m: &mut Music, scene: Option<u64>) -> Result<u64, String> {
 }
 pub fn create_scene(m: &mut Music, name: &str, measures: u64, lanes: usize) -> Result<u64, String> {
     if name.trim().is_empty() || measures == 0 || lanes == 0 || measures > 100_000 || lanes > 1024 {
-        return Err("名前と、正の長さとlane数を入力してください".into());
+        return Err(crate::i18n::t("enter_name_length_lanes").into());
     }
     let mut c = read(m)?;
     let time = MusicalTime::new(m);
-    let map = time.map(0).ok_or("拍子が見つかりません")?;
+    let map = time.map(0).ok_or(crate::i18n::t("meter_missing"))?;
     let mut meters = vec![];
     for i in 1..=measures {
         let r = same_measure::bounds(map, i.into())?;
@@ -225,9 +230,9 @@ pub fn place(
             .scenes
             .iter_mut()
             .find(|s| s.id == id)
-            .ok_or(message::MISSING_SCENE)?;
+            .ok_or(message::missing_scene())?;
         if measure == 0 || !s.lanes.contains(&lane) {
-            return Err("sceneのcellが見つかりません".into());
+            return Err(crate::i18n::t("scene_cell_missing").into());
         }
         s.range(measure.into())?;
         let placement_id = s
@@ -239,7 +244,7 @@ pub fn place(
             .retain(|cell| cell.lane != lane || cell.measure != measure - 1);
         if let Some(part) = part {
             let PatternOrScene::Pattern(pattern) = part else {
-                return Err("sceneに入れられるのはpatternだけです".into());
+                return Err(crate::i18n::t("scene_accepts_only_patterns").into());
             };
             s.cells.push(Cell {
                 id: placement_id,
@@ -275,9 +280,9 @@ pub fn move_part(
     to: (u64, u64),
 ) -> Result<(), String> {
     let c = read(m)?;
-    let part = cell(&c, scene, from.0, from.1).ok_or("移動元のcellが空です")?;
+    let part = cell(&c, scene, from.0, from.1).ok_or(crate::i18n::t("source_cell_empty"))?;
     if cell(&c, scene, to.0, to.1).is_some() {
-        return Err("移動先は使用中です".into());
+        return Err(crate::i18n::t("destination_in_use").into());
     }
     let mut c = c;
     if let Some(id) = scene {
@@ -285,27 +290,27 @@ pub fn move_part(
             .scenes
             .iter_mut()
             .find(|s| s.id == id)
-            .ok_or(message::MISSING_SCENE)?;
+            .ok_or(message::missing_scene())?;
         if !s.lanes.contains(&to.0) || to.1 == 0 {
-            return Err(message::INVALID_DESTINATION_LANE.into());
+            return Err(message::invalid_destination_lane().into());
         }
         s.range(to.1.into())?;
         let p = s
             .cells
             .iter_mut()
             .find(|p| p.lane == from.0 && p.measure + 1 == from.1)
-            .ok_or(message::MISSING_PLACEMENT)?;
+            .ok_or(message::missing_placement())?;
         p.lane = to.0;
         p.measure = to.1 - 1;
     } else {
         if !c.song_lanes.contains(&to.0) || to.1 == 0 {
-            return Err(message::INVALID_DESTINATION_LANE.into());
+            return Err(message::invalid_destination_lane().into());
         }
         let p = c
             .song
             .iter_mut()
             .find(|p| p.lane == from.0 && p.measure == from.1)
-            .ok_or(message::MISSING_PLACEMENT)?;
+            .ok_or(message::missing_placement())?;
         p.lane = to.0;
         p.measure = to.1;
     }
@@ -316,10 +321,10 @@ pub fn move_part(
 pub fn delete_scene(m: &mut Music, id: u64) -> Result<(), String> {
     let mut c = read(m)?;
     if c.song.iter().any(|p| p.part == PatternOrScene::Scene(id)) {
-        return Err("sceneは使用中です".into());
+        return Err(crate::i18n::t("scene_in_use").into());
     }
     if !c.scenes.iter().any(|s| s.id == id) {
-        return Err(message::MISSING_SCENE.into());
+        return Err(message::missing_scene().into());
     }
     let lanes = c.scenes.iter().find(|s| s.id == id).unwrap().lanes.clone();
     c.lanes.retain(|l| !lanes.contains(&l.id));
@@ -378,12 +383,12 @@ pub fn measure_tick(m: &Music, scene: Option<u64>, measure: u64) -> Result<u64, 
             .scenes
             .iter()
             .find(|s| s.id == id)
-            .ok_or(message::MISSING_SCENE)?;
+            .ok_or(message::missing_scene())?;
         return Ok(s.range(measure.into())?.0);
     }
     let time = MusicalTime::new(m);
     Ok(same_measure::bounds(
-        time.map(0).ok_or(message::MISSING_SONG_METER)?,
+        time.map(0).ok_or(message::missing_song_meter())?,
         measure.into(),
     )?
     .0)
@@ -392,24 +397,24 @@ pub fn measure_tick(m: &Music, scene: Option<u64>, measure: u64) -> Result<u64, 
 /// the placement would conflict with what is already performed.
 pub fn toggle(m: &mut Music, scene: Option<u64>, lane: u64, measure: u64) -> Result<(), String> {
     let mut c = read(m)?;
-    let (_, start) = covering(&c, scene, lane, measure).ok_or("空のcellです")?;
+    let (_, start) = covering(&c, scene, lane, measure).ok_or(crate::i18n::t("empty_cell"))?;
     let disabled = if let Some(id) = scene {
         &mut c
             .scenes
             .iter_mut()
             .find(|s| s.id == id)
-            .ok_or(message::MISSING_SCENE)?
+            .ok_or(message::missing_scene())?
             .cells
             .iter_mut()
             .find(|p| p.lane == lane && p.measure + 1 == start)
-            .ok_or(message::MISSING_PLACEMENT)?
+            .ok_or(message::missing_placement())?
             .disabled
     } else {
         &mut c
             .song
             .iter_mut()
             .find(|p| p.lane == lane && p.measure == start)
-            .ok_or(message::MISSING_PLACEMENT)?
+            .ok_or(message::missing_placement())?
             .disabled
     };
     *disabled ^= true;

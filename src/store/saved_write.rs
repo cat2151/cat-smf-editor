@@ -37,9 +37,9 @@ fn replace_after(
         file.sync_all()?;
         drop(file);
         if std::fs::read(path)? != expected {
-            return Err(io::Error::other(
-                "MIDIファイルが読み込んだ後に変わったので、上書きしません",
-            ));
+            return Err(io::Error::other(cat_smf_editor::i18n::t(
+                "midi_changed_after_loading",
+            )));
         }
         before_replace()?;
         std::fs::rename(&temp, path)

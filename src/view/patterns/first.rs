@@ -21,7 +21,7 @@ pub(super) struct Pending {
 /// A new container is offered only once every container of that kind holds notes,
 /// so an unused one is reused instead of piling up tracks and instances.
 pub(super) fn choices(a: &App) -> Result<Vec<(Choice, String)>, String> {
-    let l = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let l = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let m = &l.music;
     let c = cat_smf_editor::score::pattern::Catalog::read(m)?;
     if c.sources.is_empty() {
@@ -58,12 +58,15 @@ pub(super) fn choices(a: &App) -> Result<Vec<(Choice, String)>, String> {
             )
         })
         .collect();
-    for (kind, name) in [(false, "新規: Surge XT / Init Saw"), (true, "新規: Drums")] {
+    for (kind, name) in [
+        (false, cat_smf_editor::i18n::t("song_new_surge")),
+        (true, cat_smf_editor::i18n::t("song_new_drums")),
+    ] {
         if !empty(kind) {
             out.push((Choice::New(kind), name.into()));
         }
     }
-    out.push((Choice::Kit, "新規: Drum kit".into()));
+    out.push((Choice::Kit, cat_smf_editor::i18n::t("song_new_kit").into()));
     Ok(out)
 }
 pub(super) fn open(a: &mut App) -> Result<(), String> {
@@ -155,7 +158,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
     crate::view::presentation::modal(ctx, egui::Id::unique("first-pattern")).show(ctx, |ui| {
         if let Some(p) = &mut a.patterns.first {
             if p.initial {
-                ui.heading("楽器を選んでください");
+                ui.heading(cat_smf_editor::i18n::t("song_choose_instrument"));
             }
             for (i, (_, name)) in p.choices.iter().enumerate() {
                 if ui.selectable_label(p.selected == i, name).clicked() {

@@ -78,11 +78,11 @@ pub(super) fn trash(ui: &mut egui::Ui, p: Pane) -> Option<Discard> {
     #[cfg(test)]
     ui.ctx()
         .data_mut(|d| d.insert_temp(egui::Id::unique((p.title(), "trash")), r.rect));
-    let r = r.on_hover_text(if p == Pane::Song {
-        "配置解除 / 候補pattern削除 (Shift+Delete)"
+    let r = r.on_hover_text(cat_smf_editor::i18n::t(if p == Pane::Song {
+        "song_unplace_or_delete_tooltip"
     } else {
-        "配置解除 (Delete)"
-    });
+        "song_unplace_tooltip"
+    }));
     // A mismatched release consumes the payload too; inspect its type first.
     if pattern {
         r.dnd_release_payload::<PatternOrScene>()

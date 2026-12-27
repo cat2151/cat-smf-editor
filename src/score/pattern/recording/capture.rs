@@ -152,19 +152,19 @@ fn events(
     controls: &[(u64, u8)],
 ) -> Result<(Vec<Event>, u64), String> {
     if division == 0 || division & 0x8000 != 0 {
-        return Err(message::RECORDING_REQUIRES_PPQN_TIMING.into());
+        return Err(message::recording_requires_ppqn_timing().into());
     }
     if tempo == 0 {
-        return Err(message::RECORDING_REQUIRES_A_POSITIVE_TEMPO.into());
+        return Err(message::recording_requires_a_positive_tempo().into());
     }
     if phrase.notes.is_empty() {
-        return Err(message::RECORDING_IS_EMPTY.into());
+        return Err(message::recording_is_empty().into());
     }
     let per_quarter = u128::from(tempo);
     let division = u128::from(division);
     let tick = |ms: u64| {
         u64::try_from((u128::from(ms) * 1000 * division + per_quarter / 2) / per_quarter)
-            .map_err(|_| message::RECORDING_TIME_OVERFLOW.to_owned())
+            .map_err(|_| message::recording_time_overflow().to_owned())
     };
     let mut released = [0u64; 128];
     let mut events = vec![];
@@ -214,7 +214,7 @@ pub fn append(
         .max()
         .unwrap_or(0)
         .checked_add(1)
-        .ok_or(message::STORAGE_OVERFLOW)?;
+        .ok_or(message::storage_overflow())?;
     let (notes, end) = events(music.division, tempo, phrase, controls)?;
     let source = self::source(music, source)?;
     if notes.iter().any(|e| e.status == 0xb0) {
@@ -245,7 +245,7 @@ pub fn append(
     };
     let count = end.div_ceil(measure).max(1);
     if meters.len() as u64 + count > 100_000 {
-        return Err(message::RECORDING_EXCEEDS_THE_PATTERN_MEASURE_LIMIT.into());
+        return Err(message::recording_exceeds_the_pattern_measure_limit().into());
     }
     meters.extend(std::iter::repeat_n(bar, count as usize));
     let mut events = vec![Event {
@@ -371,7 +371,7 @@ pub fn take(music: &mut Music, phrase: &Captured) -> Result<u64, String> {
         .patterns
         .get(&phrase.pattern)
         .filter(|p| p.kind == Kind::Capture)
-        .ok_or("phraseのCapture patternが無くなりました")?;
+        .ok_or(crate::i18n::t("capture_pattern_gone"))?;
     let (start, end) = (p.tick + phrase.range.0, p.tick + phrase.range.1);
     let events = body::extract(&music.tracks[p.track].events, (start, end))?
         .into_iter()

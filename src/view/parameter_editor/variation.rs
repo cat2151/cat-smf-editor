@@ -1,5 +1,6 @@
 //! Variation-specific endpoints, using the common scalar curve canvas and commands.
 use super::*;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use cat_smf_editor::score::macro_curve;
 
@@ -38,12 +39,12 @@ fn open_with_playback(app: &mut App, layer: u64, play: bool) {
 }
 
 pub(super) fn current(app: &App, layer: u64) -> Result<Curve, String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let track = loaded
         .music
         .tracks
         .get(app.track)
-        .ok_or("macroの持ち主が見つかりません")?;
+        .ok_or(t("parameter_macro_owner_not_found"))?;
     macro_curve::expand(track)?;
     let values = cat_smf_editor::score::macro_values::read(track)?;
     let set = values
@@ -51,11 +52,11 @@ pub(super) fn current(app: &App, layer: u64) -> Result<Curve, String> {
         .iter()
         .find(|v| v.layer == layer)
         .filter(|v| v.snapshots.len() >= 2)
-        .ok_or("先にMacroのvariationを2つ以上作ってください")?;
+        .ok_or(t("parameter_variations_needed"))?;
     let template = &set.snapshots[0][0];
     let key = plugin(&loaded.patches[app.track], layer)?;
     if template.target.plugin_format != key.format || template.target.plugin_id != key.id {
-        return Err("macro variationのinstrumentが変わりました".into());
+        return Err(t("parameter_variation_instrument_changed").into());
     }
     let mut c = macro_curve::read(track)?
         .into_iter()
@@ -125,8 +126,8 @@ pub(super) fn overlay(app: &mut App, ctx: &egui::Context, maximum: f64) {
             });
         input.reveal = false;
         ui.horizontal(|ui| {
-            confirm |= ui.button("Apply  Enter").clicked();
-            cancel |= ui.button("Cancel  Esc").clicked();
+            confirm |= ui.button(t("parameter_apply_enter")).clicked();
+            cancel |= ui.button(t("parameter_cancel_esc")).clicked();
         });
     });
     if !open || cancel {

@@ -228,19 +228,28 @@ fn show_split(app: &mut App, ctx: &egui::Context) {
     .open(&mut open)
     .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
     .show(ctx, |ui| {
-        if ui.button("w: Off").clicked() {
+        if ui.button(cat_smf_editor::i18n::t("split_w_off")).clicked() {
             split_off(app);
         }
-        if ui.button("l: Right").clicked() {
+        if ui
+            .button(cat_smf_editor::i18n::t("split_l_right"))
+            .clicked()
+        {
             focus(app, 1);
         }
-        if ui.button("h: Left").clicked() {
+        if ui.button(cat_smf_editor::i18n::t("split_h_left")).clicked() {
             focus(app, 0);
         }
-        if ui.button("j: Next track").clicked() {
+        if ui
+            .button(cat_smf_editor::i18n::t("split_j_next_track"))
+            .clicked()
+        {
             step_column(app, true);
         }
-        if ui.button("k: Previous track").clicked() {
+        if ui
+            .button(cat_smf_editor::i18n::t("split_k_previous_track"))
+            .clicked()
+        {
             step_column(app, false);
         }
     });
@@ -280,22 +289,37 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     .open(&mut open)
     .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
     .show(ctx, |ui| {
-        ui.label("Esc: cancel · destination keeps the time before g");
+        ui.label(cat_smf_editor::i18n::t("split_go_cancel"));
         if !app.track_view.track_list {
-            if ui.button("t: Go track list").clicked() {
+            if ui
+                .button(cat_smf_editor::i18n::t("split_t_go_track_list"))
+                .clicked()
+            {
                 app.track_view.track_list = true;
             }
-            if ui.button("h: Track start").clicked() {
+            if ui
+                .button(cat_smf_editor::i18n::t("split_h_track_start"))
+                .clicked()
+            {
                 go_edge(app, false);
             }
-            if ui.button("e: Track end").clicked() {
+            if ui
+                .button(cat_smf_editor::i18n::t("split_e_track_end"))
+                .clicked()
+            {
                 go_edge(app, true);
             }
         } else if let Some(loaded) = &app.loaded {
-            if ui.button("n: Next track").clicked() {
+            if ui
+                .button(cat_smf_editor::i18n::t("split_n_next_track"))
+                .clicked()
+            {
                 step = Some(true);
             }
-            if ui.button("p: Previous track").clicked() {
+            if ui
+                .button(cat_smf_editor::i18n::t("split_p_previous_track"))
+                .clicked()
+            {
                 step = Some(false);
             }
             egui::ScrollArea::vertical()
@@ -309,7 +333,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                         }
                     }
                 });
-            ui.label("1–9, a–z, Shift+a–z: go to that track · click for any track");
+            ui.label(cat_smf_editor::i18n::t("split_go_track_keys"));
         }
     });
     if let Some(track) = target {

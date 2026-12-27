@@ -41,7 +41,7 @@ fn auto_save_activation_saves_then_timer_preserves_exact_backups() {
         ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui)),
     );
     assert!(output.viewport_output.values().any(|v| v.commands.iter().any(|c| {
-        matches!(c, egui::ViewportCommand::Title(t) if t.contains("first.mid(更新)(1分後にauto save)"))
+        matches!(c, egui::ViewportCommand::Title(t) if t.contains(&format!("first.mid{}{}", cat_smf_editor::i18n::t("title_modified"), cat_smf_editor::i18n::t("title_auto_save_soon"))))
     })));
     frame(&mut f.app, &ctx, deadline);
     assert!(!f.app.saved.dirty());
@@ -225,7 +225,9 @@ fn auto_save_menu_click_and_keyboard_share_file_setting_and_do_not_leak_keys() {
         .shapes
         .iter()
         .find_map(|s| match &s.shape {
-            egui::epaint::Shape::Text(t) if t.galley.text() == "s: このファイルのAuto save" => {
+            egui::epaint::Shape::Text(t)
+                if t.galley.text() == cat_smf_editor::i18n::t("settings_auto_save") =>
+            {
                 Some(t.pos + egui::vec2(4.0, 5.0))
             }
             _ => None,

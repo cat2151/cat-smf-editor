@@ -1,3 +1,4 @@
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Color32};
 
 pub(super) fn rows(ui: &mut egui::Ui) {
@@ -7,46 +8,52 @@ pub(super) fn rows(ui: &mut egui::Ui) {
             (
                 Color32::from_rgb(0xe6, 0xdb, 0x74),
                 &[
-                    ("Ctrl+,", "設定menu"),
-                    ("Ctrl+Z", "元に戻す"),
+                    ("Ctrl+,", t("help_settings_menu")),
+                    ("Ctrl+Z", t("help_undo")),
                     ("V", "Notes / Raw"),
-                    ("i", "MML・コード進行"),
+                    ("i", t("help_mml_chords")),
                     ("c", "Chord timing"),
-                    ("ノート左端 / 中央 / 右端: ドラッグ", "開始 / 位置 / 長さ"),
+                    (t("help_note_edges_drag"), t("help_start_position_length")),
                 ],
             ),
             (
                 Color32::from_rgb(0xa6, 0xe2, 0x2e),
                 &[
-                    ("音符表示: 左クリック", "試聴 / 演奏位置"),
-                    ("p / Space", "再生menu / 前回の再生"),
-                    ("Shift+Space", "演奏停止"),
-                    ("F", "再生位置への追従"),
+                    (t("help_notes_left_click"), t("help_audition_or_position")),
+                    ("p / Space", t("help_play_menu_or_replay")),
+                    ("Shift+Space", t("help_stop_playback")),
+                    ("F", t("help_follow_position")),
                 ],
             ),
             (
                 Color32::from_rgb(0xae, 0x81, 0xff),
                 &[
-                    ("A-B repeat: 左ドラッグ", "範囲指定"),
-                    ("A-B repeat: 右クリック / ドラッグ", "端の移動"),
-                    ("A-B repeat: 左クリック", "解除"),
+                    (t("help_ab_left_drag"), t("help_set_range")),
+                    (t("help_ab_right_click_drag"), t("help_move_edge")),
+                    (t("help_ab_left_click"), t("help_clear")),
                 ],
             ),
             (
                 Color32::from_rgb(0x66, 0xd9, 0xef),
                 &[
-                    ("空白: 左ドラッグ", "時間範囲の拡大"),
-                    ("音符表示: 右クリック / ドラッグ", "時間範囲の端"),
-                    ("minimap: 左クリック / ドラッグ", "位置 / 表示枠"),
-                    ("上zoom: 左 / 右クリック", "時間の拡大 / 縮小"),
-                    ("左zoom: 左 / 右クリック", "音高の拡大 / 縮小"),
-                    ("zoomバー: 左ドラッグ", "範囲拡大"),
-                    ("ホイール", "時間移動"),
-                    ("Ctrl+→ ←", "次 / 前のトラック"),
-                    ("F2", "トラック名変更"),
+                    (t("help_blank_left_drag"), t("help_zoom_into_time_range")),
+                    (t("help_notes_right_click_drag"), t("help_time_range_edge")),
+                    (
+                        t("help_minimap_left_click_drag"),
+                        t("help_position_or_viewport"),
+                    ),
+                    (t("help_top_zoom_click"), t("help_zoom_time_in_out")),
+                    (t("help_left_zoom_click"), t("help_zoom_pitch_in_out")),
+                    (t("help_zoom_bar_left_drag"), t("help_zoom_into_range")),
+                    (t("help_wheel"), t("help_scroll_time")),
+                    ("Ctrl+→ ←", t("help_next_previous_track")),
+                    ("F2", t("help_rename_track")),
                 ],
             ),
-            (Color32::from_gray(190), &[("Ctrl+, → r", "最大化")]),
+            (
+                Color32::from_gray(190),
+                &[("Ctrl+, → r", t("help_maximize"))],
+            ),
         ],
     );
 }

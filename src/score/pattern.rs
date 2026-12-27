@@ -55,7 +55,9 @@ pub fn record(e: &Event) -> Result<Option<Record>, String> {
     if !meta(e) {
         return Ok(None);
     }
-    let invalid = |e: serde_json::Error| format!("pattern metaが不正です: {e}");
+    let invalid = |e: serde_json::Error| {
+        crate::i18n::render("invalid_pattern_meta", &[("error", &e.to_string())])
+    };
     let (r, version, id) = if let Some(json) = e.data.strip_prefix(CONTAINER_PREFIX) {
         let r: ContainerRecord = serde_json::from_slice(json).map_err(invalid)?;
         let (version, id) = (r.version, r.id);
@@ -68,7 +70,7 @@ pub fn record(e: &Event) -> Result<Option<Record>, String> {
         return Ok(None);
     };
     if version != VERSION || id == 0 {
-        return Err("patternのversionか識別子が不正です".into());
+        return Err(crate::i18n::t("invalid_pattern_version_or_id").into());
     }
     Ok(Some(r))
 }
@@ -121,7 +123,7 @@ impl Definition {
             self.tick,
             self.tick
                 .checked_add(self.length()?)
-                .ok_or(message::PATTERN_RANGE_OVERFLOW)?,
+                .ok_or(message::pattern_range_overflow())?,
         ))
     }
     pub fn meter_music(&self, division: u16) -> Result<Music, String> {
@@ -144,7 +146,7 @@ pub fn describe(data: &[u8]) -> String {
             r.id,
             r.meters.len()
         ),
-        _ => crate::message::INVALID.into(),
+        _ => crate::message::invalid().into(),
     }
 }
 impl Kind {

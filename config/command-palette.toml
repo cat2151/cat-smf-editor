@@ -5,1716 +5,1727 @@
 # screen  その画面だけの文言。無い欄は screen の無い項目の値を使う
 # name    機能名。track.entry と recent.entry は実データの名前を出すので、書いても効かない
 # tooltip 説明。改行は \n
-# search  名前と同格の検索語。空白で区切る
+# name・tooltip と [screens] の画面名は { ja = "...", en = "..." } で両方の言語を書く
+# search  名前と同格の検索語。空白で区切る。両方の言語の name も検索に当たる
 
 [screens]
-Main = "Event list"
-Score = "Score"
-EditStyle = "Edit style"
-TrackRename = "Track name"
-Settings = "Settings"
-Program = "Program target"
-Edit = "Edit"
-Go = "Go"
-Tracks = "Tracks"
-Split = "Columns"
-Play = "Play"
-Mixer = "Mixer"
-Layers = "Layers"
-Drums = "Drum sequencer"
-DrumInput = "Drum sequencer"
-DrumCreate = "Drum sequencer"
-LayerInput = "Layers"
-Effects = "Effects"
-Selection = "Selection"
-SelectionMenu = "Selection"
-ChordTiming = "Chord timing"
-Mml = "MML"
-Note = "Note"
-Lyrics = "Lyrics"
-Trill = "Trill"
-Timeline = "Timeline"
-Overview = "Track Overview"
-Help = "Help"
-Recent = "Recent"
-Confirm = "File"
-Backup = "Backup"
-Invalid = "Invalid SMF"
-Missing = "Missing SMF"
-Waiting = "Waiting"
-Browser = "Browser"
-Analysis = "Spectrum"
-Voicevox = "VOICEVOX"
-Singer = "VOICEVOX voice"
-MacroEditor = "Macro edit"
-ParameterPicker = "Automation"
-ParameterInput = "Automation"
-Patterns = "Patterns"
-Scene = "Scene"
-Song = "Pattern / Song"
-ArrangementInput = "Arrangement"
-Recording = "Virtual MIDI keyboard"
+Main = { ja = "Event list", en = "Event list" }
+Score = { ja = "Score", en = "Score" }
+EditStyle = { ja = "Edit style", en = "Edit style" }
+TrackRename = { ja = "Track name", en = "Track name" }
+Settings = { ja = "Settings", en = "Settings" }
+Program = { ja = "Program target", en = "Program target" }
+Edit = { ja = "Edit", en = "Edit" }
+Go = { ja = "Go", en = "Go" }
+Tracks = { ja = "Tracks", en = "Tracks" }
+Split = { ja = "Columns", en = "Columns" }
+Play = { ja = "Play", en = "Play" }
+Mixer = { ja = "Mixer", en = "Mixer" }
+Layers = { ja = "Layers", en = "Layers" }
+Drums = { ja = "Drum sequencer", en = "Drum sequencer" }
+DrumInput = { ja = "Drum sequencer", en = "Drum sequencer" }
+DrumCreate = { ja = "Drum sequencer", en = "Drum sequencer" }
+LayerInput = { ja = "Layers", en = "Layers" }
+Effects = { ja = "Effects", en = "Effects" }
+Selection = { ja = "Selection", en = "Selection" }
+SelectionMenu = { ja = "Selection", en = "Selection" }
+ChordTiming = { ja = "Chord timing", en = "Chord timing" }
+Mml = { ja = "MML", en = "MML" }
+Note = { ja = "Note", en = "Note" }
+Lyrics = { ja = "Lyrics", en = "Lyrics" }
+Trill = { ja = "Trill", en = "Trill" }
+Timeline = { ja = "Timeline", en = "Timeline" }
+Overview = { ja = "Track Overview", en = "Track Overview" }
+Help = { ja = "Help", en = "Help" }
+Recent = { ja = "Recent", en = "Recent" }
+Confirm = { ja = "File", en = "File" }
+Backup = { ja = "Backup", en = "Backup" }
+Invalid = { ja = "Invalid SMF", en = "Invalid SMF" }
+Missing = { ja = "Missing SMF", en = "Missing SMF" }
+Waiting = { ja = "Waiting", en = "Waiting" }
+Browser = { ja = "Browser", en = "Browser" }
+Analysis = { ja = "Spectrum", en = "Spectrum" }
+Voicevox = { ja = "VOICEVOX", en = "VOICEVOX" }
+Singer = { ja = "VOICEVOX voice", en = "VOICEVOX voice" }
+MacroEditor = { ja = "Macro edit", en = "Macro edit" }
+ParameterPicker = { ja = "Automation", en = "Automation" }
+ParameterInput = { ja = "Automation", en = "Automation" }
+Patterns = { ja = "Patterns", en = "Patterns" }
+Scene = { ja = "Scene", en = "Scene" }
+Song = { ja = "Pattern / Song", en = "Pattern / Song" }
+ArrangementInput = { ja = "Arrangement", en = "Arrangement" }
+Recording = { ja = "Virtual MIDI keyboard", en = "Virtual MIDI keyboard" }
 
 [[command]]
 ids = ["file.load-uapmdz"]
-name = "Load uapmdz project"
-tooltip = "repl-plugin-playerのprojects/untitled.uapmdzを読み込み、演奏します。"
+name = { ja = "Load uapmdz project", en = "Load uapmdz project" }
+tooltip = { ja = "repl-plugin-playerのprojects/untitled.uapmdzを読み込み、演奏します。", en = "Loads projects/untitled.uapmdz of repl-plugin-player and plays it." }
 search = "uapmd project load import プロジェクト 読み込み"
 
 [[command]]
 ids = ["file.save-uapmdz"]
-name = "Save to uapmdz project file"
-tooltip = "演奏内容をUAPMD projectとして保存します。"
+name = { ja = "Save to uapmdz project file", en = "Save to uapmdz project file" }
+tooltip = { ja = "演奏内容をUAPMD projectとして保存します。", en = "Saves the performance as a UAPMD project." }
 search = "uapmd project save export プロジェクト 保存"
 
 [[command]]
 ids = ["app.help"]
-name = "ヘルプ"
-tooltip = "操作キーの一覧を開きます。"
+name = { ja = "ヘルプ", en = "Help" }
+tooltip = { ja = "操作キーの一覧を開きます。", en = "Opens the list of keys." }
 search = "help"
 
 [[command]]
 ids = ["app.help"]
 screen = "Scene"
-name = "Help"
+name = { ja = "Help", en = "Help" }
 
 [[command]]
 ids = ["app.help"]
 screen = "Song"
-name = "Help"
+name = { ja = "Help", en = "Help" }
 
 [[command]]
 ids = ["editor.register"]
-name = "外部テキストエディタ登録"
-tooltip = "実行ファイルのフルパスを登録します。Enter: 保存、Esc: キャンセル。空欄で登録解除。"
+name = { ja = "外部テキストエディタ登録", en = "Register external text editor" }
+tooltip = { ja = "実行ファイルのフルパスを登録します。Enter: 保存、Esc: キャンセル。空欄で登録解除。", en = "Registers the full path of the executable. Enter: Save, Esc: Cancel. Empty to unregister." }
 search = "editor text エディタ 設定"
 
 [[command]]
+ids = ["layout.show-history"]
+name = { ja = "配置の履歴", en = "Layout history" }
+search = "layout history レイアウト 履歴 配置"
+
+[[command]]
+ids = ["layout.show-presets"]
+name = { ja = "配置のプリセット", en = "Layout presets" }
+search = "layout preset レイアウト プリセット 配置"
+
+[[command]]
 ids = ["config.edit-layout"]
-name = "layout.toml を編集"
+name = { ja = "layout.toml を編集", en = "Edit layout.toml" }
 search = "layout レイアウト 設定 edit config setting"
 
 [[command]]
 ids = ["config.edit-settings"]
-name = "settings.toml を編集"
+name = { ja = "settings.toml を編集", en = "Edit settings.toml" }
 search = "settings 設定 edit config setting"
 
 [[command]]
 ids = ["config.edit-command-palette"]
-name = "command-palette.toml を編集"
+name = { ja = "command-palette.toml を編集", en = "Edit command-palette.toml" }
 search = "command palette コマンドパレット 設定 edit config setting"
 
 [[command]]
 ids = ["app.quit"]
-name = "アプリ終了"
-tooltip = "アプリを終了します。未保存の編集があれば保存を確認します。"
+name = { ja = "アプリ終了", en = "Quit" }
+tooltip = { ja = "アプリを終了します。未保存の編集があれば保存を確認します。", en = "Quits the app. Asks to save unsaved edits." }
 search = "quit exit"
 
 [[command]]
 ids = ["app.stop", "play.stop"]
-name = "停止"
-tooltip = "演奏を停止します。"
+name = { ja = "停止", en = "Stop" }
+tooltip = { ja = "演奏を停止します。", en = "Stops playback." }
 search = "stop"
 
 [[command]]
 ids = ["app.stop"]
 screen = "Scene"
-name = "Stop"
+name = { ja = "Stop", en = "Stop" }
 
 [[command]]
 ids = ["app.stop"]
 screen = "Song"
-name = "Stop"
+name = { ja = "Stop", en = "Stop" }
 
 [[command]]
 ids = ["app.undo", "edit.undo"]
-name = "元に戻す"
-tooltip = "直前の編集を元に戻します。"
+name = { ja = "元に戻す", en = "Undo" }
+tooltip = { ja = "直前の編集を元に戻します。", en = "Undoes the last edit." }
 search = "undo"
 
 [[command]]
 ids = ["app.undo"]
 screen = "Scene"
-name = "Undo"
+name = { ja = "Undo", en = "Undo" }
 
 [[command]]
 ids = ["app.undo"]
 screen = "Song"
-name = "Undo"
+name = { ja = "Undo", en = "Undo" }
 
 [[command]]
 ids = ["backup.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["backup.open"]
-name = "Backup directory"
+name = { ja = "Backup directory", en = "Backup directory" }
 
 [[command]]
 ids = ["browser.close-error"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["chord.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["chord.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "ok confirm"
 
 [[command]]
 ids = ["chord.earlier"]
-name = "16分前へ"
+name = { ja = "16分前へ", en = "16th earlier" }
 
 [[command]]
 ids = ["chord.later"]
-name = "16分後ろへ"
+name = { ja = "16分後ろへ", en = "16th later" }
 
 [[command]]
 ids = ["chord.longer"]
-name = "16分長く"
+name = { ja = "16分長く", en = "16th longer" }
 
 [[command]]
 ids = ["chord.next"]
-name = "次のchord"
+name = { ja = "次のchord", en = "Next chord" }
 
 [[command]]
 ids = ["chord.prev"]
-name = "前のchord"
+name = { ja = "前のchord", en = "Previous chord" }
 
 [[command]]
 ids = ["chord.quantize"]
-name = "16分quantize"
+name = { ja = "16分quantize", en = "16th quantize" }
 
 [[command]]
 ids = ["chord.shorter"]
-name = "16分短く"
+name = { ja = "16分短く", en = "16th shorter" }
 
 [[command]]
 ids = ["chord.timing"]
-name = "Chord timing"
+name = { ja = "Chord timing", en = "Chord timing" }
 
 [[command]]
 ids = ["container.delete-track"]
-name = "Delete current container track"
+name = { ja = "Delete current container track", en = "Delete current container track" }
 search = "delete remove current container track コンテナ 削除"
 
 [[command]]
 ids = ["container.new"]
-name = "New Init Saw container"
-tooltip = "Containerを作ります。Containerは配下のPatternで共有する音色を持ちます。"
+name = { ja = "New Init Saw container", en = "New Init Saw container" }
+tooltip = { ja = "Containerを作ります。Containerは配下のPatternで共有する音色を持ちます。", en = "Creates a Container. A Container holds the instrument its Patterns share." }
 search = "add create container track コンテナ"
 
 [[command]]
 ids = ["container.new-drum"]
-name = "New Drums container"
-tooltip = "Containerを作ります。ドラム用。Containerは配下のPatternで共有する音色を持ちます。"
+name = { ja = "New Drums container", en = "New Drums container" }
+tooltip = { ja = "Containerを作ります。ドラム用。Containerは配下のPatternで共有する音色を持ちます。", en = "Creates a Container for drums. A Container holds the instrument its Patterns share." }
 search = "add create container track コンテナ"
 
 [[command]]
 ids = ["cursor.beat-next"]
-name = "次の拍"
+name = { ja = "次の拍", en = "Next beat" }
 
 [[command]]
 ids = ["cursor.beat-prev"]
-name = "前の拍"
+name = { ja = "前の拍", en = "Previous beat" }
 
 [[command]]
 ids = ["cursor.first-row"]
-name = "先頭の行"
+name = { ja = "先頭の行", en = "First row" }
 
 [[command]]
 ids = ["cursor.last-row"]
-name = "末尾の行"
+name = { ja = "末尾の行", en = "Last row" }
 
 [[command]]
 ids = ["cursor.measure-next"]
-name = "次の小節"
+name = { ja = "次の小節", en = "Next measure" }
 
 [[command]]
 ids = ["cursor.measure-prev"]
-name = "前の小節"
+name = { ja = "前の小節", en = "Previous measure" }
 
 [[command]]
 ids = ["cursor.page-down"]
-name = "10行下"
+name = { ja = "10行下", en = "10 rows down" }
 
 [[command]]
 ids = ["cursor.page-up"]
-name = "10行上"
+name = { ja = "10行上", en = "10 rows up" }
 
 [[command]]
 ids = ["cursor.row-down"]
-name = "次の行"
+name = { ja = "次の行", en = "Next row" }
 
 [[command]]
 ids = ["cursor.row-up"]
-name = "前の行"
+name = { ja = "前の行", en = "Previous row" }
 
 [[command]]
 ids = ["curve.add"]
-name = "Point追加"
+name = { ja = "Point追加", en = "Add point" }
 search = "add insert"
 
 [[command]]
 ids = ["curve.edit"]
-name = "Point / Control編集"
+name = { ja = "Point / Control編集", en = "Edit point / control" }
 
 [[command]]
 ids = ["curve.next-control"]
-name = "次のcontrol"
+name = { ja = "次のcontrol", en = "Next control" }
 
 [[command]]
 ids = ["curve.next-point"]
-name = "次のpoint"
+name = { ja = "次のpoint", en = "Next point" }
 
 [[command]]
 ids = ["curve.prev-control"]
-name = "前のcontrol"
+name = { ja = "前のcontrol", en = "Previous control" }
 
 [[command]]
 ids = ["curve.prev-point"]
-name = "前のpoint"
+name = { ja = "前のpoint", en = "Previous point" }
 
 [[command]]
 ids = ["curve.remove"]
-name = "Point削除"
+name = { ja = "Point削除", en = "Remove point" }
 
 [[command]]
 ids = ["curve.zoom-in"]
-name = "時間拡大"
+name = { ja = "時間拡大", en = "Zoom in time" }
 
 [[command]]
 ids = ["curve.zoom-out"]
-name = "時間縮小"
+name = { ja = "時間縮小", en = "Zoom out time" }
 
 [[command]]
 ids = ["drum.a-next"]
-name = "A-B Repeat A +"
+name = { ja = "A-B Repeat A +", en = "A-B Repeat A +" }
 
 [[command]]
 ids = ["drum.a-prev"]
-name = "A-B Repeat A −"
+name = { ja = "A-B Repeat A −", en = "A-B Repeat A −" }
 
 [[command]]
 ids = ["drum.activate"]
-name = "音色 / Note / Velocity / Level / Swing / Step"
+name = { ja = "音色 / Note / Velocity / Level / Swing / Step", en = "Instrument / Note / Velocity / Level / Swing / Step" }
 
 [[command]]
 ids = ["drum.add-track"]
-name = "ドラムトラック追加"
+name = { ja = "ドラムトラック追加", en = "Add drum track" }
 search = "add drum kit track ドラム"
 
 [[command]]
 ids = ["drum.b-next"]
-name = "A-B Repeat B +"
+name = { ja = "A-B Repeat B +", en = "A-B Repeat B +" }
 
 [[command]]
 ids = ["drum.b-prev"]
-name = "A-B Repeat B −"
+name = { ja = "A-B Repeat B −", en = "A-B Repeat B −" }
 
 [[command]]
 ids = ["drum.cancel"]
-name = "閉じる / 取消"
+name = { ja = "閉じる / 取消", en = "Close / Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["drum.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "ok confirm"
 
 [[command]]
 ids = ["drum.create"]
-name = "Yes"
+name = { ja = "Yes", en = "Yes" }
 
 [[command]]
 ids = ["drum.loop"]
-name = "Loop"
+name = { ja = "Loop", en = "Loop" }
 
 [[command]]
 ids = ["drum.mute"]
-name = "Mute"
+name = { ja = "Mute", en = "Mute" }
 
 [[command]]
 ids = ["drum.open"]
-name = "Drum / Step sequencer"
+name = { ja = "Drum / Step sequencer", en = "Drum / Step sequencer" }
 search = "drum step sequencer ドラム メロディ"
 
 [[command]]
 ids = ["drum.page-next"]
-name = "次の小節"
+name = { ja = "次の小節", en = "Next measure" }
 
 [[command]]
 ids = ["drum.page-prev"]
-name = "前の小節"
+name = { ja = "前の小節", en = "Previous measure" }
 
 [[command]]
 ids = ["drum.row-next"]
-name = "次の行"
+name = { ja = "次の行", en = "Next row" }
 
 [[command]]
 ids = ["drum.row-prev"]
-name = "前の行"
+name = { ja = "前の行", en = "Previous row" }
 
 [[command]]
 ids = ["drum.scope"]
-name = "Loop Solo"
+name = { ja = "Loop Solo", en = "Loop Solo" }
 
 [[command]]
 ids = ["drum.step-next"]
-name = "次の項目"
+name = { ja = "次の項目", en = "Next field" }
 
 [[command]]
 ids = ["drum.step-prev"]
-name = "前の項目"
+name = { ja = "前の項目", en = "Previous field" }
 
 [[command]]
 ids = ["drum.toggle"]
-name = "Step"
+name = { ja = "Step", en = "Step" }
 
 [[command]]
 ids = ["edit.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["edit.duration"]
-name = "Duration"
+name = { ja = "Duration", en = "Duration" }
 
 [[command]]
 ids = ["edit.lyrics"]
-name = "Lyrics"
+name = { ja = "Lyrics", en = "Lyrics" }
 search = "voicevox 歌詞 ずんだもん"
 
 [[command]]
 ids = ["edit.mbt"]
-name = "MBT"
+name = { ja = "MBT", en = "MBT" }
 
 [[command]]
 ids = ["edit.open"]
-name = "編集menu"
+name = { ja = "編集menu", en = "Edit menu" }
 search = "edit"
 
 [[command]]
 ids = ["edit.pitch"]
-name = "Pitch"
+name = { ja = "Pitch", en = "Pitch" }
 
 [[command]]
 ids = ["edit.repeat"]
-name = "編集反復"
+name = { ja = "編集反復", en = "Repeat edit" }
 
 [[command]]
 ids = ["edit.velocity"]
-name = "Velocity"
+name = { ja = "Velocity", en = "Velocity" }
 
 [[command]]
 ids = ["effect.add"]
-name = "エフェクト追加"
+name = { ja = "エフェクト追加", en = "Add effect" }
 search = "add effect effects insert"
 
 [[command]]
 ids = ["effect.bypass"]
-name = "Bypass"
+name = { ja = "Bypass", en = "Bypass" }
 search = "bypass effect effects"
 
 [[command]]
 ids = ["effect.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["effect.move-down"]
-name = "順番を下へ"
+name = { ja = "順番を下へ", en = "Move down" }
 
 [[command]]
 ids = ["effect.move-up"]
-name = "順番を上へ"
+name = { ja = "順番を上へ", en = "Move up" }
 
 [[command]]
 ids = ["effect.next"]
-name = "次のエフェクト"
+name = { ja = "次のエフェクト", en = "Next effect" }
 
 [[command]]
 ids = ["effect.open"]
-name = "エフェクト"
-tooltip = "楽器のエフェクトを編集します。"
+name = { ja = "エフェクト", en = "Effects" }
+tooltip = { ja = "楽器のエフェクトを編集します。", en = "Edits the instrument's effects." }
 search = "effects edit"
 
 [[command]]
 ids = ["effect.open"]
 screen = "Drums"
-name = "Effects"
+name = { ja = "Effects", en = "Effects" }
 
 [[command]]
 ids = ["effect.prev"]
-name = "前のエフェクト"
+name = { ja = "前のエフェクト", en = "Previous effect" }
 
 [[command]]
 ids = ["effect.remove"]
-name = "エフェクト削除"
+name = { ja = "エフェクト削除", en = "Remove effect" }
 search = "remove delete effect effects"
 
 [[command]]
 ids = ["effect.replace"]
-name = "エフェクト差し替え"
+name = { ja = "エフェクト差し替え", en = "Replace effect" }
 search = "replace effect effects"
 
 [[command]]
 ids = ["event.generate-same-measures"]
-name = "Generate same measures"
+name = { ja = "Generate same measures", en = "Generate same measures" }
 
 [[command]]
 ids = ["event.insert"]
-name = "Insert event…"
+name = { ja = "Insert event…", en = "Insert event…" }
 
 [[command]]
 ids = ["event.insert-key-signature"]
-name = "Insert key signature"
+name = { ja = "Insert key signature", en = "Insert key signature" }
 
 [[command]]
 ids = ["event.insert-same-measure"]
-name = "Insert same measure"
+name = { ja = "Insert same measure", en = "Insert same measure" }
 
 [[command]]
 ids = ["event.insert-tempo"]
-name = "Insert tempo"
+name = { ja = "Insert tempo", en = "Insert tempo" }
 
 [[command]]
 ids = ["file.auto-save"]
-name = "Auto save"
+name = { ja = "Auto save", en = "Auto save" }
 
 [[command]]
 ids = ["file.export-performance"]
-name = "Export performance SMF"
+name = { ja = "Export performance SMF", en = "Export performance SMF" }
 
 [[command]]
 ids = ["file.new"]
-name = "新規SMF"
-tooltip = "新しいSMFを作ります。"
+name = { ja = "新規SMF", en = "New SMF" }
+tooltip = { ja = "新しいSMFを作ります。", en = "Creates a new SMF." }
 search = "new file"
 
 [[command]]
 ids = ["file.open"]
-name = "開く"
-tooltip = "SMFファイルを選んで開きます。"
+name = { ja = "開く", en = "Open" }
+tooltip = { ja = "SMFファイルを選んで開きます。", en = "Chooses an SMF file and opens it." }
 search = "open file"
 
 [[command]]
 ids = ["file.save"]
-name = "保存"
-tooltip = "編集中のSMFを保存します。"
+name = { ja = "保存", en = "Save" }
+tooltip = { ja = "編集中のSMFを保存します。", en = "Saves the SMF being edited." }
 search = "save"
 
 [[command]]
 ids = ["file.start-song-challenge"]
-name = "start 15-Minute Song Challenge"
-tooltip = "新規SMFを開き、制限時間が来たら保存します。"
+name = { ja = "start 15-Minute Song Challenge", en = "start 15-Minute Song Challenge" }
+tooltip = { ja = "新規SMFを開き、制限時間が来たら保存します。", en = "Opens a new SMF and saves it when the time limit is reached." }
 search = "challenge time limit 制限時間 作曲 チャレンジ"
 
 [[command]]
 ids = ["first-pattern.back"]
-name = "Cancel"
+name = { ja = "Cancel", en = "Cancel" }
 
 [[command]]
 ids = ["first-pattern.container-next"]
-name = "Container"
+name = { ja = "Container", en = "Container" }
 
 [[command]]
 ids = ["first-pattern.container-prev"]
-name = "Container"
+name = { ja = "Container", en = "Container" }
 
 [[command]]
 ids = ["first-pattern.edit"]
-name = "Create"
+name = { ja = "Create", en = "Create" }
 
 [[command]]
 ids = ["go.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["go.end"]
-name = "Track end"
+name = { ja = "Track end", en = "Track end" }
 
 [[command]]
 ids = ["go.next"]
-name = "Next track"
+name = { ja = "Next track", en = "Next track" }
 
 [[command]]
 ids = ["go.open"]
-name = "移動menu"
+name = { ja = "移動menu", en = "Go menu" }
 
 [[command]]
 ids = ["go.prev"]
-name = "Previous track"
+name = { ja = "Previous track", en = "Previous track" }
 
 [[command]]
 ids = ["go.start"]
-name = "Track start"
+name = { ja = "Track start", en = "Track start" }
 
 [[command]]
 ids = ["go.tracks"]
-name = "Track list"
+name = { ja = "Track list", en = "Track list" }
 
 [[command]]
 ids = ["guide.add-track"]
-name = "Add chord guide track"
+name = { ja = "Add chord guide track", en = "Add chord guide track" }
 
 [[command]]
 ids = ["guide.delete-event"]
-name = "Delete guide event"
+name = { ja = "Delete guide event", en = "Delete guide event" }
 
 [[command]]
 ids = ["guide.edit-event"]
-name = "Edit guide event"
+name = { ja = "Edit guide event", en = "Edit guide event" }
 
 [[command]]
 ids = ["guide.insert-chord"]
-name = "Insert chord"
+name = { ja = "Insert chord", en = "Insert chord" }
 
 [[command]]
 ids = ["guide.move-event"]
-name = "Move guide event (tick)"
+name = { ja = "Move guide event (tick)", en = "Move guide event (tick)" }
 
 [[command]]
 ids = ["help.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["invalid.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["keyboard.reset-windows"]
-name = "Reset virtual MIDI keyboard windows position"
+name = { ja = "Reset virtual MIDI keyboard windows position", en = "Reset virtual MIDI keyboard windows position" }
 
 [[command]]
 ids = ["kit-picker.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["kit-picker.confirm"]
-name = "Note確定"
+name = { ja = "Note確定", en = "Confirm note" }
 search = "ok confirm"
 
 [[command]]
 ids = ["kit-picker.down"]
-name = "次のnote"
+name = { ja = "次のnote", en = "Next note" }
 
 [[command]]
 ids = ["kit-picker.preview"]
-name = "試聴"
+name = { ja = "試聴", en = "Audition" }
 
 [[command]]
 ids = ["kit-picker.query"]
-name = "Note検索"
+name = { ja = "Note検索", en = "Search note" }
 
 [[command]]
 ids = ["kit-picker.up"]
-name = "前のnote"
+name = { ja = "前のnote", en = "Previous note" }
 
 [[command]]
 ids = ["kit.activate"]
-name = "Note選択 / Velocity / Step / Kit / Swing"
+name = { ja = "Note選択 / Velocity / Step / Kit / Swing", en = "Select note / Velocity / Step / Kit / Swing" }
 
 [[command]]
 ids = ["kit.add-rows"]
-name = "4行追加"
+name = { ja = "4行追加", en = "Add 4 rows" }
 
 [[command]]
 ids = ["kit.add-track"]
-name = "Drum kitトラック追加"
+name = { ja = "Drum kitトラック追加", en = "Add drum kit track" }
 search = "add drum kit track ドラム"
 
 [[command]]
 ids = ["kit.context"]
-name = "Step menu"
+name = { ja = "Step menu", en = "Step menu" }
 
 [[command]]
 ids = ["kit.field-next"]
-name = "次の項目"
+name = { ja = "次の項目", en = "Next field" }
 
 [[command]]
 ids = ["kit.field-prev"]
-name = "前の項目"
+name = { ja = "前の項目", en = "Previous field" }
 
 [[command]]
 ids = ["kit.mute"]
-name = "Mute"
+name = { ja = "Mute", en = "Mute" }
 
 [[command]]
 ids = ["kit.note-picker"]
-name = "Note割り当て"
+name = { ja = "Note割り当て", en = "Assign note" }
 
 [[command]]
 ids = ["kit.query"]
-name = "Note検索"
+name = { ja = "Note検索", en = "Search note" }
 
 [[command]]
 ids = ["kit.row-next"]
-name = "次のnote"
+name = { ja = "次のnote", en = "Next note" }
 
 [[command]]
 ids = ["kit.row-prev"]
-name = "前のnote"
+name = { ja = "前のnote", en = "Previous note" }
 
 [[command]]
 ids = ["kit.toggle"]
-name = "Step"
+name = { ja = "Step", en = "Step" }
 
 [[command]]
 ids = ["layer.add"]
-name = "レイヤー複製"
+name = { ja = "レイヤー複製", en = "Duplicate layer" }
 search = "add insert"
 
 [[command]]
 ids = ["layer.analysis"]
-name = "Spectrum / Lissajous"
+name = { ja = "Spectrum / Lissajous", en = "Spectrum / Lissajous" }
 
 [[command]]
 ids = ["layer.automation"]
-name = "Automation…"
+name = { ja = "Automation…", en = "Automation…" }
 
 [[command]]
 ids = ["layer.cancel"]
-name = "数値取消"
+name = { ja = "数値取消", en = "Cancel value" }
 search = "cancel"
 
 [[command]]
 ids = ["layer.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["layer.confirm"]
-name = "数値確定"
+name = { ja = "数値確定", en = "Confirm value" }
 search = "ok confirm"
 
 [[command]]
 ids = ["layer.edit"]
-name = "音色選択 / 数値入力"
+name = { ja = "音色選択 / 数値入力", en = "Select instrument / Enter value" }
 
 [[command]]
 ids = ["layer.field-next"]
-name = "次の項目"
+name = { ja = "次の項目", en = "Next field" }
 
 [[command]]
 ids = ["layer.field-prev"]
-name = "前の項目"
+name = { ja = "前の項目", en = "Previous field" }
 
 [[command]]
 ids = ["layer.mute"]
-name = "Mute"
+name = { ja = "Mute", en = "Mute" }
 
 [[command]]
 ids = ["layer.next"]
-name = "次のレイヤー"
+name = { ja = "次のレイヤー", en = "Next layer" }
 
 [[command]]
 ids = ["layer.octave-down"]
-name = "Octave −1"
+name = { ja = "Octave −1", en = "Octave −1" }
 
 [[command]]
 ids = ["layer.octave-up"]
-name = "Octave +1"
+name = { ja = "Octave +1", en = "Octave +1" }
 
 [[command]]
 ids = ["layer.open"]
-name = "レイヤー"
-tooltip = "楽器の音色レイヤー（複数の音色を重ねる）を編集します。"
+name = { ja = "レイヤー", en = "Layers" }
+tooltip = { ja = "楽器の音色レイヤー（複数の音色を重ねる）を編集します。", en = "Edits the instrument's layers (several instruments stacked)." }
 search = "layers edit instrument"
 
 [[command]]
 ids = ["layer.prev"]
-name = "前のレイヤー"
+name = { ja = "前のレイヤー", en = "Previous layer" }
 
 [[command]]
 ids = ["layer.remove"]
-name = "レイヤー削除"
+name = { ja = "レイヤー削除", en = "Remove layer" }
 
 [[command]]
 ids = ["layer.solo"]
-name = "Solo"
+name = { ja = "Solo", en = "Solo" }
 
 [[command]]
 ids = ["layer.volume-down"]
-name = "音量 −6 dB"
+name = { ja = "音量 −6 dB", en = "Volume −6 dB" }
 
 [[command]]
 ids = ["layer.volume-up"]
-name = "音量 +6 dB"
+name = { ja = "音量 +6 dB", en = "Volume +6 dB" }
 
 [[command]]
 ids = ["lyrics.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "voicevox cancel ずんだもん"
 
 [[command]]
 ids = ["lyrics.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "voicevox ok confirm ずんだもん"
 
 [[command]]
 ids = ["lyrics.measure"]
-name = "VOICEVOX: 1小節の歌詞を差し替え"
+name = { ja = "VOICEVOX: 1小節の歌詞を差し替え", en = "VOICEVOX: Replace the lyrics of 1 measure" }
 search = "measure replace voicevox ずんだもん"
 
 [[command]]
 ids = ["macro.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["macro.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "ok confirm"
 
 [[command]]
 ids = ["macro.count-0"]
-name = "反復回数 0"
+name = { ja = "反復回数 0", en = "Repeat count 0" }
 
 [[command]]
 ids = ["macro.count-1"]
-name = "反復回数 1"
+name = { ja = "反復回数 1", en = "Repeat count 1" }
 
 [[command]]
 ids = ["macro.count-2"]
-name = "反復回数 2"
+name = { ja = "反復回数 2", en = "Repeat count 2" }
 
 [[command]]
 ids = ["macro.count-3"]
-name = "反復回数 3"
+name = { ja = "反復回数 3", en = "Repeat count 3" }
 
 [[command]]
 ids = ["macro.count-4"]
-name = "反復回数 4"
+name = { ja = "反復回数 4", en = "Repeat count 4" }
 
 [[command]]
 ids = ["macro.count-5"]
-name = "反復回数 5"
+name = { ja = "反復回数 5", en = "Repeat count 5" }
 
 [[command]]
 ids = ["macro.count-6"]
-name = "反復回数 6"
+name = { ja = "反復回数 6", en = "Repeat count 6" }
 
 [[command]]
 ids = ["macro.count-7"]
-name = "反復回数 7"
+name = { ja = "反復回数 7", en = "Repeat count 7" }
 
 [[command]]
 ids = ["macro.count-8"]
-name = "反復回数 8"
+name = { ja = "反復回数 8", en = "Repeat count 8" }
 
 [[command]]
 ids = ["macro.count-9"]
-name = "反復回数 9"
+name = { ja = "反復回数 9", en = "Repeat count 9" }
 
 [[command]]
 ids = ["macro.duplicate"]
-name = "Variation複製"
+name = { ja = "Variation複製", en = "Duplicate variation" }
 
 [[command]]
 ids = ["macro.less"]
-name = "値を下げる"
+name = { ja = "値を下げる", en = "Decrease value" }
 
 [[command]]
 ids = ["macro.max"]
-name = "最大"
+name = { ja = "最大", en = "Maximum" }
 
 [[command]]
 ids = ["macro.min"]
-name = "最小"
+name = { ja = "最小", en = "Minimum" }
 
 [[command]]
 ids = ["macro.more"]
-name = "値を上げる"
+name = { ja = "値を上げる", en = "Increase value" }
 
 [[command]]
 ids = ["macro.next"]
-name = "次のMacro"
+name = { ja = "次のMacro", en = "Next macro" }
 
 [[command]]
 ids = ["macro.prev"]
-name = "前のMacro"
+name = { ja = "前のMacro", en = "Previous macro" }
 
 [[command]]
 ids = ["macro.randomize"]
-name = "全MacroをVariation範囲内でランダム化"
+name = { ja = "全MacroをVariation範囲内でランダム化", en = "Randomize all macros within the variation range" }
 
 [[command]]
 ids = ["macro.randomize-full"]
-name = "全Macroを全範囲でランダム化"
+name = { ja = "全Macroを全範囲でランダム化", en = "Randomize all macros over the full range" }
 
 [[command]]
 ids = ["macro.step-less"]
-name = "変化量を半分"
+name = { ja = "変化量を半分", en = "Halve the step" }
 
 [[command]]
 ids = ["macro.step-more"]
-name = "変化量を2倍"
+name = { ja = "変化量を2倍", en = "Double the step" }
 
 [[command]]
 ids = ["macro.variation-max"]
-name = "Macro variation curve always maximized"
+name = { ja = "Macro variation curve always maximized", en = "Macro variation curve always maximized" }
 
 [[command]]
 ids = ["macro.variation-next"]
-name = "次のVariation"
+name = { ja = "次のVariation", en = "Next variation" }
 
 [[command]]
 ids = ["macro.variation-prev"]
-name = "前のVariation"
+name = { ja = "前のVariation", en = "Previous variation" }
 
 [[command]]
 ids = ["mascot.playback"]
-name = "ずんだもん演奏連動"
+name = { ja = "ずんだもん演奏連動", en = "Zundamon follows playback" }
 search = "voicevox ずんだもん mascot playback"
 
 [[command]]
 ids = ["meta.all"]
-name = "All tracks meta text"
+name = { ja = "All tracks meta text", en = "All tracks meta text" }
 
 [[command]]
 ids = ["melody.extend"]
-name = "伸ばす"
+name = { ja = "伸ばす", en = "Extend" }
 
 [[command]]
 ids = ["melody.filter"]
-name = "行の絞り込み"
+name = { ja = "行の絞り込み", en = "Filter rows" }
 
 [[command]]
 ids = ["melody.octave-down"]
-name = "1 octave下"
+name = { ja = "1 octave下", en = "1 octave down" }
 
 [[command]]
 ids = ["melody.octave-up"]
-name = "1 octave上"
+name = { ja = "1 octave上", en = "1 octave up" }
 
 [[command]]
 ids = ["melody.row-next"]
-name = "低い音高"
+name = { ja = "低い音高", en = "Lower pitch" }
 
 [[command]]
 ids = ["melody.row-prev"]
-name = "高い音高"
+name = { ja = "高い音高", en = "Higher pitch" }
 
 [[command]]
 ids = ["melody.shorten"]
-name = "縮める"
+name = { ja = "縮める", en = "Shorten" }
 
 [[command]]
 ids = ["melody.step-next"]
-name = "次のStep"
+name = { ja = "次のStep", en = "Next step" }
 
 [[command]]
 ids = ["melody.step-prev"]
-name = "前のStep"
+name = { ja = "前のStep", en = "Previous step" }
 
 [[command]]
 ids = ["melody.toggle"]
-name = "Note"
+name = { ja = "Note", en = "Note" }
 
 [[command]]
 ids = ["missing.new"]
-name = "新規SMF"
+name = { ja = "新規SMF", en = "New SMF" }
 
 [[command]]
 ids = ["missing.quit"]
-name = "アプリ終了"
+name = { ja = "アプリ終了", en = "Quit" }
 
 [[command]]
 ids = ["mixer.effects"]
-name = "選択対象のエフェクト"
+name = { ja = "選択対象のエフェクト", en = "Effects of the selection" }
 
 [[command]]
 ids = ["mixer.left"]
-name = "前のtrack / master"
+name = { ja = "前のtrack / master", en = "Previous track / master" }
 
 [[command]]
 ids = ["mixer.open"]
-name = "Mixer"
-tooltip = "トラックとマスターの音量を調整するミキサーを開きます。"
+name = { ja = "Mixer", en = "Mixer" }
+tooltip = { ja = "トラックとマスターの音量を調整するミキサーを開きます。", en = "Opens the mixer that adjusts track and master volumes." }
 search = "mixer"
 
 [[command]]
 ids = ["mixer.right"]
-name = "次のtrack"
+name = { ja = "次のtrack", en = "Next track" }
 
 [[command]]
 ids = ["mixer.unfocus"]
-name = "Event listへ戻る"
+name = { ja = "Event listへ戻る", en = "Back to Event list" }
 
 [[command]]
 ids = ["mml.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["mml.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "ok confirm"
 
 [[command]]
 ids = ["mml.measure"]
-name = "MML / コード進行: 1小節を上書き"
+name = { ja = "MML / コード進行: 1小節を上書き", en = "MML / Chord progression: Overwrite 1 measure" }
 search = "mml measure overwrite replace"
 
 [[command]]
 ids = ["mml.measure-lyrics"]
-name = "VOICEVOX: 1小節のMMLと歌詞を同時に差し替え"
+name = { ja = "VOICEVOX: 1小節のMMLと歌詞を同時に差し替え", en = "VOICEVOX: Replace the MML and lyrics of 1 measure together" }
 search = "voicevox mml lyrics measure replace simultaneous ずんだもん"
 
 [[command]]
 ids = ["mml.open"]
-name = "MML / コード進行"
+name = { ja = "MML / コード進行", en = "MML / Chord progression" }
 search = "mml insert"
 
 [[command]]
 ids = ["note.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["note.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "ok confirm"
 
 [[command]]
 ids = ["overview.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["overview.container-play"]
-name = "Container"
+name = { ja = "Container", en = "Container" }
 
 [[command]]
 ids = ["overview.jump"]
-name = "jump"
+name = { ja = "jump", en = "jump" }
 
 [[command]]
 ids = ["overview.measure-next"]
-name = "次の小節"
+name = { ja = "次の小節", en = "Next measure" }
 
 [[command]]
 ids = ["overview.measure-prev"]
-name = "前の小節"
+name = { ja = "前の小節", en = "Previous measure" }
 
 [[command]]
 ids = ["overview.open"]
-name = "Track Overview"
+name = { ja = "Track Overview", en = "Track Overview" }
 
 [[command]]
 ids = ["overview.play-all"]
-name = "全trackをこの小節から演奏"
+name = { ja = "全trackをこの小節から演奏", en = "Play all tracks from this measure" }
 
 [[command]]
 ids = ["overview.play-container"]
-name = "Container play"
+name = { ja = "Container play", en = "Container play" }
 
 [[command]]
 ids = ["overview.play-song"]
-name = "Songをこの小節から演奏"
+name = { ja = "Songをこの小節から演奏", en = "Play Song from this measure" }
 
 [[command]]
 ids = ["overview.play-track"]
-name = "track play"
+name = { ja = "track play", en = "track play" }
 
 [[command]]
 ids = ["overview.song-play"]
-name = "Song"
+name = { ja = "Song", en = "Song" }
 
 [[command]]
 ids = ["overview.track-next"]
-name = "次のtrack"
+name = { ja = "次のtrack", en = "Next track" }
 
 [[command]]
 ids = ["overview.track-prev"]
-name = "前のtrack"
+name = { ja = "前のtrack", en = "Previous track" }
 
 [[command]]
 ids = ["pane.fold"]
-name = "paneの折りたたみ"
-tooltip = "フォーカス中のpaneを畳む / 開く。"
+name = { ja = "paneの折りたたみ", en = "Fold pane" }
+tooltip = { ja = "フォーカス中のpaneを畳む / 開く。", en = "Folds / unfolds the focused pane." }
 search = "pane fold collapse"
 
 [[command]]
 ids = ["pane.fold-entry"]
-tooltip = "このpaneを畳む / 開く。"
-search = "pane fold collapse"
+tooltip = { ja = "このpaneを畳む / 開く。", en = "Folds / unfolds this pane." }
+search = "pane fold collapse 折りたたみ"
 
 [[command]]
 ids = ["pane.focus-next"]
-name = "次のpane"
+name = { ja = "次のpane", en = "Next pane" }
 search = "pane focus next"
 
 [[command]]
 ids = ["pane.focus-prev"]
-name = "前のpane"
+name = { ja = "前のpane", en = "Previous pane" }
 search = "pane focus previous"
 
 [[command]]
 ids = ["pane.tab-next"]
-name = "次のタブ"
+name = { ja = "次のタブ", en = "Next tab" }
 search = "pane tab next"
 
 [[command]]
 ids = ["pane.tab-prev"]
-name = "前のタブ"
+name = { ja = "前のタブ", en = "Previous tab" }
 search = "pane tab previous"
 
 [[command]]
 ids = ["pane.unfocus"]
-name = "Event listへ戻る"
+name = { ja = "Event listへ戻る", en = "Back to Event list" }
 
 [[command]]
 ids = ["parameter.cancel"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "cancel"
 
 [[command]]
 ids = ["parameter.create"]
-name = "Create automation track"
+name = { ja = "Create automation track", en = "Create automation track" }
 
 [[command]]
 ids = ["parameter.help"]
-name = "ヘルプ"
+name = { ja = "ヘルプ", en = "Help" }
 
 [[command]]
 ids = ["parameter.input-cancel"]
-name = "数値取消"
+name = { ja = "数値取消", en = "Cancel value" }
 search = "cancel"
 
 [[command]]
 ids = ["parameter.input-confirm"]
-name = "数値確定"
+name = { ja = "数値確定", en = "Confirm value" }
 search = "ok confirm"
 
 [[command]]
 ids = ["parameter.max"]
-name = "Parameter curve always maximized"
+name = { ja = "Parameter curve always maximized", en = "Parameter curve always maximized" }
 
 [[command]]
 ids = ["parameter.nav-End"]
-name = "候補末尾"
+name = { ja = "候補末尾", en = "Last candidate" }
 
 [[command]]
 ids = ["parameter.nav-Home"]
-name = "候補先頭"
+name = { ja = "候補先頭", en = "First candidate" }
 
 [[command]]
 ids = ["parameter.nav-PageDown"]
-name = "10候補下"
+name = { ja = "10候補下", en = "10 candidates down" }
 
 [[command]]
 ids = ["parameter.nav-PageUp"]
-name = "10候補上"
+name = { ja = "10候補上", en = "10 candidates up" }
 
 [[command]]
 ids = ["parameter.next"]
-name = "次の候補"
+name = { ja = "次の候補", en = "Next candidate" }
 
 [[command]]
 ids = ["parameter.prev"]
-name = "前の候補"
+name = { ja = "前の候補", en = "Previous candidate" }
 
 [[command]]
 ids = ["parameter.value-down"]
-name = "値を下げる"
+name = { ja = "値を下げる", en = "Decrease value" }
 
 [[command]]
 ids = ["parameter.value-up"]
-name = "値を上げる"
+name = { ja = "値を上げる", en = "Increase value" }
 
 [[command]]
 ids = ["pattern.create"]
-name = "Add pattern"
-tooltip = "音色を持つContainerを選び、その配下に新しいPatternを作ります。Patternを作っただけではSongへ配置されません。"
+name = { ja = "Add pattern", en = "Add pattern" }
+tooltip = { ja = "音色を持つContainerを選び、その配下に新しいPatternを作ります。Patternを作っただけではSongへ配置されません。", en = "Chooses a Container that holds an instrument and creates a new Pattern under it. Creating a Pattern does not place it in the Song." }
 search = "add create pattern"
 
 [[command]]
 ids = ["pattern.delete-candidate"]
-name = "Delete candidate pattern"
+name = { ja = "Delete candidate pattern", en = "Delete candidate pattern" }
 
 [[command]]
 ids = ["pattern.duplicate"]
-name = "Duplicate pattern"
-tooltip = "既存のPatternの内容を複製して、別のPatternを作ります。所属Containerの音色は共有します。"
+name = { ja = "Duplicate pattern", en = "Duplicate pattern" }
+tooltip = { ja = "既存のPatternの内容を複製して、別のPatternを作ります。所属Containerの音色は共有します。", en = "Duplicates the content of an existing Pattern into another Pattern. The Container's instrument is shared." }
 
 [[command]]
 ids = ["pattern.midi-baseline"]
-name = "Container CC default outside patterns"
-tooltip = "Patternの演奏表現に使うCCやpitch bendについて、Patternの演奏範囲外で使うContainerの基準値を設定します。"
+name = { ja = "Container CC default outside patterns", en = "Container CC default outside patterns" }
+tooltip = { ja = "Patternの演奏表現に使うCCやpitch bendについて、Patternの演奏範囲外で使うContainerの基準値を設定します。", en = "Sets the Container's baseline for the CCs and pitch bend a Pattern uses, applied outside the Pattern's range." }
 search = "midi baseline cc bend"
 
 [[command]]
 ids = ["pattern.move-container"]
-name = "Move pattern to container"
-tooltip = "Patternの所属Containerを変更します。そのPatternを使うすべての配置の音色が変わります。"
+name = { ja = "Move pattern to container", en = "Move pattern to container" }
+tooltip = { ja = "Patternの所属Containerを変更します。そのPatternを使うすべての配置の音色が変わります。", en = "Changes the Pattern's Container. Every placement that uses the Pattern changes instrument." }
 
 [[command]]
 ids = ["pattern.preview"]
-name = "Preview pattern"
-tooltip = "Patternを選び、そのPatternだけを所属Containerの音色で試聴します。曲全体や他のPatternは鳴らしません。配置先を指定せず、Songカーソル位置を開始位置としてconductorのテンポと、その後のテンポ変化に従います。"
+name = { ja = "Preview pattern", en = "Preview pattern" }
+tooltip = { ja = "Patternを選び、そのPatternだけを所属Containerの音色で試聴します。曲全体や他のPatternは鳴らしません。配置先を指定せず、Songカーソル位置を開始位置としてconductorのテンポと、その後のテンポ変化に従います。", en = "Chooses a Pattern and auditions only that Pattern with its Container's instrument. The rest of the song and other Patterns stay silent. Without a placement, it starts at the Song cursor and follows the conductor's tempo and later tempo changes." }
 
 [[command]]
 ids = ["pattern.record"]
-name = "Virtual MIDI keyboard"
-tooltip = "Virtual MIDI keyboardを開き、演奏を録音してPatternを作ります。録音中のテンポは録音設定で指定します。作成したPatternの試聴やSong再生はconductorに従います。"
+name = { ja = "Virtual MIDI keyboard", en = "Virtual MIDI keyboard" }
+tooltip = { ja = "Virtual MIDI keyboardを開き、演奏を録音してPatternを作ります。録音中のテンポは録音設定で指定します。作成したPatternの試聴やSong再生はconductorに従います。", en = "Opens the Virtual MIDI keyboard, records a performance and creates a Pattern. The recording tempo is set in the recording settings. Auditioning the Pattern and Song playback follow the conductor." }
 search = "recording 録音"
 
 [[command]]
 ids = ["pattern.reset-windows"]
-name = "Reset pattern windows position"
+name = { ja = "Reset pattern windows position", en = "Reset pattern windows position" }
 
 [[command]]
 ids = ["pattern.structure"]
-name = "Pattern measures / meter"
-tooltip = "Patternを構成する小節と各小節の拍子を変更します。"
+name = { ja = "Pattern measures / meter", en = "Pattern measures / meter" }
+tooltip = { ja = "Patternを構成する小節と各小節の拍子を変更します。", en = "Changes the measures of a Pattern and the time signature of each measure." }
 
 [[command]]
 ids = ["piano-roll.max"]
-name = "Piano roll always maximized"
+name = { ja = "Piano roll always maximized", en = "Piano roll always maximized" }
 
 [[command]]
 ids = ["placement.candidate"]
-name = "Pattern / scene"
+name = { ja = "Pattern / scene", en = "Pattern / scene" }
 
 [[command]]
 ids = ["placement.cell"]
-name = "Cell"
+name = { ja = "Cell", en = "Cell" }
 
 [[command]]
 ids = ["placement.comment-out"]
-name = "Comment out placement"
+name = { ja = "Comment out placement", en = "Comment out placement" }
 
 [[command]]
 ids = ["placement.create-pattern"]
-name = "New pattern"
+name = { ja = "New pattern", en = "New pattern" }
 
 [[command]]
 ids = ["placement.edit-candidate"]
-name = "Edit candidate"
+name = { ja = "Edit candidate", en = "Edit candidate" }
 
 [[command]]
 ids = ["placement.edit-cell"]
-name = "Edit cell contents"
+name = { ja = "Edit cell contents", en = "Edit cell contents" }
 
 [[command]]
 ids = ["placement.edit-choice"]
-name = "Edit candidate"
+name = { ja = "Edit candidate", en = "Edit candidate" }
 
 [[command]]
 ids = ["placement.event-list"]
-name = "Event list"
+name = { ja = "Event list", en = "Event list" }
 
 [[command]]
 ids = ["placement.move"]
-name = "Move placement"
+name = { ja = "Move placement", en = "Move placement" }
 
 [[command]]
 ids = ["placement.play"]
 screen = "Scene"
-name = "Play"
-tooltip = "Sceneを演奏します。PatternをSceneウィンドウに配置しておく必要があります。 テンポはconductorに従います。"
+name = { ja = "Play", en = "Play" }
+tooltip = { ja = "Sceneを演奏します。PatternをSceneウィンドウに配置しておく必要があります。 テンポはconductorに従います。", en = "Plays the Scene. Patterns must be placed in the Scene window. The tempo follows the conductor." }
 
 [[command]]
 ids = ["placement.play"]
 screen = "Song"
-name = "Play"
-tooltip = "Songを演奏します。PatternをSongウィンドウに配置しておく必要があります。 テンポはconductorに従います。"
+name = { ja = "Play", en = "Play" }
+tooltip = { ja = "Songを演奏します。PatternをSongウィンドウに配置しておく必要があります。 テンポはconductorに従います。", en = "Plays the Song. Patterns must be placed in the Song window. The tempo follows the conductor." }
 
 [[command]]
 ids = ["placement.put"]
-name = "Put"
-tooltip = "候補のPatternまたはSceneを、選択した配置セルへ置きます。"
+name = { ja = "Put", en = "Put" }
+tooltip = { ja = "候補のPatternまたはSceneを、選択した配置セルへ置きます。", en = "Places the candidate Pattern or Scene in the selected cell." }
 search = "ok confirm"
 
 [[command]]
 ids = ["placement.remove"]
-name = "Remove placement"
-tooltip = "選択した配置を外します。参照していたPatternやSceneの本体は残ります。"
+name = { ja = "Remove placement", en = "Remove placement" }
+tooltip = { ja = "選択した配置を外します。参照していたPatternやSceneの本体は残ります。", en = "Removes the selected placement. The Pattern or Scene it referred to remains." }
 
 [[command]]
 ids = ["placement.return"]
-name = "Return to placement"
+name = { ja = "Return to placement", en = "Return to placement" }
 
 [[command]]
 ids = ["placement.select-candidate"]
-name = "Select candidate"
-tooltip = "候補のPatternまたはSceneを、選択した配置セルへ置きます。"
+name = { ja = "Select candidate", en = "Select candidate" }
+tooltip = { ja = "候補のPatternまたはSceneを、選択した配置セルへ置きます。", en = "Places the candidate Pattern or Scene in the selected cell." }
 search = "ok confirm"
 
 [[command]]
 ids = ["play.all"]
-name = "All tracks from start"
+name = { ja = "All tracks from start", en = "All tracks from start" }
 search = "play"
 
 [[command]]
 ids = ["play.all-measure"]
-name = "All tracks from measure"
+name = { ja = "All tracks from measure", en = "All tracks from measure" }
 search = "play"
 
 [[command]]
 ids = ["play.beat"]
-name = "Beat start to end"
+name = { ja = "Beat start to end", en = "Beat start to end" }
 search = "play"
 
 [[command]]
 ids = ["play.beat-only"]
-name = "Current beat"
+name = { ja = "Current beat", en = "Current beat" }
 search = "play"
 
 [[command]]
 ids = ["play.chord"]
-name = "Same-tick notes"
+name = { ja = "Same-tick notes", en = "Same-tick notes" }
 search = "play"
 
 [[command]]
 ids = ["play.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close cancel"
 
 [[command]]
 ids = ["play.follow"]
-name = "再生位置追従"
+name = { ja = "再生位置追従", en = "Follow playback position" }
 
 [[command]]
 ids = ["play.last"]
-name = "前回の方法で再生"
-tooltip = "前回選んだ再生方法で再生します。Pattern本体の編集では、そのPatternを対象にします。"
+name = { ja = "前回の方法で再生", en = "Play as last time" }
+tooltip = { ja = "前回選んだ再生方法で再生します。Pattern本体の編集では、そのPatternを対象にします。", en = "Plays with the last chosen method. While editing a Pattern, plays that Pattern." }
 search = "play"
 
 [[command]]
 ids = ["play.measure"]
-name = "Current measure"
+name = { ja = "Current measure", en = "Current measure" }
 search = "play"
 
 [[command]]
 ids = ["play.measure-start"]
-name = "Measure start to end"
+name = { ja = "Measure start to end", en = "Measure start to end" }
 search = "play"
 
 [[command]]
 ids = ["play.note"]
-name = "Single note"
+name = { ja = "Single note", en = "Single note" }
 search = "play"
 
 [[command]]
 ids = ["play.open"]
-name = "再生menu"
-tooltip = "再生する範囲や対象を選ぶメニューを開きます。"
+name = { ja = "再生menu", en = "Play menu" }
+tooltip = { ja = "再生する範囲や対象を選ぶメニューを開きます。", en = "Opens the menu that chooses what to play." }
 search = "play"
 
 [[command]]
 ids = ["play.position"]
-name = "Current MBT to end"
+name = { ja = "Current MBT to end", en = "Current MBT to end" }
 search = "play"
 
 [[command]]
 ids = ["play.track"]
-name = "Entire current track"
+name = { ja = "Entire current track", en = "Entire current track" }
 search = "play"
 
 [[command]]
 ids = ["program.auto"]
-name = "Auto"
+name = { ja = "Auto", en = "Auto" }
 
 [[command]]
 ids = ["program.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["program.current"]
-name = "Current track"
+name = { ja = "Current track", en = "Current track" }
 
 [[command]]
 ids = ["program.target"]
-name = "Program change target"
+name = { ja = "Program change target", en = "Program change target" }
 
 [[command]]
 ids = ["recent.choose"]
-name = "開く"
+name = { ja = "開く", en = "Open" }
 
 [[command]]
 ids = ["recent.close"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "close"
 
 [[command]]
 ids = ["recent.entry"]
-tooltip = "選んだ履歴のSMFファイルを開きます。"
+tooltip = { ja = "選んだ履歴のSMFファイルを開きます。", en = "Opens the chosen SMF file from the history." }
 
 [[command]]
 ids = ["recent.next"]
-name = "次のファイル"
+name = { ja = "次のファイル", en = "Next file" }
 
 [[command]]
 ids = ["recent.open"]
-name = "最近開いたファイル"
-tooltip = "最近開いたファイルを選んで開きます。"
+name = { ja = "最近開いたファイル", en = "Recent files" }
+tooltip = { ja = "最近開いたファイルを選んで開きます。", en = "Chooses a recently opened file and opens it." }
 search = "recent files history"
 
 [[command]]
 ids = ["recent.page-next"]
-name = "10ファイル下"
+name = { ja = "10ファイル下", en = "10 files down" }
 
 [[command]]
 ids = ["recent.page-prev"]
-name = "10ファイル上"
+name = { ja = "10ファイル上", en = "10 files up" }
 
 [[command]]
 ids = ["recent.prev"]
-name = "前のファイル"
+name = { ja = "前のファイル", en = "Previous file" }
 
 [[command]]
 ids = ["recent.stop"]
-name = "プレビュー停止"
+name = { ja = "プレビュー停止", en = "Stop preview" }
 
 [[command]]
 ids = ["save.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["save.confirm"]
-name = "保存"
+name = { ja = "保存", en = "Save" }
 search = "save"
 
 [[command]]
 ids = ["save.discard"]
-name = "破棄 / 続行"
+name = { ja = "破棄 / 続行", en = "Discard / Continue" }
 
 [[command]]
 ids = ["scene.create"]
-name = "Create scene"
-tooltip = "複数のPatternをまとめて配置するSceneを作ります。"
+name = { ja = "Create scene", en = "Create scene" }
+tooltip = { ja = "複数のPatternをまとめて配置するSceneを作ります。", en = "Creates a Scene that places several Patterns together." }
 
 [[command]]
 ids = ["scene.delete"]
-name = "Delete scene"
+name = { ja = "Delete scene", en = "Delete scene" }
 
 [[command]]
 ids = ["scene.edit"]
-name = "Edit scene"
-tooltip = "Sceneの名前や小節構成を編集します。"
+name = { ja = "Edit scene", en = "Edit scene" }
+tooltip = { ja = "Sceneの名前や小節構成を編集します。", en = "Edits the Scene's name and measures." }
 
 [[command]]
 ids = ["scene.play"]
-name = "Play scene"
-tooltip = "Sceneを演奏します。PatternをSceneウィンドウに配置しておく必要があります。 テンポはconductorに従います。"
+name = { ja = "Play scene", en = "Play scene" }
+tooltip = { ja = "Sceneを演奏します。PatternをSceneウィンドウに配置しておく必要があります。 テンポはconductorに従います。", en = "Plays the Scene. Patterns must be placed in the Scene window. The tempo follows the conductor." }
 search = "play"
 
 [[command]]
 ids = ["scene.structure"]
-name = "Scene measures / meter"
+name = { ja = "Scene measures / meter", en = "Scene measures / meter" }
 
 [[command]]
 ids = ["scene.window"]
-name = "Scene window"
+name = { ja = "Scene window", en = "Scene window" }
 
 [[command]]
 ids = ["selection.begin"]
-name = "範囲選択"
+name = { ja = "範囲選択", en = "Select range" }
 
 [[command]]
 ids = ["selection.cancel"]
-name = "範囲取消"
+name = { ja = "範囲取消", en = "Cancel range" }
 search = "cancel"
 
 [[command]]
 ids = ["selection.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["selection.crop"]
-name = "Crop"
+name = { ja = "Crop", en = "Crop" }
 
 [[command]]
 ids = ["selection.delete"]
-name = "イベント削除"
+name = { ja = "イベント削除", en = "Delete events" }
 
 [[command]]
 ids = ["selection.delete-track"]
-name = "Track削除"
+name = { ja = "Track削除", en = "Delete track" }
 
 [[command]]
 ids = ["selection.init"]
-name = "Track初期化"
+name = { ja = "Track初期化", en = "Reset track" }
 
 [[command]]
 ids = ["selection.menu"]
-name = "範囲menu"
+name = { ja = "範囲menu", en = "Range menu" }
 
 [[command]]
 ids = ["selection.quantize"]
-name = "16分quantize"
+name = { ja = "16分quantize", en = "16th quantize" }
 
 [[command]]
 ids = ["selection.repeat"]
-name = "A-B repeat"
+name = { ja = "A-B repeat", en = "A-B repeat" }
 
 [[command]]
 ids = ["settings.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["settings.open"]
-name = "設定menu"
-tooltip = "アプリの設定メニューを開きます。"
+name = { ja = "設定menu", en = "Settings menu" }
+tooltip = { ja = "アプリの設定メニューを開きます。", en = "Opens the app's settings menu." }
 search = "settings"
 
 [[command]]
 ids = ["singer.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "ok confirm voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.disable"]
-name = "歌声を解除"
+name = { ja = "歌声を解除", en = "Remove voice" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.nav-End"]
-name = "候補末尾"
+name = { ja = "候補末尾", en = "Last candidate" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.nav-Home"]
-name = "候補先頭"
+name = { ja = "候補先頭", en = "First candidate" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.nav-PageDown"]
-name = "10候補下"
+name = { ja = "10候補下", en = "10 candidates down" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.nav-PageUp"]
-name = "10候補上"
+name = { ja = "10候補上", en = "10 candidates up" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.next"]
-name = "次の候補"
+name = { ja = "次の候補", en = "Next candidate" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.prev"]
-name = "前の候補"
+name = { ja = "前の候補", en = "Previous candidate" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["singer.retry"]
-name = "再取得"
+name = { ja = "再取得", en = "Fetch again" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["song.open"]
-name = "Pattern / Song"
-tooltip = "Patternを作成・編集し、PatternやSceneをSongへ配置する画面を開きます。Patternは音符やCCなどを持つ部品、Sceneは部品の配置をまとめたもの、Songは曲全体の配置です。"
+name = { ja = "Pattern / Song", en = "Pattern / Song" }
+tooltip = { ja = "Patternを作成・編集し、PatternやSceneをSongへ配置する画面を開きます。Patternは音符やCCなどを持つ部品、Sceneは部品の配置をまとめたもの、Songは曲全体の配置です。", en = "Opens the screen that creates and edits Patterns and places Patterns and Scenes in the Song. A Pattern is a part with notes, CCs and so on, a Scene groups placements of parts, and the Song is the placement of the whole piece." }
 search = "edit scene order song matrix"
 
 [[command]]
 ids = ["song.play"]
-name = "Play song"
-tooltip = "Songを演奏します。PatternをSongウィンドウに配置しておく必要があります。 テンポはconductorに従います。"
+name = { ja = "Play song", en = "Play song" }
+tooltip = { ja = "Songを演奏します。PatternをSongウィンドウに配置しておく必要があります。 テンポはconductorに従います。", en = "Plays the Song. Patterns must be placed in the Song window. The tempo follows the conductor." }
 search = "play scene order song"
 
 [[command]]
 ids = ["song.repeat-a"]
-name = "Song A-B Repeat A：選択小節の先頭を開始点に設定"
+name = { ja = "Song A-B Repeat A：選択小節の先頭を開始点に設定", en = "Song A-B Repeat A: Set the start of the selected measure as the start point" }
 
 [[command]]
 ids = ["song.repeat-b"]
-name = "Song A-B Repeat B：選択小節の末尾を終了点に設定して再生"
+name = { ja = "Song A-B Repeat B：選択小節の末尾を終了点に設定して再生", en = "Song A-B Repeat B: Set the end of the selected measure as the end point and play" }
 
 [[command]]
 ids = ["song.repeat-clear"]
-name = "Song A-B Repeat 解除"
+name = { ja = "Song A-B Repeat 解除", en = "Song A-B Repeat clear" }
 
 [[command]]
 ids = ["song.zoom-in"]
-name = "時間拡大"
+name = { ja = "時間拡大", en = "Zoom in time" }
 
 [[command]]
 ids = ["song.zoom-out"]
-name = "時間縮小"
+name = { ja = "時間縮小", en = "Zoom out time" }
 
 [[command]]
 ids = ["spectrum.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["spectrum.reset"]
-name = "Reset spectrum window position"
+name = { ja = "Reset spectrum window position", en = "Reset spectrum window position" }
 
 [[command]]
 ids = ["spectrum.toggle"]
-name = "Spectrum / Lissajous"
+name = { ja = "Spectrum / Lissajous", en = "Spectrum / Lissajous" }
 
 [[command]]
 ids = ["split.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["split.left"]
-name = "左の列"
+name = { ja = "左の列", en = "Left column" }
 
 [[command]]
 ids = ["split.next"]
-name = "次のtrack"
+name = { ja = "次のtrack", en = "Next track" }
 
 [[command]]
 ids = ["split.off"]
-name = "1列"
+name = { ja = "1列", en = "1 column" }
 
 [[command]]
 ids = ["split.open"]
-name = "2列menu"
+name = { ja = "2列menu", en = "2 columns menu" }
 
 [[command]]
 ids = ["split.prev"]
-name = "前のtrack"
+name = { ja = "前のtrack", en = "Previous track" }
 
 [[command]]
 ids = ["split.right"]
-name = "右の列"
+name = { ja = "右の列", en = "Right column" }
 
 [[command]]
 ids = ["style.cancel"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "cancel"
 
 [[command]]
 ids = ["style.confirm"]
-name = "確定"
+name = { ja = "確定", en = "Confirm" }
 search = "ok confirm"
 
 [[command]]
 ids = ["style.direct"]
-name = "Directスタイル"
+name = { ja = "Directスタイル", en = "Direct style" }
 
 [[command]]
 ids = ["style.pattern"]
-name = "Patternスタイル"
+name = { ja = "Patternスタイル", en = "Pattern style" }
 
 [[command]]
 ids = ["style.select"]
-name = "スタイル選択"
+name = { ja = "スタイル選択", en = "Select style" }
 
 [[command]]
 ids = ["tempo.max"]
-name = "Tempo curve always maximized"
+name = { ja = "Tempo curve always maximized", en = "Tempo curve always maximized" }
 
 [[command]]
 ids = ["timeline.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["timeline.open"]
-name = "Piano roll / Tempo curve"
+name = { ja = "Piano roll / Tempo curve", en = "Piano roll / Tempo curve" }
 
 [[command]]
 ids = ["track.add"]
-name = "トラック追加"
+name = { ja = "トラック追加", en = "Add track" }
 search = "add insert track"
 
 [[command]]
 ids = ["track.entry"]
-tooltip = "選んだトラックへ移動します。"
+tooltip = { ja = "選んだトラックへ移動します。", en = "Moves to the chosen track." }
 
 [[command]]
 ids = ["track.next"]
-name = "次のtrack"
+name = { ja = "次のtrack", en = "Next track" }
 
 [[command]]
 ids = ["track.patch"]
-name = "音色選択"
-tooltip = "楽器の音色を選びます。"
+name = { ja = "音色選択", en = "Select instrument" }
+tooltip = { ja = "楽器の音色を選びます。", en = "Chooses the instrument's sound." }
 search = "sound instrument"
 
 [[command]]
 ids = ["track.prev"]
-name = "前のtrack"
+name = { ja = "前のtrack", en = "Previous track" }
 
 [[command]]
 ids = ["track.rename"]
-name = "トラック名変更"
+name = { ja = "トラック名変更", en = "Rename track" }
 
 [[command]]
 ids = ["track.volume-down"]
-name = "現在のtrackを減音 −3 dB"
+name = { ja = "現在のtrackを減音 −3 dB", en = "Current track volume −3 dB" }
 search = "volume down"
 
 [[command]]
 ids = ["track.volume-up"]
-name = "現在のtrackを増音 +3 dB"
+name = { ja = "現在のtrackを増音 +3 dB", en = "Current track volume +3 dB" }
 search = "volume up"
 
 [[command]]
 ids = ["tracks.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close"
 
 [[command]]
 ids = ["trill.cancel"]
-name = "取消"
+name = { ja = "取消", en = "Cancel" }
 search = "cancel"
 
 [[command]]
 ids = ["view.browse"]
-name = "Views…"
+name = { ja = "Views…", en = "Views…" }
 search = "views view track ビュー 視点"
 
 [[command]]
 ids = ["view.mode"]
-name = "Notes / Raw"
+name = { ja = "Notes / Raw", en = "Notes / Raw" }
 
 [[command]]
 ids = ["voicevox.close"]
-name = "閉じる"
+name = { ja = "閉じる", en = "Close" }
 search = "close voicevox ずんだもん"
 
 [[command]]
 ids = ["voicevox.kill-quit"]
-name = "VOICEVOX engine を終了してアプリ終了"
+name = { ja = "VOICEVOX engine を終了してアプリ終了", en = "Quit the VOICEVOX engine and the app" }
 search = "kill quit exit voicevox ずんだもん"
 
 [[command]]
 ids = ["voicevox.open"]
-name = "VOICEVOX engine"
+name = { ja = "VOICEVOX engine", en = "VOICEVOX engine" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["voicevox.page"]
-name = "公式ページ"
+name = { ja = "公式ページ", en = "Official page" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["voicevox.pick"]
-name = "run.exe"
+name = { ja = "run.exe", en = "run.exe" }
 search = "voicevox ずんだもん"
 
 [[command]]
 ids = ["voicevox.singer"]
-name = "VOICEVOX: 現在のtrackの歌声を選ぶ"
+name = { ja = "VOICEVOX: 現在のtrackの歌声を選ぶ", en = "VOICEVOX: Choose the current track's voice" }
 search = "voicevox ずんだもん"

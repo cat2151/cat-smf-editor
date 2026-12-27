@@ -156,7 +156,11 @@ fn palette_to_timeout_saves_edits_and_requires_a_fresh_enter_after_the_lock() {
     assert_eq!(app.playback.repeat, None);
     *start = Instant::now() - Duration::from_millis(1500);
     let output = frame(&mut app, &ctx, vec![]);
-    let outlined: Vec<_> = labels(&output, "あと0分59秒").collect();
+    let remaining = cat_smf_editor::i18n::render(
+        "challenge_remaining",
+        &[("minutes", "0"), ("seconds", "59")],
+    );
+    let outlined: Vec<_> = labels(&output, &remaining).collect();
     assert_eq!(outlined.len(), 9);
     let (white, outline) = outlined.split_last().unwrap();
     assert_eq!(white.fallback_color, Color32::WHITE);
@@ -227,6 +231,28 @@ fn clicking_ok_dismisses_the_centered_timeout_modal() {
     frame(&mut app, &ctx, vec![Event::PointerMoved(pos), click(true)]);
     frame(&mut app, &ctx, vec![click(false)]);
     assert!(matches!(app.song_challenge, State::Off));
+}
+
+#[test]
+fn the_duration_dialog_with_its_error_is_english() {
+    let mut app = crate::view::tests::app(tracks::new_song());
+    app.song_challenge = State::Duration(DurationInput {
+        containers: [(0, 0); 4],
+        minutes: "0".into(),
+        focus: false,
+        invalid: true,
+    });
+    let texts = crate::view::tests::language::drawn(&mut app, &egui::Context::default());
+    crate::view::tests::language::assert_english(
+        "song challenge",
+        &texts,
+        &[
+            "challenge_minutes",
+            "challenge_minutes_invalid",
+            "challenge_start",
+            "challenge_cancel",
+        ],
+    );
 }
 
 #[test]

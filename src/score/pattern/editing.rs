@@ -22,7 +22,7 @@ impl Context {
         let p = c
             .patterns
             .get(&self.pattern)
-            .ok_or(message::PATTERN_EDIT_TARGET_NO_LONGER_EXISTS)?;
+            .ok_or(message::pattern_edit_target_no_longer_exists())?;
         if self.standalone {
             self.track = p.track;
             self.measure = 1;
@@ -42,22 +42,24 @@ impl Context {
         let p = c
             .patterns
             .get(&self.pattern)
-            .ok_or(message::PATTERN_EDIT_TARGET_NO_LONGER_EXISTS)?
+            .ok_or(message::pattern_edit_target_no_longer_exists())?
             .clone();
         let source = p.range()?;
         if self.standalone {
             if self.track != p.track || self.scene.is_some() {
-                return Err("patternの編集対象が変わりました".into());
+                return Err(crate::i18n::t("pattern_edit_target_changed").into());
             }
             let length = p.length()?;
             return Ok((p, source, (0, length)));
         }
-        let id = self.scene.ok_or("編集中のpatternに配置がありません")?;
+        let id = self
+            .scene
+            .ok_or(crate::i18n::t("edited_pattern_has_no_placement"))?;
         let scene = collection
             .scenes
             .iter()
             .find(|s| s.id == id)
-            .ok_or(message::MISSING_EDIT_SCENE)?;
+            .ok_or(message::missing_edit_scene())?;
         if self.track != p.track
             || !scene.cells.iter().any(|cell| {
                 u128::from(cell.measure) + 1 == self.measure
@@ -65,12 +67,12 @@ impl Context {
                     && self.placement.is_none_or(|id| id == cell.id)
             })
         {
-            return Err("編集中のsceneの配置が変わりました".into());
+            return Err(crate::i18n::t("edited_scene_placement_changed").into());
         }
         let start = scene.range(self.measure)?.0;
         let end = start
             .checked_add(p.length()?)
-            .ok_or("編集範囲が上限を超えました")?;
+            .ok_or(crate::i18n::t("edit_range_overflow"))?;
         Ok((p, source, (start, end)))
     }
     /// Crops the pattern to `selected` events of the edited track of `view` (the projection of
@@ -80,11 +82,13 @@ impl Context {
         let events = &view
             .tracks
             .get(self.track)
-            .ok_or("編集中のtrackが見つかりません")?
+            .ok_or(crate::i18n::t("edited_track_missing"))?
             .events;
         let mut keep = vec![false; events.len()];
         for &i in selected {
-            *keep.get_mut(i).ok_or("eventの選択が不正です")? = true;
+            *keep
+                .get_mut(i)
+                .ok_or(crate::i18n::t("invalid_event_selection"))? = true;
         }
         for (on, off) in edit::relocate::pairs(events.iter()).into_iter().enumerate() {
             if let Some(off) = off {
@@ -126,7 +130,7 @@ impl Context {
                 .scenes
                 .iter()
                 .find(|s| s.id == id)
-                .ok_or(message::MISSING_EDIT_SCENE)?;
+                .ok_or(message::missing_edit_scene())?;
             return crate::score::scene::projection::music(music, scene, &c);
         }
         let mut next = music.clone();
@@ -167,7 +171,7 @@ impl Context {
         let changed = edited
             .tracks
             .get(self.track)
-            .ok_or("編集中のtrackが見つかりません")?;
+            .ok_or(crate::i18n::t("edited_track_missing"))?;
         let events = body::extract(&changed.events, dest)?;
         let masked = |m: &Music| -> Result<Vec<u8>, String> {
             let mut copy = m.clone();
@@ -178,7 +182,7 @@ impl Context {
             crate::smf_io::encode(&copy)
         };
         if masked(view)? != masked(edited)? {
-            return Err("編集が選んだpatternの本体を超えています".into());
+            return Err(crate::i18n::t("edit_exceeds_pattern_body").into());
         }
         let mut next = base.clone();
         let track = &mut next.tracks[p.track];

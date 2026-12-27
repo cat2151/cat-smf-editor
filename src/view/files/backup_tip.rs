@@ -1,5 +1,6 @@
 use super::Action;
 use crate::app::App;
+use cat_smf_editor::i18n::{render, t};
 use eframe::egui;
 use std::path::Path;
 
@@ -45,7 +46,7 @@ pub(crate) fn notice_dialog(app: &mut App, ctx: &egui::Context) -> bool {
         if let Some(error) = &app.config.navigation.departure_error {
             ui.colored_label(egui::Color32::LIGHT_RED, error);
         }
-        close |= ui.button("enter / esc: 閉じる").clicked();
+        close |= ui.button(t("file_backup_close")).clicked();
     });
     super::super::comma_menu::swallow(ctx);
     if close {
@@ -71,9 +72,7 @@ fn body(app: &mut App, ui: &mut egui::Ui) {
     };
     let directory = root.join("backup");
     ui.set_max_width(650.0);
-    ui.label(
-        "TIPS : ファイルを上書き保存すると、元のファイルはバックアップディレクトリに保存されます",
-    );
+    ui.label(t("file_backup_tip"));
     let clicked = ui.link(directory.display().to_string()).clicked();
     if clicked && let Err(error) = open_directory(&directory) {
         app.config.navigation.departure_error = Some(error);
@@ -116,11 +115,19 @@ pub(super) fn open_directory(path: &Path) -> Result<(), String> {
             )
         };
         if result <= 32 {
-            return Err(format!("ShellExecuteWに失敗しました ({result})"));
+            return Err(render(
+                "file_shell_execute_failed",
+                &[("code", &result.to_string())],
+            ));
         }
         Ok(())
     })();
-    result.map_err(|e| format!("{}を開けません: {e}", path.display()))
+    result.map_err(|e| {
+        render(
+            "file_cannot_open",
+            &[("path", &path.display().to_string()), ("error", &e)],
+        )
+    })
 }
 
 #[link(name = "kernel32")]

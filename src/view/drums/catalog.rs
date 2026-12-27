@@ -1,5 +1,6 @@
 //! Use the selector's existing catalog metadata and exclusive four-role classifier.
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::{
     patch_reference::{PatchReference, Source},
     patch_roots::Roots,
@@ -67,7 +68,7 @@ pub(crate) fn prepare_in_background() {
 }
 
 pub(super) fn load(app: &mut App) -> Result<[Vec<PatchReference>; 4], String> {
-    let home = dirs::config_local_dir().ok_or("local applicationフォルダがありません")?;
+    let home = dirs::config_local_dir().ok_or(t("drum_catalog_no_local_app_data"))?;
     let paths = [
         home.join("clap-mml-render-tui/patch-catalog/cache/catalog.json"),
         home.join("cat-plugin-player/patch-catalog/surge-xt.json"),
@@ -121,9 +122,9 @@ pub(super) fn load(app: &mut App) -> Result<[Vec<PatchReference>; 4], String> {
         entries.sort_by(|a, b| a.display.cmp(&b.display));
         entries.dedup();
         if entries.is_empty() {
-            return Err(format!(
-                "catalogにinstall済みの{} patchがありません",
-                cat_smf_editor::score::drums::NAMES[row]
+            return Err(cat_smf_editor::i18n::render(
+                "drum_catalog_no_installed_patch",
+                &[("drum", cat_smf_editor::score::drums::NAMES[row])],
             ));
         }
     }
@@ -133,7 +134,7 @@ pub(super) fn load(app: &mut App) -> Result<[Vec<PatchReference>; 4], String> {
 pub(super) fn parse(bytes: &[u8]) -> Result<Catalog, String> {
     let catalog: Catalog = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
     if catalog.format_version != 5 {
-        return Err("対応していないpatch catalogのversionです".into());
+        return Err(t("drum_catalog_unsupported_version").into());
     }
     Ok(catalog)
 }

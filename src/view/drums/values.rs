@@ -1,5 +1,6 @@
 //! Row-local numeric controls use the same commit/undo path as keyboard input.
 use super::{commands::Op, *};
+use cat_smf_editor::i18n::t;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Field {
@@ -29,29 +30,39 @@ impl Field {
     }
     pub(super) fn error(self) -> &'static str {
         match self {
-            Self::Note => message::MIDI_NOTE_MUST_BE_0_127,
-            Self::Velocity => "Velocityは1～127で指定します",
-            Self::Swing => "Swingは1～99%で指定します",
+            Self::Note => message::midi_note_must_be_0_127(),
+            Self::Velocity => t("drum_velocity_range"),
+            Self::Swing => t("drum_swing_range"),
         }
     }
 }
 pub(super) fn level(patch: &Patch, row: usize) -> Result<f32, String> {
-    let id = patch.drums.as_ref().ok_or(message::NO_DRUM_SETTINGS)?.rows[row].layer;
+    let id = patch
+        .drums
+        .as_ref()
+        .ok_or(message::no_drum_settings())?
+        .rows[row]
+        .layer;
     patch
         .layers
         .iter()
         .find(|l| l.settings.id == id)
         .map(|l| l.settings.volume_db)
-        .ok_or(message::MISSING_INSTRUMENT_LAYER.into())
+        .ok_or(message::missing_instrument_layer().into())
 }
 pub(super) fn set_level(app: &mut App, row: usize, db: f32) -> Result<(), String> {
-    let mut patch = app.loaded.as_ref().ok_or(message::NO_SONG)?.patches[app.track].clone();
-    let id = patch.drums.as_ref().ok_or(message::NO_DRUM_SETTINGS)?.rows[row].layer;
+    let mut patch = app.loaded.as_ref().ok_or(message::no_song())?.patches[app.track].clone();
+    let id = patch
+        .drums
+        .as_ref()
+        .ok_or(message::no_drum_settings())?
+        .rows[row]
+        .layer;
     patch
         .layers
         .iter_mut()
         .find(|l| l.settings.id == id)
-        .ok_or(message::MISSING_INSTRUMENT_LAYER)?
+        .ok_or(message::missing_instrument_layer())?
         .settings
         .volume_db = db;
     patch.validate()?;
@@ -61,8 +72,8 @@ pub(super) fn set(app: &mut App, row: usize, field: Field, value: u8) -> Result<
     if !field.range().contains(&value) {
         return Err(field.error().into());
     }
-    let mut patch = app.loaded.as_ref().ok_or(message::NO_SONG)?.patches[app.track].clone();
-    let settings = patch.drums.as_mut().ok_or(message::NO_DRUM_SETTINGS)?;
+    let mut patch = app.loaded.as_ref().ok_or(message::no_song())?.patches[app.track].clone();
+    let settings = patch.drums.as_mut().ok_or(message::no_drum_settings())?;
     match field {
         Field::Note => settings.rows[row].output = value,
         Field::Velocity => settings.rows[row].velocity = value,
@@ -71,8 +82,12 @@ pub(super) fn set(app: &mut App, row: usize, field: Field, value: u8) -> Result<
     crate::player::selection::store_track(app, app.track, &patch)
 }
 pub(super) fn toggle_swing(app: &mut App, row: usize) -> Result<(), String> {
-    let mut patch = app.loaded.as_ref().ok_or(message::NO_SONG)?.patches[app.track].clone();
-    let r = &mut patch.drums.as_mut().ok_or(message::NO_DRUM_SETTINGS)?.rows[row];
+    let mut patch = app.loaded.as_ref().ok_or(message::no_song())?.patches[app.track].clone();
+    let r = &mut patch
+        .drums
+        .as_mut()
+        .ok_or(message::no_drum_settings())?
+        .rows[row];
     r.swing_enabled = !r.swing_enabled;
     crate::player::selection::store_track(app, app.track, &patch)
 }
@@ -81,13 +96,18 @@ pub(super) fn toggle_mute(app: &mut App, row: usize) -> Result<(), String> {
     if app.drum_editor.confirm_create {
         return Ok(());
     }
-    let mut patch = app.loaded.as_ref().ok_or(message::NO_SONG)?.patches[app.track].clone();
-    let id = patch.drums.as_ref().ok_or(message::NO_DRUM_SETTINGS)?.rows[row].layer;
+    let mut patch = app.loaded.as_ref().ok_or(message::no_song())?.patches[app.track].clone();
+    let id = patch
+        .drums
+        .as_ref()
+        .ok_or(message::no_drum_settings())?
+        .rows[row]
+        .layer;
     let layer = patch
         .layers
         .iter_mut()
         .find(|l| l.settings.id == id)
-        .ok_or(message::MISSING_INSTRUMENT_LAYER)?;
+        .ok_or(message::missing_instrument_layer())?;
     layer.settings.mute = !layer.settings.mute;
     crate::player::selection::store_track(app, app.track, &patch)
 }
@@ -142,7 +162,7 @@ pub(super) fn controls(
                         state.row == row && state.field == first + 1,
                     ),
                 )
-                .on_hover_text("Level · dB");
+                .on_hover_text(t("drum_level_db"));
             #[cfg(test)]
             ui.ctx()
                 .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-level", row)), response.rect));

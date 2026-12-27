@@ -24,8 +24,11 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         if let Some(error) = &app.player_selection.error {
             ui.colored_label(egui::Color32::LIGHT_RED, error);
         }
-        ui.hyperlink_to("Download cat-plugin-player", DOWNLOAD);
-        setup = ui.button("Setup").clicked();
+        ui.hyperlink_to(
+            cat_smf_editor::i18n::t("player_download_cat_plugin_player"),
+            DOWNLOAD,
+        );
+        setup = ui.button(cat_smf_editor::i18n::t("player_setup")).clicked();
     });
     if setup {
         app.player_selection.open = false;
@@ -55,7 +58,7 @@ pub(crate) fn show_loading(app: &App, ctx: &egui::Context) {
     modal.show(ctx, |ui| {
         ui.horizontal(|ui| {
             ui.spinner();
-            ui.label("now loading...");
+            ui.label(cat_smf_editor::i18n::t("player_now_loading"));
         });
     });
     ctx.request_repaint_after(std::time::Duration::from_millis(100));

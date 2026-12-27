@@ -113,7 +113,7 @@ fn body(a: &mut App, ui: &mut egui::Ui, p: Pane) {
                 let r = open_scene(a, id);
                 result(a, r);
             }
-            if button(ui, p, "create", "New scene").clicked() {
+            if button(ui, p, "create", cat_smf_editor::i18n::t("song_new_scene")).clicked() {
                 open_dialog(a, ui.ctx(), dialog::Purpose::Create, p);
             }
         }
@@ -121,9 +121,10 @@ fn body(a: &mut App, ui: &mut egui::Ui, p: Pane) {
         let playing =
             crate::play::transport::preparing(a) || crate::play::transport::tick(a).is_some();
         let label = if playing {
-            egui::RichText::new("▶ Playing").color(egui::Color32::LIGHT_GREEN)
+            egui::RichText::new(cat_smf_editor::i18n::t("song_playing"))
+                .color(egui::Color32::LIGHT_GREEN)
         } else {
-            egui::RichText::new("Stopped")
+            egui::RichText::new(cat_smf_editor::i18n::t("song_stopped"))
         };
         if button(ui, p, "transport", label).clicked() {
             if playing {
@@ -136,7 +137,7 @@ fn body(a: &mut App, ui: &mut egui::Ui, p: Pane) {
             ui.checkbox(&mut a.patterns.workspace.scene_window, "Scene");
             if a.patterns.recording.minimized()
                 && button(ui, p, "keyboard", "🎹")
-                    .on_hover_text("Virtual MIDI keyboard (Shift+R)")
+                    .on_hover_text(cat_smf_editor::i18n::t("song_keyboard_tooltip"))
                     .clicked()
             {
                 crate::view::recording::restore(ui.ctx());

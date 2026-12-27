@@ -1,4 +1,5 @@
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use eframe::egui;
 
 pub(crate) fn viewport() -> egui::ViewportId {
@@ -102,7 +103,7 @@ pub(crate) fn show(a: &mut App, ctx: &egui::Context) {
         .builder
         .get_or_insert_with(|| {
             let builder = egui::ViewportBuilder::default()
-                .with_title("ヘルプ")
+                .with_title(t("help_help"))
                 .with_active(false)
                 .with_inner_size([620.0, 680.0])
                 .with_min_inner_size([240.0, 160.0]);

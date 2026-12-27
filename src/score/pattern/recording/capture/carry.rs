@@ -36,7 +36,7 @@ pub fn carry(from: &Music, into: &mut Music) -> Result<(), String> {
         for e in &mut events {
             e.tick = tick
                 .checked_add(e.tick - p.tick)
-                .ok_or(message::STORAGE_OVERFLOW)?;
+                .ok_or(message::storage_overflow())?;
         }
         events.push(event(
             tick,

@@ -16,7 +16,10 @@ fn title_marks_unsaved_edits_and_clears_after_save_or_restoring_gain() {
             .unwrap()
     };
     let clean = "cat-smf-editor · first.mid · 1tracks";
-    let dirty = "cat-smf-editor · first.mid(更新) · 1tracks";
+    let dirty: &str = &format!(
+        "cat-smf-editor · first.mid{} · 1tracks",
+        cat_smf_editor::i18n::t("title_modified")
+    );
     assert_eq!(
         title(crate::egui_frame::headless(
             ctx.run_ui(Default::default(), |ui| crate::view::show(&mut f.app, ui))

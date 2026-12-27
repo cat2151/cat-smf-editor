@@ -48,7 +48,7 @@ pub(super) fn swing_controls(
         cursor,
         row.note.is_some(),
     )
-    .on_hover_text("Swing · Enter");
+    .on_hover_text(cat_smf_editor::i18n::t("kit_swing_enter"));
     #[cfg(test)]
     ui.ctx().data_mut(|d| {
         d.insert_temp(
@@ -79,7 +79,7 @@ pub(super) fn swing_controls(
             .data_mut(|d| d.remove::<egui::Rect>(egui::Id::unique(("kit-swing", row.slot))));
         return;
     };
-    let response = response.on_hover_text("Swing % · Enter / Wheel");
+    let response = response.on_hover_text(cat_smf_editor::i18n::t("kit_swing_enter_wheel"));
     #[cfg(test)]
     ui.ctx()
         .data_mut(|d| d.insert_temp(egui::Id::unique(("kit-swing", row.slot)), response.rect));

@@ -1,6 +1,7 @@
 # ADR 0008: SMFにはマシン依存の絶対pathを書かず、rootはアプリがcacheで持つ
 
 - 状態: 採用
+- 決定者: user（内蔵patchで空の`file`がplugin本体を指すこと、`path`の空は拒むこと）
 - 関連: [0006: instrument layerとstate cache](0006-instrument-layers-and-patch-state-cache.md)、参照型は`cat-plugin-player/shared/patch_reference.rs`
 
 ## 背景
@@ -23,6 +24,8 @@ SMFは最終的に公開する成果物であり、手元にだけ置くcache・
 - SMF内のpath区切りは常に`/`とする。OSのpathとSMFの相対pathの相互変換は1つの関数に集約し、書出しと読込の両方でそれを通す。
 - SMFの相対pathは、空・絶対path・drive指定・`..`・`\`を含むものを読込エラーにする。
   ただしeffect presetの空pathはroot自身を指す。Dragonfly・Shuのようにpresetが本体に組み込まれたpluginは、本体の`.clap`がrootになるため。
+- plugin本体に内蔵のpatch（Altitude・Apricot・Ninerなど）は、`file`を空にしてplugin本体を指し、`path`に本体の中の位置を書く。
+  空を認めるのは`file`だけで、どのpatchかを示す`path`の空は読込エラーのままにする。壊れたSMFを黙って別のpatchで開かないため。
 
 ### rootはアプリ側が持つ
 
@@ -32,6 +35,7 @@ SMFは最終的に公開する成果物であり、手元にだけ置くcache・
 - editorはその出力をcache directoryの`patch-roots-v1.json`へ保存する。cacheで解けないときだけplayerを起動して作り直し、1回のlookupで何件外れても起動は1回にする。cacheが当たる限り起動が速いまま保てる（[0006](0006-instrument-layers-and-patch-state-cache.md)）。
 - 復元時はplugin識別でcache上のrootを引き、相対pathを連結して実ファイルを特定する。
   rootにファイルが無い、または同じ相対pathが複数のrootに見つかる場合は復元エラーにし、別のpatchを黙って選ばない。
+  patchの空の`file`は、pluginの`bundle_path`と同じrootだけに当てる。空の相対pathは実在するroot全部に当たり、userのpatchの置き場も持つpluginでは1つに決まらないため。
 - cacheは再生成可能なデータとする。rootを移した場合は再検索でcacheだけが変わり、SMFは書き換えない。
 - [0006](0006-instrument-layers-and-patch-state-cache.md)のstate cacheはマシン内のデータなので、解決後の絶対pathを無効化判定に使ってよい。
 
@@ -44,6 +48,7 @@ SMFは最終的に公開する成果物であり、手元にだけ置くcache・
 - 絶対pathを残し、見つからないときだけ相対pathで探す: 公開物に個人情報が残り、互換層が恒久化する。
 - `%LOCALAPPDATA%`などの環境変数付きpathで書く: Windows依存のままで、Unixで読めず、手元のdirectory構成も漏れる。
 - 表示名だけで探し直す: 同名patchを区別できない（0006で却下済み）。
+- 内蔵patchの`file`に、本体の中の位置を`path`と同じく書く: その位置にfileは無いので、rootの特定もstate cacheの無効化判定もできない。
 
 ## 結果
 

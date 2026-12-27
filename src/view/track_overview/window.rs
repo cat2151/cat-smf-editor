@@ -288,7 +288,9 @@ fn draw(app: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>) {
                             action = Some(Action::TrackPlay(track, tick));
                             ui.close();
                         }
-                        if ui.button("g — jump").clicked()
+                        if ui
+                            .button(cat_smf_editor::i18n::t("overview_g_jump"))
+                            .clicked()
                             || ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::G))
                         {
                             action = Some(Action::Jump(track, tick));

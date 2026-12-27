@@ -262,11 +262,11 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     .resizable(false)
     .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
     .show(ctx, |ui| {
-        ui.label("Start → earlier · End ↓ later");
+        ui.label(cat_smf_editor::i18n::t("play_scope_order"));
         egui::Grid::new("play-scope")
             .spacing(egui::vec2(8.0, 8.0))
             .show(ui, |ui| {
-                ui.label("End ↓ / Start →");
+                ui.label(cat_smf_editor::i18n::t("play_scope_corner"));
                 for heading in [
                     "Current position / note",
                     "Beat / measure start",
@@ -323,10 +323,10 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                     ui.end_row();
                 }
             });
-        if ui.button("d — Stop").clicked() {
+        if ui.button(cat_smf_editor::i18n::t("play_d_stop")).clicked() {
             stopped = true;
         }
-        ui.label("Esc — Close · Space — Repeat last method");
+        ui.label(cat_smf_editor::i18n::t("play_close_or_repeat"));
     });
     app.playback.open = open;
     if stopped {

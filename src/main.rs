@@ -31,7 +31,15 @@ fn main() -> eframe::Result<()> {
 }
 
 fn run() -> eframe::Result<()> {
-    let (player, mid, render) = match store::cli::parse(std::env::args_os().skip(1)) {
+    let arguments = cat_smf_editor::i18n::arguments(
+        std::env::args_os().skip(1),
+        cat_smf_editor::i18n::os_language(),
+    )
+    .and_then(|(rest, language)| {
+        cat_smf_editor::i18n::initialize(language)?;
+        store::cli::parse(rest)
+    });
+    let (player, mid, render) = match arguments {
         Ok(store::cli::Arguments::Run { player, mid }) => (player, mid, None),
         Ok(store::cli::Arguments::Render(render)) => (None, None, Some(render)),
         Ok(store::cli::Arguments::Help) => {

@@ -2,7 +2,7 @@
 use super::*;
 use crate::view::patterns::Action;
 use cat_smf_editor::edit::meta_input::Kind;
-use cat_smf_editor::message;
+use cat_smf_editor::{i18n::t, message};
 
 #[derive(Clone)]
 pub(crate) enum Operation {
@@ -61,10 +61,10 @@ pub(crate) fn submit(
     request: Request,
 ) -> Result<Execution, String> {
     if request.target != Target::of(app) {
-        return Err("commandの対象が変わりました".into());
+        return Err(t("palette_command_target_changed").into());
     }
     if crate::view::modal::is_open(app) || app.patterns.confirming_creation() {
-        return Err("別のcommandが入力中です".into());
+        return Err(t("palette_another_command_in_progress").into());
     }
     if app.patterns.workspace.input_open()
         || matches!(
@@ -86,10 +86,10 @@ pub(crate) fn submit(
                 | Screen::Lyrics
         )
     {
-        return Err("別のeditorが入力中です".into());
+        return Err(t("palette_another_editor_in_progress").into());
     }
     if app.loaded.is_none() {
-        return Err(message::NO_SMF_LOADED.into());
+        return Err(message::no_smf_loaded().into());
     }
     super::super::command_input::start(app, ctx, request.operation)
 }

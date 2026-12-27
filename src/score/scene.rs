@@ -73,19 +73,22 @@ impl Scene {
         let index = usize::try_from(
             measure
                 .checked_sub(1)
-                .ok_or(message::INVALID_SCENE_MEASURE)?,
+                .ok_or(message::invalid_scene_measure())?,
         )
-        .map_err(|_| message::INVALID_SCENE_MEASURE)?;
-        let meter = self.meters.get(index).ok_or("sceneの小節が長さの外です")?;
+        .map_err(|_| message::invalid_scene_measure())?;
+        let meter = self
+            .meters
+            .get(index)
+            .ok_or(crate::i18n::t("scene_measure_out_of_length"))?;
         let start = self.meters[..index]
             .iter()
             .try_fold(0u64, |sum, m| sum.checked_add(m.ticks))
-            .ok_or(message::SCENE_LENGTH_OVERFLOW)?;
+            .ok_or(message::scene_length_overflow())?;
         Ok((
             start,
             start
                 .checked_add(meter.ticks)
-                .ok_or(message::SCENE_LENGTH_OVERFLOW)?,
+                .ok_or(message::scene_length_overflow())?,
         ))
     }
     pub fn meter_music(&self, division: u16) -> Result<Music, String> {
@@ -93,7 +96,7 @@ impl Scene {
         let mut tick = 0u64;
         for meter in &self.meters {
             if meter.numerator == 0 || meter.exponent > 63 || meter.ticks == 0 {
-                return Err("sceneの拍子が不正です".into());
+                return Err(crate::i18n::t("invalid_scene_meter").into());
             }
             events.push(Event {
                 tick,
@@ -104,7 +107,7 @@ impl Scene {
             });
             tick = tick
                 .checked_add(meter.ticks)
-                .ok_or(message::SCENE_LENGTH_OVERFLOW)?;
+                .ok_or(message::scene_length_overflow())?;
         }
         Ok(Music {
             format: 1,
@@ -123,22 +126,22 @@ pub fn validate(music: &Music, catalog: &Catalog) -> Result<(), String> {
             || scene.meters.is_empty()
             || scene.lanes.is_empty()
         {
-            return Err("sceneの識別子か長さが不正です".into());
+            return Err(crate::i18n::t("invalid_scene_id_or_length").into());
         }
         let mut lanes = BTreeSet::new();
         for id in &scene.lanes {
             if !lanes.insert(*id) || !collection.lanes.iter().any(|l| l.id == *id) {
-                return Err("sceneのlaneが見つからないか不正です".into());
+                return Err(crate::i18n::t("scene_lane_missing_or_invalid").into());
             }
         }
         let grid = scene.meter_music(music.division)?;
         let grid_time = MusicalTime::new(&grid);
         let map = grid_time
             .map(0)
-            .ok_or("sceneにはPPQNの時間単位が必要です")?;
+            .ok_or(crate::i18n::t("scene_requires_ppqn"))?;
         for i in 0..scene.meters.len() {
             if same_measure::bounds(map, i as u128 + 1)? != scene.range(i as u128 + 1)? {
-                return Err("sceneの拍子で小節の境界を正確に表せません".into());
+                return Err(crate::i18n::t("scene_meter_inexact").into());
             }
         }
         let mut cells = Vec::new();
@@ -155,22 +158,22 @@ pub fn validate(music: &Music, catalog: &Catalog) -> Result<(), String> {
                         ) > a
                 })
             {
-                return Err("sceneのcellが不正か重複しています".into());
+                return Err(crate::i18n::t("scene_cell_invalid_or_duplicated").into());
             }
             let destination = scene.range(u128::from(cell.measure) + 1)?;
             let p = catalog
                 .patterns
                 .get(&cell.pattern)
-                .ok_or(message::MISSING_SCENE_PATTERN)?;
+                .ok_or(message::missing_scene_pattern())?;
             if p.kind == crate::score::pattern::Kind::Loop {
-                return Err(message::LOOP_IS_NOT_PLACED.into());
+                return Err(message::loop_is_not_placed().into());
             }
             cells.push((
                 cell.lane,
                 cell.measure,
                 cell.measure
                     .checked_add(p.meters.len() as u64)
-                    .ok_or("sceneの配置が上限を超えました")?,
+                    .ok_or(crate::i18n::t("scene_placement_overflow"))?,
             ));
             let source = p.range()?;
             if scene
@@ -182,7 +185,7 @@ pub fn validate(music: &Music, catalog: &Catalog) -> Result<(), String> {
                     .checked_add(source.1 - source.0)
                     .is_none_or(|end| end > scene.range(scene.meters.len() as u128).unwrap().1)
             {
-                return Err("sceneのpatternの小節の長さが違います".into());
+                return Err(crate::i18n::t("scene_pattern_measure_length_differs").into());
             }
         }
     }
@@ -223,7 +226,7 @@ pub fn describe(data: &[u8]) -> String {
                 commented(c.song.iter().filter(|p| p.disabled).count())
             )
         })
-        .unwrap_or_else(|_| crate::message::INVALID.into())
+        .unwrap_or_else(|_| crate::message::invalid().into())
 }
 #[cfg(test)]
 mod tests;

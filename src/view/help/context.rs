@@ -27,6 +27,7 @@ pub(super) enum Target {
     Recent,
     Selection,
     SelectionMenu,
+    LayoutHistory,
 }
 
 #[derive(Default)]
@@ -126,6 +127,7 @@ fn resolve(a: &App, ctx: &egui::Context) -> Target {
         Screen::Recent => Target::Recent,
         Screen::Selection => Target::Selection,
         Screen::SelectionMenu => Target::SelectionMenu,
+        Screen::LayoutPicker => Target::LayoutHistory,
         Screen::Scene => Target::Scene,
         Screen::Song => Target::Song,
         // A query belongs to its pane, not to an unrelated root editor.
@@ -213,5 +215,6 @@ fn valid(a: &App, target: Target) -> bool {
             crate::view::event_selection::valid(a)
                 && a.event_selection.command_screen() == Screen::SelectionMenu
         }
+        Target::LayoutHistory => a.layout_picker.active(),
     }
 }

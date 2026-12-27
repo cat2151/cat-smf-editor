@@ -1,18 +1,19 @@
 //! Pattern-library operations own their arguments and searchable picker.
 use super::*;
 use crate::view::patterns::{self, Action};
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use cat_smf_editor::score::pattern::{Catalog, operations};
 fn midi_baseline(query: &str) -> Result<(u8, Option<u8>, u16), String> {
     let fields = query.split_whitespace().collect::<Vec<_>>();
     if fields.len() != 3 {
-        return Err("channel・CC番号かbend・値を入力してください".into());
+        return Err(t("command_enter_midi_baseline").into());
     }
     let channel = fields[0]
         .parse::<u8>()
         .ok()
         .filter(|c| (1..=16).contains(c))
-        .ok_or("channelは1–16で指定します")?
+        .ok_or(t("command_channel_range"))?
         - 1;
     let controller = if fields[1].eq_ignore_ascii_case("bend") {
         None
@@ -22,14 +23,14 @@ fn midi_baseline(query: &str) -> Result<(u8, Option<u8>, u16), String> {
                 .parse::<u8>()
                 .ok()
                 .filter(|&cc| cat_smf_editor::score::pattern::automation::supported_cc(cc))
-                .ok_or("対応していないCCの基準値です")?,
+                .ok_or(t("command_unsupported_cc_baseline"))?,
         )
     };
     let value = fields[2]
         .parse::<u16>()
         .ok()
         .filter(|&v| v <= if controller.is_some() { 127 } else { 16383 })
-        .ok_or("MIDIの基準値が不正です")?;
+        .ok_or(t("command_invalid_midi_baseline"))?;
     Ok((channel, controller, value))
 }
 pub(super) struct State {
@@ -49,7 +50,7 @@ pub(super) struct State {
 }
 impl State {
     pub(super) fn new(a: &App, action: Action) -> Result<Self, String> {
-        Catalog::read(&a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music)?;
+        Catalog::read(&a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music)?;
         Ok(Self {
             action,
             pending_value: None,
@@ -67,7 +68,7 @@ impl State {
         })
     }
     fn choices(&self, a: &App) -> Result<Vec<(Option<u64>, String)>, String> {
-        let m = &a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+        let m = &a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
         let c = Catalog::read(m)?;
         if self.sound {
             let out = c
@@ -96,10 +97,10 @@ impl State {
         container: Option<u64>,
     ) -> Result<(), String> {
         if value.is_some() && !matches!(self.action, Action::Structure | Action::MidiBaseline) {
-            return Err("このpattern操作には値の入力がありません".into());
+            return Err(t("command_pattern_takes_no_value").into());
         }
         if container.is_some() && self.action != Action::MoveContainer {
-            return Err("このpattern操作にはcontainerの入力がありません".into());
+            return Err(t("command_pattern_takes_no_container").into());
         }
         self.pending_value = value;
         self.pending_container = container;
@@ -107,17 +108,17 @@ impl State {
     }
     pub(super) fn apply(&mut self, a: &mut App, choice: Option<u64>) -> Result<bool, String> {
         if self.song != a.song_id {
-            return Err("patternの入力先が変わりました".into());
+            return Err(t("command_pattern_target_changed").into());
         }
         if self.midi {
-            let id = self.pattern.ok_or(message::MISSING_PATTERN)?;
+            let id = self.pattern.ok_or(message::missing_pattern())?;
             let (channel, controller, value) = midi_baseline(&self.query)?;
             patterns::workspace::mutate(a, |m| {
                 let c = Catalog::read(m)?;
                 let owner = c
                     .patterns
                     .get(&id)
-                    .ok_or(message::MISSING_PATTERN)?
+                    .ok_or(message::missing_pattern())?
                     .container;
                 cat_smf_editor::score::pattern::automation::set_midi_baseline(
                     m, owner, channel, controller, value,
@@ -126,11 +127,11 @@ impl State {
             return Ok(true);
         }
         if self.structure {
-            let id = self.pattern.ok_or(message::MISSING_PATTERN)?;
+            let id = self.pattern.ok_or(message::missing_pattern())?;
             let division = a
                 .loaded
                 .as_ref()
-                .ok_or(message::NO_SMF_LOADED)?
+                .ok_or(message::no_smf_loaded())?
                 .music
                 .division;
             let meters = cat_smf_editor::score::pattern::body::parse_meters(&self.query, division)?;
@@ -140,15 +141,15 @@ impl State {
         if self.sound {
             patterns::membership::move_to(
                 a,
-                self.pattern.ok_or(message::MISSING_PATTERN)?,
-                choice.ok_or(message::SELECT_A_CONTAINER)?,
+                self.pattern.ok_or(message::missing_pattern())?,
+                choice.ok_or(message::select_a_container())?,
             )?;
             a.patterns.selected = self.pattern;
             return Ok(true);
         }
-        let id = choice.ok_or("patternを選んでください")?;
+        let id = choice.ok_or(t("command_select_pattern"))?;
         match self.action {
-            Action::Create => return Err("作成の入力が不正です".into()),
+            Action::Create => return Err(t("command_invalid_create_input").into()),
             Action::Duplicate => patterns::library::create(a, Some(id))?,
             Action::Preview => {
                 a.patterns.timing.pattern = None;
@@ -156,11 +157,11 @@ impl State {
                 a.patterns.selected = Some(id);
             }
             Action::Structure => {
-                let c = Catalog::read(&a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music)?;
+                let c = Catalog::read(&a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music)?;
                 self.query = c
                     .patterns
                     .get(&id)
-                    .ok_or(message::MISSING_PATTERN)?
+                    .ok_or(message::missing_pattern())?
                     .meters
                     .iter()
                     .map(|m| format!("{}/{}", m.numerator, 1u64 << m.exponent))

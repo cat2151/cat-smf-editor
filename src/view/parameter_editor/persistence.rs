@@ -1,22 +1,23 @@
 use super::*;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 pub(super) fn current(app: &App) -> Result<Curve, String> {
     if let Some(layer) = app.parameter_editor.variation_layer {
         return variation::current(app, layer);
     }
     if let Some((id, target)) = &app.parameter_editor.pattern_curve {
-        let music = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+        let music = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
         let catalog = cat_smf_editor::score::pattern::Catalog::read(music)?;
-        let definition = catalog.patterns.get(id).ok_or(message::MISSING_PATTERN)?;
+        let definition = catalog.patterns.get(id).ok_or(message::missing_pattern())?;
         return cat_smf_editor::score::pattern::automation::curves(music, definition)?
             .into_iter()
             .find(|c| &c.target == target)
-            .ok_or("patternのparameterが見つかりません".into());
+            .ok_or(t("parameter_pattern_parameter_not_found").into());
     }
-    parameter_curve::read(&app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music)?
+    parameter_curve::read(&app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music)?
         .curves
         .remove(&source_track(app))
-        .ok_or(message::NOT_A_PARAMETER_TRACK.into())
+        .ok_or(message::not_a_parameter_track().into())
 }
 pub(super) fn store(app: &mut App, next: Curve) {
     let result = current(app).and_then(|old| {
@@ -44,15 +45,15 @@ pub(super) fn store(app: &mut App, next: Curve) {
 }
 
 pub(super) fn curve_owner(app: &App) -> Result<usize, String> {
-    let music = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     if let Some((id, _)) = &app.parameter_editor.pattern_curve {
         return cat_smf_editor::score::pattern::Catalog::read(music)?
             .patterns
             .get(id)
             .map(|p| p.track)
-            .ok_or(message::MISSING_PATTERN.into());
+            .ok_or(message::missing_pattern().into());
     }
     parameter_curve::read(music)?
         .owner(source_track(app))
-        .ok_or("automationの持ち主が見つかりません".into())
+        .ok_or(t("parameter_automation_owner_not_found").into())
 }

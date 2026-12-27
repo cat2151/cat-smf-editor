@@ -189,7 +189,7 @@ impl Viewport {
             ui.painter().text(
                 zone.center(),
                 egui::Align2::CENTER_CENTER,
-                "zoom",
+                cat_smf_editor::i18n::t("timeline_zoom"),
                 egui::FontId::monospace(if axis == 0 { 11.0 } else { 9.0 }),
                 if response.hovered() {
                     Color32::BLACK

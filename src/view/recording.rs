@@ -105,6 +105,9 @@ struct Session {
     owned: Vec<&'static str>,
     division: u16,
     clock: Instant,
+    /// Where tests stop the time, so slow frames do not move the session; `None` lets it run.
+    #[cfg(test)]
+    stopped: Option<Instant>,
     sounds: Vec<Sound>,
     selected: usize,
     /// Used while no instrument plays; the recorder owns a copy while playing.
@@ -152,6 +155,17 @@ struct Session {
     down: fn(u8) -> bool,
 }
 impl Session {
+    fn now(&self) -> Instant {
+        #[cfg(test)]
+        if let Some(at) = self.stopped {
+            return at;
+        }
+        Instant::now()
+    }
+    /// Session time: every reading goes through here, so tests can stop it.
+    fn elapsed(&self) -> std::time::Duration {
+        self.now().saturating_duration_since(self.clock)
+    }
     fn sound(&self) -> &Sound {
         &self.sounds[self.selected]
     }
@@ -207,7 +221,7 @@ pub(crate) fn render_click(a: &mut App) {
     s.click
         .as_ref()
         .unwrap()
-        .render(&mut [0.0; 2048], 2, 48000, Instant::now());
+        .render(&mut [0.0; 2048], 2, 48000, s.now());
     play::follow_click(s);
 }
 
@@ -390,7 +404,7 @@ fn own_window(
                     if play::kept(a) {
                         ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                     }
-                    return play::end(a, s, s.clock.elapsed());
+                    return play::end(a, s, s.elapsed());
                 }
             }
             super::help::observe_recording(a, ctx);

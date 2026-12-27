@@ -240,11 +240,11 @@ fn toggle(a: &mut App) -> Result<(), String> {
 fn resize(a: &mut App, length: Length) -> Result<(), String> {
     playback::measure(a)?;
     let context = crate::view::patterns::mode::editing(a, a.track)
-        .ok_or(message::PATTERN_EDIT_TARGET_NO_LONGER_EXISTS)?;
+        .ok_or(message::pattern_edit_target_no_longer_exists())?;
     let limit = a
         .loaded
         .as_ref()
-        .ok_or(message::NO_SONG)?
+        .ok_or(message::no_song())?
         .edit_range(context)?
         .1;
     let (track, number, pitch, step) = (a.track, a.drum_editor.page + 1, pitch(a), step(a));
@@ -253,7 +253,7 @@ fn resize(a: &mut App, length: Length) -> Result<(), String> {
 
 /// A placed note sounds briefly, through the same preview the kit uses.
 fn preview(a: &mut App, pitch: u8) -> Result<(), String> {
-    let patch = a.loaded.as_ref().ok_or(message::NO_SONG)?.patches[a.track].clone();
+    let patch = a.loaded.as_ref().ok_or(message::no_song())?.patches[a.track].clone();
     a.audition.stop_key();
     if !a
         .audition

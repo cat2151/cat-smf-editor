@@ -62,7 +62,16 @@ pub(super) fn advance(app: &mut App, ctx: &egui::Context) {
     browsers::open_first(app, ctx);
     let fraction = remaining.subsec_nanos();
     let seconds = remaining.as_secs() + u64::from(fraction != 0);
-    countdown(ctx, &format!("あと{}分{}秒", seconds / 60, seconds % 60));
+    countdown(
+        ctx,
+        &cat_smf_editor::i18n::render(
+            "challenge_remaining",
+            &[
+                ("minutes", &(seconds / 60).to_string()),
+                ("seconds", &(seconds % 60).to_string()),
+            ],
+        ),
+    );
     ctx.request_repaint_after(if fraction == 0 {
         Duration::from_secs(1)
     } else {
@@ -135,7 +144,7 @@ fn duration_dialog(ctx: &egui::Context, input: &mut DurationInput) -> Option<Sta
     let mut cancel = take_key(ctx, Key::Escape);
     super::presentation::modal(ctx, egui::Id::unique("song-challenge-duration")).show(ctx, |ui| {
         ui.heading("15-Minute Song Challenge");
-        ui.label("制限時間（分）");
+        ui.label(cat_smf_editor::i18n::t("challenge_minutes"));
         let mut output = egui::TextEdit::singleline(&mut input.minutes)
             .id(field)
             .desired_width(180.0)
@@ -156,11 +165,18 @@ fn duration_dialog(ctx: &egui::Context, input: &mut DurationInput) -> Option<Sta
             input.invalid = false;
         }
         if input.invalid {
-            ui.colored_label(Color32::LIGHT_RED, "1以上の整数を入力してください");
+            ui.colored_label(
+                Color32::LIGHT_RED,
+                cat_smf_editor::i18n::t("challenge_minutes_invalid"),
+            );
         }
         ui.horizontal(|ui| {
-            confirm |= ui.button("開始 · Enter").clicked();
-            cancel |= ui.button("キャンセル · Esc").clicked();
+            confirm |= ui
+                .button(cat_smf_editor::i18n::t("challenge_start"))
+                .clicked();
+            cancel |= ui
+                .button(cat_smf_editor::i18n::t("challenge_cancel"))
+                .clicked();
         });
     });
     if cancel {
@@ -203,8 +219,12 @@ fn finished_dialog(
             ui.vertical_centered(|ui| {
                 ui.add_space(24.0);
                 ui.add(
-                    egui::Label::new(egui::RichText::new("Time's Up!").size(54.0).strong())
-                        .selectable(false),
+                    egui::Label::new(
+                        egui::RichText::new(cat_smf_editor::i18n::t("challenge_time_up"))
+                            .size(54.0)
+                            .strong(),
+                    )
+                    .selectable(false),
                 );
                 if let Some(error) = error {
                     ui.add(

@@ -1,21 +1,22 @@
 //! Measure navigation and the drum editor's temporary audition scope.
 use super::*;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 
 pub(super) fn measure(app: &App) -> Result<drums::Measure, String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SONG)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_song())?;
     let result = drums::Measure::new(
         loaded
             .time
             .map(app.track)
-            .ok_or(message::MISSING_MEASURE_MAP)?,
+            .ok_or(message::missing_measure_map())?,
         loaded.music.division,
         app.drum_editor.page + 1,
     )?;
     if let Some(context) = crate::view::patterns::mode::editing(app, app.track) {
         let range = loaded.edit_range(context)?;
         if result.start < range.0 || result.end > range.1 {
-            return Err("小節がpatternの長さの外です".into());
+            return Err(t("drum_measure_outside_pattern").into());
         }
     }
     Ok(result)
@@ -43,11 +44,11 @@ fn phrase_tick(app: &App) -> Option<u64> {
 }
 
 pub(super) fn range(app: &App) -> Result<(u64, u64), String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SONG)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_song())?;
     let map = loaded
         .time
         .map(app.track)
-        .ok_or(message::MISSING_MEASURE_MAP)?;
+        .ok_or(message::missing_measure_map())?;
     let s = &app.drum_editor;
     let result = (
         drums::Measure::new(map, loaded.music.division, s.first)?.start,
@@ -56,7 +57,7 @@ pub(super) fn range(app: &App) -> Result<(u64, u64), String> {
     if let Some(context) = crate::view::patterns::mode::editing(app, app.track) {
         let range = loaded.edit_range(context)?;
         if result.0 < range.0 || result.1 > range.1 {
-            return Err("drumの範囲がpatternの長さの外です".into());
+            return Err(t("drum_range_outside_pattern").into());
         }
     }
     Ok(result)
@@ -89,7 +90,7 @@ pub(super) fn restart(app: &mut App) -> Result<(), String> {
     // The grid's range is the edited pattern's, not the Song's an earlier A-B repeat left.
     app.playback.repeat_mode = None;
     let prepared =
-        crate::play::transport::repeat::prepare(app, range).ok_or("drumのloopを準備できません")?;
+        crate::play::transport::repeat::prepare(app, range).ok_or(t("drum_loop_unavailable"))?;
     app.audition.stop();
     app.playback.active = None;
     app.playback.pending = Some(prepared);

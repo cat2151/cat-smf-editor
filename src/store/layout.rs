@@ -1,5 +1,6 @@
 //! `layout.toml`: which view sits in which pane. Re-read whenever the file changes; the app never
-//! writes back to it.
+//! writes back to it. A layout kept from the list of layouts goes to its own file beside the
+//! history, and whichever of the two was saved last is in use.
 use crate::view::dock::{Dock, Layout, Node, ViewKind};
 use serde::Deserialize;
 use std::{
@@ -9,13 +10,22 @@ use std::{
 
 #[cfg(test)]
 const TEMPLATE: &str = include_str!("../../config/layout.toml");
+pub(crate) mod history;
 pub(crate) mod location;
 pub(crate) mod monitors;
 pub(crate) mod placement;
+pub(crate) mod presets;
 mod runtime;
+mod write;
 use placement::{MonitorPlacement, Placement, Resolved};
-pub(crate) use runtime::update;
+#[cfg(test)]
+pub(crate) use runtime::poll;
+pub(crate) use runtime::{archive_in_use, update};
 pub(crate) const POLL: Duration = Duration::from_millis(500);
+/// The layout kept last from the list, in the local directory.
+pub(crate) const KEPT: &str = "layout-auto.toml";
+/// The directory of layouts put aside, in the local directory.
+pub(crate) const HISTORY: &str = "layouts";
 
 /// The panes as written in the file. Without a root tree the main window keeps the built-in
 /// look, which depends on the edit mode.
@@ -131,7 +141,10 @@ fn node(
 }
 
 pub(crate) fn parse(text: &str) -> Result<Spec, String> {
-    let file: File = toml::from_str(text).map_err(|e| e.to_string())?;
+    build(toml::from_str(text).map_err(|e| e.to_string())?)
+}
+
+fn build(file: File) -> Result<Spec, String> {
     let root = file.root.unwrap_or_default();
     let root = node(root.view, root.row, root.column, root.tabs)?;
     let docks = file
@@ -190,11 +203,17 @@ pub(crate) fn parse(text: &str) -> Result<Spec, String> {
     Ok(spec)
 }
 
-/// The layout in use, the file it came from and the last read failure.
+/// The layout in use, the file it came from and the last read failure. Of `layout.toml` and
+/// the kept layout the app writes, the one saved last is in use.
 #[derive(Default)]
 pub(crate) struct Watch {
     path: Option<PathBuf>,
-    modified: Option<SystemTime>,
+    /// Holds the kept layout and the history of layouts put aside.
+    local: Option<PathBuf>,
+    /// Of `path` and the kept layout.
+    modified: (Option<SystemTime>, Option<SystemTime>),
+    /// The file `candidate` was read from.
+    source: Option<PathBuf>,
     checked: Option<Instant>,
     pub spec: Spec,
     pub error: Option<String>,
@@ -209,16 +228,56 @@ impl Watch {
     /// Read only: a missing file means the built-in layout, never an auto-generated copy.
     #[cfg(test)]
     pub(crate) fn open(directory: &Path) -> Self {
-        Self::at(directory.join("layout.toml"))
+        Self::at(directory.join("layout.toml"), directory)
     }
 
-    pub(crate) fn at(path: PathBuf) -> Self {
+    /// `local` holds the kept layout and the history.
+    pub(crate) fn at(path: PathBuf, local: &Path) -> Self {
         let mut watch = Self {
-            path: Some(path.clone()),
+            path: Some(path),
+            local: Some(local.to_owned()),
             ..Self::default()
         };
         watch.reload();
         watch
+    }
+
+    fn kept(&self) -> Option<PathBuf> {
+        Some(self.local.as_ref()?.join(KEPT))
+    }
+
+    /// The directory of layouts put aside; `None` when the app writes nothing.
+    pub(crate) fn history(&self) -> Option<PathBuf> {
+        Some(self.local.as_ref()?.join(HISTORY))
+    }
+
+    /// Puts `spec` into the history unless it already holds the same layout.
+    pub(crate) fn archive(&self, spec: &Spec) -> Result<(), String> {
+        match self.history() {
+            Some(directory) => history::save(&directory, spec),
+            None => Ok(()),
+        }
+    }
+
+    /// Writes `spec` as the layout to start with, until `layout.toml` is saved after it. The
+    /// layout in use stays as shown. Without a directory to write it in nothing is kept.
+    pub(crate) fn keep(&mut self, spec: &Spec) -> Result<(), String> {
+        let Some(kept) = self.kept() else {
+            return Err(format!("no directory to keep {KEPT} in"));
+        };
+        let at = |error: std::io::Error| format!("{}: {error}", kept.display());
+        std::fs::create_dir_all(kept.parent().unwrap()).map_err(at)?;
+        history::publish(&kept, &write::write(spec), |temporary| {
+            std::fs::rename(temporary, &kept)
+        })
+        .map_err(at)?;
+        // The layout in use is already the one written, so the next poll must not read it again.
+        self.modified.1 = Some(
+            std::fs::metadata(&kept)
+                .and_then(|m| m.modified())
+                .map_err(at)?,
+        );
+        Ok(())
     }
 
     pub(crate) fn path(&self) -> Option<&Path> {
@@ -229,9 +288,14 @@ impl Watch {
         self.path.is_some()
     }
 
-    /// Re-reads the file when its modification time changed, at most once per `POLL`.
+    /// `poll` would look at the files.
+    pub(crate) fn due(&self, now: Instant) -> bool {
+        self.path.is_some() && !self.checked.is_some_and(|at| now - at < POLL)
+    }
+
+    /// Re-reads the files when a modification time changed, at most once per `POLL`.
     pub(crate) fn poll(&mut self, now: Instant) {
-        if self.path.is_none() || self.checked.is_some_and(|at| now - at < POLL) {
+        if !self.due(now) {
             return;
         }
         self.checked = Some(now);
@@ -246,16 +310,27 @@ impl Watch {
     }
 
     fn reload(&mut self) {
-        let Some(path) = &self.path else {
+        let Some(written) = self.path.clone() else {
             return;
         };
-        let modified = match std::fs::metadata(path).and_then(|m| m.modified()) {
-            Ok(modified) => Some(modified),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        let kept = self.kept();
+        let modified = |path: &Path| match std::fs::metadata(path).and_then(|m| m.modified()) {
+            Ok(modified) => Ok(Some(modified)),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(format!("{}: {error}", path.display())),
+        };
+        let modified = modified(&written).and_then(|by_hand| {
+            Ok((
+                by_hand,
+                kept.as_deref().map(modified).transpose()?.flatten(),
+            ))
+        });
+        let modified = match modified {
+            Ok(modified) => modified,
             Err(error) => {
                 self.candidate = None;
-                self.modified = None;
-                self.error = Some(format!("{}: {error}", path.display()));
+                self.modified = Default::default();
+                self.error = Some(error);
                 return;
             }
         };
@@ -263,15 +338,21 @@ impl Watch {
             return;
         }
         self.modified = modified;
-        if modified.is_none() {
-            self.spec = Spec::default();
-            self.generation += 1;
-            self.resolved.clear();
-            self.candidate = None;
-            self.error = None;
-            return;
-        }
-        match std::fs::read_to_string(path)
+        let path = match (modified, kept) {
+            ((by_hand, Some(at)), Some(kept)) if by_hand.is_none_or(|by_hand| at > by_hand) => kept,
+            ((Some(_), _), _) => written,
+            ((None, _), _) => {
+                self.spec = Spec::default();
+                self.generation += 1;
+                self.resolved.clear();
+                self.candidate = None;
+                self.source = None;
+                self.error = None;
+                return;
+            }
+        };
+        self.source = Some(path.clone());
+        match std::fs::read_to_string(&path)
             .map_err(|e| e.to_string())
             .and_then(|text| parse(&text))
         {
@@ -288,6 +369,17 @@ impl Watch {
         }
     }
 
+    /// Puts `spec` in use without touching the file, as if the file had just been read with it.
+    /// On a placement error the layout in use stays.
+    pub(crate) fn show(&mut self, spec: Spec) -> Result<(), String> {
+        self.resolved = resolve(&spec)?;
+        self.spec = spec.clone();
+        // A monitor placement is placed again on each poll from the candidate.
+        self.candidate = Some(spec);
+        self.generation += 1;
+        Ok(())
+    }
+
     /// `true` when the candidate became the layout in use.
     fn resolve_candidate(&mut self) -> bool {
         let Some(spec) = &self.candidate else {
@@ -301,10 +393,8 @@ impl Watch {
                 true
             }
             Err(error) => {
-                self.error = Some(format!(
-                    "{}: {error}",
-                    self.path.as_ref().unwrap().display()
-                ));
+                let source = self.source.as_ref().or(self.path.as_ref()).unwrap();
+                self.error = Some(format!("{}: {error}", source.display()));
                 false
             }
         }

@@ -125,7 +125,7 @@ impl Document {
             let directory = self
                 .directory
                 .as_ref()
-                .ok_or(message::BACKUP_DIRECTORY_IS_UNAVAILABLE)?;
+                .ok_or(message::backup_directory_is_unavailable())?;
             super::saved_write::replace_with_backup(
                 path,
                 &self.bytes,
@@ -170,7 +170,7 @@ impl Document {
 
     pub fn remember(&mut self, path: &Path, music: &Music) -> Result<(), String> {
         if self.key.as_deref().is_some_and(|key| key != path) {
-            return Err("MIDIが変わりました".into());
+            return Err(cat_smf_editor::i18n::t("midi_changed").into());
         }
         self.bytes = smf_io::encode(music)?;
         self.auto_save = super::auto_save::enabled(music);
@@ -201,7 +201,10 @@ impl Document {
     }
 
     pub fn save(&mut self) -> Result<(), String> {
-        let path = self.key.as_ref().ok_or("MIDIが開かれていません")?;
+        let path = self
+            .key
+            .as_ref()
+            .ok_or(cat_smf_editor::i18n::t("no_midi_open"))?;
         if !self.dirty() {
             self.auto_save_stopped = false;
             self.error = None;
@@ -210,7 +213,7 @@ impl Document {
         let directory = self
             .directory
             .as_ref()
-            .ok_or(message::BACKUP_DIRECTORY_IS_UNAVAILABLE)?;
+            .ok_or(message::backup_directory_is_unavailable())?;
         super::saved_write::replace_with_backup(
             path,
             &self.bytes,

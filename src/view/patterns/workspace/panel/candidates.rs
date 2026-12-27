@@ -100,7 +100,11 @@ pub(super) fn show(
                         if focused && !cells && part == PatternOrScene::Pattern(id) =>
                     {
                         let stroke = super::super::super::beacon::stroke(ui.ctx());
-                        let b = ui.put(rect, egui::Button::new("Edit · E").stroke(stroke));
+                        let b = ui.put(
+                            rect,
+                            egui::Button::new(cat_smf_editor::i18n::t("song_edit_e"))
+                                .stroke(stroke),
+                        );
                         #[cfg(test)]
                         ui.ctx().data_mut(|d| {
                             d.insert_temp(egui::Id::unique((p.title(), "beacon-edit")), b.rect)
@@ -134,7 +138,7 @@ pub(super) fn show(
     let _ = list;
     // Outside the scroll area, so it stays reachable however many parts there are.
     if button(ui, p, "new-pattern", "+")
-        .on_hover_text("新規pattern (N)")
+        .on_hover_text(cat_smf_editor::i18n::t("song_new_pattern_tooltip"))
         .clicked()
     {
         library::add(a, ui.ctx());

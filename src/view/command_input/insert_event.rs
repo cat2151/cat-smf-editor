@@ -21,10 +21,10 @@ pub(super) struct State {
 pub(super) fn apply(app: &mut App, kind: Kind, text: &str) -> Result<(), String> {
     if kind == Kind::Chord
         && cat_smf_editor::score::chord_guide::track(
-            &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music,
+            &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music,
         ) != Some(app.track)
     {
-        return Err(message::SELECT_THE_CHORD_GUIDE_TRACK.into());
+        return Err(message::select_the_chord_guide_track().into());
     }
     apply_at(app, kind, text, crate::play::playback::location(app).0)
 }
@@ -33,14 +33,14 @@ fn apply_at(app: &mut App, kind: Kind, text: &str, tick: u64) -> Result<(), Stri
     let before = app
         .loaded
         .as_ref()
-        .ok_or(message::NO_SMF_LOADED)?
+        .ok_or(message::no_smf_loaded())?
         .music
         .clone();
     let mut music = before.clone();
     let track = music
         .tracks
         .get_mut(app.track)
-        .ok_or(message::INVALID_TRACK)?;
+        .ok_or(message::invalid_track())?;
     let source = if app.track_view.cursor_tick.is_some() || app.cursor_position.is_some() {
         None
     } else if app.note_mode {

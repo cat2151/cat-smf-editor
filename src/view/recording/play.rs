@@ -35,7 +35,7 @@ pub(super) fn start(a: &mut App, s: &mut Session) -> bool {
     s.error = s.click.is_none().then(|| {
         a.audition
             .error()
-            .unwrap_or(message::CANNOT_OPEN_RECORDING_INSTRUMENT)
+            .unwrap_or(message::cannot_open_recording_instrument())
             .to_owned()
     });
     if s.click.is_some() {
@@ -48,7 +48,7 @@ pub(super) fn start(a: &mut App, s: &mut Session) -> bool {
 /// Leaves the playing container with its keys released, keeping changes made while playing;
 /// its phrase goes on.
 pub(super) fn leave(s: &mut Session) {
-    let at = s.clock.elapsed();
+    let at = s.elapsed();
     if let Some(r) = s.recorder.as_mut() {
         let released = r.release_all(at);
         send(s, released, 0, at);
@@ -92,7 +92,7 @@ pub(super) fn armed(s: &Session) -> bool {
 
 /// A clicked transport button; `true` closes the window.
 pub(super) fn button(a: &mut App, s: &mut Session, button: window::Button) -> bool {
-    let at = s.clock.elapsed();
+    let at = s.elapsed();
     match button {
         window::Button::Rec if !armed(s) => {
             if let Some(r) = s.recorder.as_mut() {
@@ -213,7 +213,7 @@ pub(super) fn point(s: &mut Session, from: window::Pointer, target: Option<Pad>)
     if previous == target {
         return;
     }
-    let at = s.clock.elapsed();
+    let at = s.elapsed();
     if let Some(pad) = previous {
         sound(s, pad, false, at);
     }
@@ -307,7 +307,7 @@ pub(super) fn advance(a: &mut App, s: &mut Session) -> bool {
     if super::phrase::follow_patch(a, s) {
         return true;
     }
-    let at = s.clock.elapsed();
+    let at = s.elapsed();
     // An ended Capture phrase takes the sweep it was played under.
     if let Err(error) = super::capture::flush(a, s, false) {
         s.error = Some(error);
@@ -321,7 +321,7 @@ pub(super) fn suspend(s: &mut Session) {
         .recorder
         .as_ref()
         .map_or(vec![], |r| r.held_pads().collect());
-    let at = s.clock.elapsed();
+    let at = s.elapsed();
     for pad in pads {
         sound(s, pad, false, at);
     }
@@ -337,7 +337,7 @@ pub(super) fn process(a: &mut App, ctx: &egui::Context, s: &mut Session, active:
         suspend(s);
         return false;
     }
-    let at = s.clock.elapsed();
+    let at = s.elapsed();
     let focused = active
         && ctx.input(|i| {
             i.focused

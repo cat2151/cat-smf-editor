@@ -7,12 +7,12 @@ use cat_smf_editor::score::{instrument::Patch, pattern::Catalog};
 
 /// Single-pattern audition shares the arrangement expansion and container voice plan.
 pub fn prepare(a: &App, id: u64) -> Result<Prepared, String> {
-    let loaded = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let c = Catalog::read(&loaded.music)?;
     let p = c
         .patterns
         .get(&id)
-        .ok_or("試聴するpatternが見つかりません")?;
+        .ok_or(cat_smf_editor::i18n::t("song_audition_pattern_not_found"))?;
     let tempo = super::timing::pattern(a, id)?;
     crate::play::arrangement::prepare_occurrences(
         a,
@@ -39,15 +39,15 @@ pub fn remaining(a: &App, id: u64, start: f64, duration: f64) -> Option<Prepared
     Some(p)
 }
 pub fn sound(a: &App, id: u64) -> Result<(usize, Patch), String> {
-    let loaded = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let music = &loaded.music;
     let c = Catalog::read(music)?;
-    let p = c.patterns.get(&id).ok_or(message::MISSING_PATTERN)?;
+    let p = c.patterns.get(&id).ok_or(message::missing_pattern())?;
     let track = p.track;
     let patch = loaded
         .patches
         .get(track)
-        .ok_or(message::MISSING_CONTAINER_SOUND)?
+        .ok_or(message::missing_container_sound())?
         .clone();
     Ok((track, patch))
 }

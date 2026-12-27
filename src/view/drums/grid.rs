@@ -25,7 +25,7 @@ pub(super) fn show(
     let rect = |x, y, w, h| Rect::from_min_size(area.min + egui::vec2(x, y), egui::vec2(w, h));
     ui.put(
         rect(lane + 4.0, 0.0, instrument, 24.0),
-        egui::Label::new("Instrument").truncate(),
+        egui::Label::new(cat_smf_editor::i18n::t("drum_instrument")).truncate(),
     );
     for step in 0..measure.steps.len() {
         let x = step_x + step as f32 * pitch;
@@ -55,7 +55,7 @@ pub(super) fn show(
                 rect(0.0, y, lane, 34.0),
                 egui::Button::new(text).frame(false).truncate(),
             )
-            .on_hover_text("Mute · M");
+            .on_hover_text(cat_smf_editor::i18n::t("drum_mute_m"));
         #[cfg(test)]
         ui.ctx()
             .data_mut(|d| d.insert_temp(egui::Id::unique(("drum-mute", row)), response.rect));

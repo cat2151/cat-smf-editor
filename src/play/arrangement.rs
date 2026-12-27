@@ -17,7 +17,7 @@ use cat_smf_editor::score::{
     scene::arrangement,
 };
 pub fn prepare(a: &App, scene: Option<u64>) -> Result<Prepared, String> {
-    let music = &a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     let (occurrences, end) = arrangement::occurrences(music, scene)?;
     prepare_occurrences(
         a,
@@ -29,7 +29,7 @@ pub fn prepare(a: &App, scene: Option<u64>) -> Result<Prepared, String> {
     )
 }
 fn tempo(a: &App, scene: Option<u64>) -> Result<TempoMap, String> {
-    let music = &a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     if let Some(scene) = scene {
         crate::view::patterns::timing::scene(a, scene)
     } else {
@@ -44,7 +44,7 @@ pub(crate) fn prepare_occurrences(
     mode: Mode,
     clock_track: usize,
 ) -> Result<Prepared, String> {
-    let loaded = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let c = Catalog::read(&loaded.music)?;
     let expansion =
         cat_smf_editor::score::pattern::render::expand(&loaded.music, &c, occurrences, end_tick)?;
@@ -54,7 +54,7 @@ pub(crate) fn prepare_occurrences(
         let patch = loaded
             .patches
             .get(track)
-            .ok_or(message::MISSING_CONTAINER_SOUND)?
+            .ok_or(message::missing_container_sound())?
             .clone();
         let view = NoteView::new(events);
         let selected = events
@@ -127,7 +127,7 @@ pub fn start_at(a: &mut App, scene: Option<u64>, measure: u64) {
     let tick = a
         .loaded
         .as_ref()
-        .ok_or_else(|| message::NO_SMF_LOADED.to_string())
+        .ok_or_else(|| message::no_smf_loaded().to_string())
         .and_then(|l| arrangement::measure_tick(&l.music, scene, measure));
     match tick {
         Ok(tick) => start_from(a, scene, tick),

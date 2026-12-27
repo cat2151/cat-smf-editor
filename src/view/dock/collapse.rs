@@ -178,11 +178,7 @@ fn paint_side_title(ui: &egui::Ui, strip: egui::Rect, button_bottom: f32, title:
 }
 
 fn hint(open: bool) -> &'static str {
-    if open {
-        "折りたたむ"
-    } else {
-        "折りたたみを解除する"
-    }
+    cat_smf_editor::i18n::t(if open { "pane_fold" } else { "pane_unfold" })
 }
 
 /// The chevron points the way the pane goes: down and right inside a column as in a tree view,

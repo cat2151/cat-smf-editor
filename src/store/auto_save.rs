@@ -29,7 +29,7 @@ pub(crate) fn enabled(music: &Music) -> bool {
 
 fn write(music: &mut Music, enabled: bool) -> Result<(), String> {
     if music.tracks.is_empty() {
-        return Err("SMF trackが開かれていません".into());
+        return Err(cat_smf_editor::i18n::t("no_smf_track_open").into());
     }
     for track in &mut music.tracks {
         track.events.retain(|e| !owned(e));
@@ -67,7 +67,7 @@ impl crate::app::App {
     }
 
     pub(crate) fn enable_auto_save(&mut self) -> Result<(), String> {
-        let loaded = self.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+        let loaded = self.loaded.as_ref().ok_or(message::no_smf_loaded())?;
         let before = loaded.music.clone();
         let mut music = before.clone();
         write(&mut music, true)?;

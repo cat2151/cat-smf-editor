@@ -24,7 +24,7 @@ impl App {
         let directory = document
             .directory
             .as_ref()
-            .ok_or(message::BACKUP_DIRECTORY_IS_UNAVAILABLE)?
+            .ok_or(message::backup_directory_is_unavailable())?
             .join("song-challenges");
         std::fs::create_dir_all(&directory)
             .map_err(|error| format!("{}: {error}", directory.display()))?;
@@ -43,12 +43,14 @@ fn starter_song(app: &mut App) -> Result<(Music, [(usize, u64); 4]), String> {
         &mut app.state_cache,
         app.player_selection.executable.clone(),
     )
-    .map_err(|error| format!("既定のドラムキットを読み込めません: {error}"))?;
+    .map_err(|error| {
+        cat_smf_editor::i18n::render("default_kit_unreadable", &[("error", &error.to_string())])
+    })?;
     let kick = patch
         .kit
         .as_ref()
         .and_then(drum_kit::kick_pitch)
-        .ok_or("既定のドラムキットにキックが見つかりません")?;
+        .ok_or(cat_smf_editor::i18n::t("default_kit_has_no_kick"))?;
     let mut music = tracks::new_song();
     // The regular new file's example note is replaced by the arranged drum pattern.
     music.tracks[0]
@@ -108,7 +110,7 @@ fn save_new(document: &mut Document, directory: &Path, timestamp: &str) -> Resul
             Err(error) => return Err(message::cannot_save(path.display(), error)),
         }
     }
-    Err("チャレンジのファイル名を確保できません".into())
+    Err(cat_smf_editor::i18n::t("challenge_file_name_unavailable").into())
 }
 
 #[cfg(test)]

@@ -15,7 +15,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
             if value == [1] {
                 "Chord guide"
             } else {
-                message::INVALID
+                message::invalid()
             }
             .into(),
         )
@@ -23,7 +23,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
         (
             "Chord",
             crate::score::chord_guide::chord_text(data)
-                .unwrap_or(message::INVALID)
+                .unwrap_or(message::invalid())
                 .to_owned(),
         )
     } else if data.starts_with(crate::score::performance::PREFIX) {
@@ -37,7 +37,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
             if data.strip_prefix(crate::score::performance::OWNER) == Some(&[1][..]) {
                 "Container".into()
             } else {
-                message::INVALID.into()
+                message::invalid().into()
             },
         )
     } else if data.starts_with(crate::score::pattern::automation::PREFIX) {
@@ -76,7 +76,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
         let state = if value == b"\x01\x01" {
             "On"
         } else {
-            message::INVALID
+            message::invalid()
         };
         ("Auto save", state.into())
     } else if let Some(json) = data.strip_prefix(crate::voicevox::voice::PREFIX) {
@@ -84,7 +84,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
             "VOICEVOX voice",
             serde_json::from_slice::<crate::voicevox::Voice>(json)
                 .map(|v| v.label())
-                .unwrap_or_else(|_| message::INVALID.into()),
+                .unwrap_or_else(|_| message::invalid().into()),
         )
     } else if let Some(json) = data.strip_prefix(crate::score::macro_values::PREFIX) {
         (
@@ -124,7 +124,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
                     }
                     parts.join(" · ")
                 })
-                .unwrap_or_else(|_| message::INVALID.into()),
+                .unwrap_or_else(|_| message::invalid().into()),
         )
     } else if let Some(json) = data.strip_prefix(crate::score::macro_curve::PREFIX) {
         (
@@ -160,7 +160,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
                         .collect::<Vec<_>>()
                         .join(" · ")
                 })
-                .unwrap_or_else(|_| message::INVALID.into()),
+                .unwrap_or_else(|_| message::invalid().into()),
         )
     } else if let Some(json) = data.strip_prefix(instrument_layers::PREFIX) {
         ("Instrument layers", references(json, true))
@@ -186,7 +186,7 @@ pub(super) fn parts(data: &[u8]) -> Option<Vec<Part>> {
 fn group(json: &[u8]) -> String {
     match serde_json::from_slice::<crate::edit::parameter_curve::Group>(json) {
         Ok(group) if group.version == 1 && group.id != 0 => format!("{}", group.id),
-        _ => message::INVALID.into(),
+        _ => message::invalid().into(),
     }
 }
 
@@ -235,7 +235,7 @@ fn volume(value: &[u8]) -> String {
             let gain = f32::from_le_bytes(gain.try_into().unwrap());
             format!("{:+.1} dB", 20.0 * gain.log10())
         }
-        _ => message::INVALID.into(),
+        _ => message::invalid().into(),
     }
 }
 

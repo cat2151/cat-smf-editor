@@ -19,7 +19,7 @@ pub(super) fn picker_ui(app: &mut App, ctx: &egui::Context) {
         let response = ui.add(
             // Search remains the text owner while navigating parameter rows.
             egui::TextEdit::singleline(&mut p.query)
-                .hint_text("Parameter…")
+                .hint_text(cat_smf_editor::i18n::t("parameter_parameter"))
                 .desired_width(f32::INFINITY),
         );
         if p.focus {

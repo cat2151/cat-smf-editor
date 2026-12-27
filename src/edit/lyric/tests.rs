@@ -82,10 +82,10 @@ fn only_a_note_on_takes_a_lyric_and_empty_lyrics_are_skipped_when_read() {
     assert_eq!(text_at(&t.events, 0).as_deref(), Some("ど"));
     assert_eq!(
         set(&mut t, 2, "ら"),
-        Err(crate::message::NOT_A_NOTE_ON.into())
+        Err(crate::message::not_a_note_on().into())
     );
     assert_eq!(
         set(&mut t, 9, "ら"),
-        Err(crate::message::NOT_A_NOTE_ON.into())
+        Err(crate::message::not_a_note_on().into())
     );
 }

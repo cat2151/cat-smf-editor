@@ -223,9 +223,9 @@ pub fn reset_windows(a: &mut App) {
     }
 }
 pub fn open_scene(a: &mut App, id: u64) -> Result<(), String> {
-    let c = scene::read(&a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music)?;
+    let c = scene::read(&a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music)?;
     if !c.scenes.iter().any(|s| s.id == id) {
-        return Err(message::MISSING_SCENE.into());
+        return Err(message::missing_scene().into());
     }
     a.patterns.workspace.scene = Some(id);
     a.patterns.timing.scene = None;
@@ -239,7 +239,7 @@ pub fn open_scene(a: &mut App, id: u64) -> Result<(), String> {
 pub fn place(a: &mut App, p: Pane, part: Option<PatternOrScene>) -> Result<(), String> {
     let id = scene_id(a, p);
     if p == Pane::Scene && id.is_none() {
-        return Err("先にsceneを作ってください".into());
+        return Err(cat_smf_editor::i18n::t("song_create_scene_first").into());
     }
     let s = a.patterns.workspace.selection(p);
     let (row, measure) = (s.row, s.measure);
@@ -247,7 +247,7 @@ pub fn place(a: &mut App, p: Pane, part: Option<PatternOrScene>) -> Result<(), S
         let Some(lane) = lane(a, p) else {
             return Ok(());
         };
-        let collection = scene::read(&a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music)?;
+        let collection = scene::read(&a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music)?;
         let measure =
             model::covering(&collection, id, lane, measure).map_or(measure, |(_, start)| start);
         return mutate(a, |m| model::place(m, id, lane, measure, None));
@@ -291,7 +291,7 @@ pub fn mutate(
 pub fn place_selected(a: &mut App, p: Pane) {
     let part = a.patterns.workspace.selection(p).choice;
     let r = part
-        .ok_or(message::SELECT_A_PATTERN_OR_SCENE.into())
+        .ok_or(message::select_a_pattern_or_scene().into())
         .and_then(|part| place(a, p, Some(part)));
     result(a, r);
 }

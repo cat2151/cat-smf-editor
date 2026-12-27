@@ -125,13 +125,22 @@ pub(crate) fn menu(a: &mut App, ctx: &egui::Context) {
     .open(&mut open)
     .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
     .show(ctx, |ui| {
-        if ui.button("Enter — Song").clicked() {
+        if ui
+            .button(cat_smf_editor::i18n::t("overview_enter_song"))
+            .clicked()
+        {
             action = Some(false);
         }
-        if ui.button("T — Container").clicked() {
+        if ui
+            .button(cat_smf_editor::i18n::t("overview_t_container"))
+            .clicked()
+        {
             action = Some(true);
         }
-        if ui.button("D — Stop").clicked() {
+        if ui
+            .button(cat_smf_editor::i18n::t("overview_d_stop"))
+            .clicked()
+        {
             stopped = true;
         }
     });

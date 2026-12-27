@@ -6,7 +6,7 @@ pub(super) fn prepare(
     collection: &parameter_curve::Collection,
     plans: &mut Vec<Arc<OwnerPlan>>,
 ) -> Result<(), String> {
-    let music = &app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &app.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     let windows = cat_smf_editor::score::performance::read(music)?;
     for part in parts
         .iter()
@@ -18,7 +18,7 @@ pub(super) fn prepare(
             .keys()
             .any(|&track| collection.owner(track) == Some(owner))
         {
-            return Err("演奏表現の範囲は通常のparameter trackと持ち主を共有できません".into());
+            return Err(cat_smf_editor::i18n::t("performance_range_owner_shared").into());
         }
         let events = BTreeMap::from([(owner, music.tracks[owner].events.clone())]);
         let plan = super::pattern::prepare(

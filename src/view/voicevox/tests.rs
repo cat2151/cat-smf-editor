@@ -44,7 +44,10 @@ fn comma_v_opens_the_page_and_saves_the_chosen_run_exe_by_keyboard_only() {
     let output = press(&mut app, &ctx, egui::Key::V);
     assert!(app.voicevox.wizard);
     assert!(!app.comma_menu.open);
-    assert!(shows(&output, "r: run.exe") && shows(&output, "o: 公式ページ"));
+    assert!(
+        shows(&output, "r: run.exe")
+            && shows(&output, cat_smf_editor::i18n::t("voicevox_official_page"))
+    );
 
     press(&mut app, &ctx, egui::Key::O);
     assert_eq!(app.voicevox.pages_opened, 1);

@@ -11,9 +11,9 @@ fn text(app: &App) -> String {
             .to_string_lossy()
             .into_owned();
         if app.saved.dirty() {
-            filename.push_str("(更新)");
+            filename.push_str(cat_smf_editor::i18n::t("title_modified"));
             if app.saved.auto_save_deadline().is_some() {
-                filename.push_str("(1分後にauto save)");
+                filename.push_str(cat_smf_editor::i18n::t("title_auto_save_soon"));
             }
         }
         parts.push(filename);

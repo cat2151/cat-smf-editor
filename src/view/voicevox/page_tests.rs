@@ -136,7 +136,9 @@ fn clicking_the_page_button_draws_the_spinner_in_the_same_frame() {
         .shapes
         .iter()
         .find_map(|shape| match &shape.shape {
-            egui::epaint::Shape::Text(t) if t.galley.text() == "o: 公式ページ" => {
+            egui::epaint::Shape::Text(t)
+                if t.galley.text() == cat_smf_editor::i18n::t("voicevox_official_page") =>
+            {
                 Some(t.visual_bounding_rect().center())
             }
             _ => None,

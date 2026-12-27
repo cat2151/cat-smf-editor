@@ -93,7 +93,7 @@ pub(super) fn common_initial<'a>(tracks: impl Iterator<Item = &'a Track>) -> Vec
 
 pub fn add(music: &mut Music) -> Result<(), String> {
     if music.tracks.len() >= 32767 {
-        return Err(message::TOO_MANY_SMF_TRACKS.into());
+        return Err(message::too_many_smf_tracks().into());
     }
     let sources: Vec<_> = music
         .tracks
@@ -125,7 +125,7 @@ pub fn add(music: &mut Music) -> Result<(), String> {
             .max(1)
     };
     if duration == 0 {
-        return Err("四分音符あたりのtick数が不正です".into());
+        return Err(crate::i18n::t("invalid_ticks_per_quarter").into());
     }
     append_note(&mut track, duration)?;
     let mut next = music.clone();

@@ -1,37 +1,38 @@
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Color32};
 
 pub(super) fn rows(ui: &mut egui::Ui) {
     ui.heading("Pattern / Song");
-    ui.heading("候補");
+    ui.heading(t("help_candidates"));
     egui::Grid::new("song-candidate-help").show(ui, |ui| {
         super::key_groups(
             ui,
             &[(
                 Color32::from_rgb(0x66, 0xd9, 0xef),
                 &[
-                    ("j k", "候補選択"),
-                    ("f", "配置先"),
-                    ("E", "選択候補の編集"),
-                    ("Shift+Delete", "候補pattern削除"),
+                    ("j k", t("help_select_candidate")),
+                    ("f", t("help_placement_target")),
+                    ("E", t("help_edit_selected_candidate")),
+                    ("Shift+Delete", t("help_delete_candidate_pattern")),
                     ("Esc", "Event list"),
                 ],
             )],
         );
     });
-    ui.heading("セル");
+    ui.heading(t("help_cells"));
     egui::Grid::new("song-cell-help").show(ui, |ui| {
         super::key_groups(
             ui,
             &[(
                 Color32::from_rgb(0xe6, 0xdb, 0x74),
                 &[
-                    ("h j k l", "小節・レーン"),
-                    ("f", "配置"),
-                    ("Esc", "候補"),
-                    ("E", "セル内容の編集"),
-                    ("Ctrl+← → ↑ ↓", "配置移動"),
-                    ("Delete", "配置解除"),
-                    ("Ctrl+/", "コメントアウト"),
+                    ("h j k l", t("help_measure_and_lane")),
+                    ("f", t("help_place")),
+                    ("Esc", t("help_candidates")),
+                    ("E", t("help_edit_cell")),
+                    ("Ctrl+← → ↑ ↓", t("help_move_placement")),
+                    ("Delete", t("help_remove_placement")),
+                    ("Ctrl+/", t("help_comment_out")),
                 ],
             )],
         );
@@ -43,17 +44,17 @@ pub(super) fn rows(ui: &mut egui::Ui) {
             &[(
                 Color32::from_rgb(0xae, 0x81, 0xff),
                 &[
-                    ("zoom: 左 / 右クリック", "時間の拡大 / 縮小"),
-                    ("zoom: 左ドラッグ", "範囲拡大"),
-                    ("zoom: ホイール", "時間の拡大 / 縮小"),
-                    ("A-B repeat: 左ドラッグ", "範囲指定"),
-                    ("A-B repeat: 右クリック / ドラッグ", "端の移動"),
-                    ("A-B repeat: 左クリック", "解除"),
+                    (t("help_zoom_click"), t("help_zoom_time_in_out")),
+                    (t("help_zoom_left_drag"), t("help_zoom_into_range")),
+                    (t("help_zoom_wheel"), t("help_zoom_time_in_out")),
+                    (t("help_ab_left_drag"), t("help_set_range")),
+                    (t("help_ab_right_click_drag"), t("help_move_edge")),
+                    (t("help_ab_left_click"), t("help_clear")),
                 ],
             )],
         );
     });
-    ui.heading("共通");
+    ui.heading(t("help_common"));
     egui::Grid::new("song-common-help").show(ui, |ui| {
         super::key_groups(
             ui,
@@ -61,7 +62,7 @@ pub(super) fn rows(ui: &mut egui::Ui) {
                 (
                     Color32::from_rgb(0xf9, 0x26, 0x72),
                     &[
-                        ("N", "新規pattern"),
+                        ("N", t("help_new_pattern")),
                         ("Ctrl+Z", "Undo"),
                         ("Shift+R", "Virtual MIDI keyboard"),
                     ],
@@ -69,11 +70,11 @@ pub(super) fn rows(ui: &mut egui::Ui) {
                 (
                     Color32::from_rgb(0xa6, 0xe2, 0x2e),
                     &[
-                        ("Space", "再生"),
-                        ("Shift+Space", "停止"),
-                        ("P", "再生menu"),
+                        ("Space", t("help_play")),
+                        ("Shift+Space", t("help_stop")),
+                        ("P", t("help_play_menu")),
                         ("S", "Scene window"),
-                        ("PageUp / PageDown", "時間の拡大 / 縮小"),
+                        ("PageUp / PageDown", t("help_zoom_time_in_out")),
                     ],
                 ),
             ],

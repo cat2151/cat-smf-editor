@@ -47,7 +47,7 @@ pub(super) fn relocate(track: &mut Track, index: usize, tick: u64) -> Result<(),
         .enumerate()
         .all(|(position, &original)| after[position].map(|i| order[i]) == before[original]);
     if !unchanged {
-        return Err("移動すると同じ音高の別のnoteと重なります".into());
+        return Err(crate::i18n::t("relocate_overlaps_same_pitch").into());
     }
     let mut moved: Vec<Event> = order.iter().map(|&i| events[i].clone()).collect();
     moved[at].tick = tick;

@@ -45,7 +45,11 @@ pub(super) fn show(
                 }
                 actions.extend(drag(ui, state, &rects));
                 ui.vertical_centered(|ui| {
-                    if ui.button("+").on_hover_text("Add effect · A").clicked() {
+                    if ui
+                        .button("+")
+                        .on_hover_text(cat_smf_editor::i18n::t("effects_add_effect_a"))
+                        .clicked()
+                    {
                         actions.push(Action::Browse(chain.len()));
                     }
                 });
@@ -223,7 +227,7 @@ fn node(
 /// Highlighted while the effect is bypassed.
 fn bypass_button(ui: &mut egui::Ui, bypassed: bool) -> egui::Response {
     ui.add(egui::Button::new("Bypass").selected(bypassed))
-        .on_hover_text("Bypass · B")
+        .on_hover_text(cat_smf_editor::i18n::t("effects_bypass_b"))
 }
 
 /// Reorders on release; while dragging, a line marks where the effect lands.

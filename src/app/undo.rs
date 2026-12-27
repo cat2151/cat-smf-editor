@@ -61,11 +61,11 @@ impl App {
             return Ok(());
         };
         // Prepare everything before changing the document, audio or history cursor.
-        let loaded = self.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+        let loaded = self.loaded.as_ref().ok_or(message::no_smf_loaded())?;
         // Capture appends are no undo step, so the played phrases outlive the undo.
         cat_smf_editor::score::pattern::recording::capture::carry(&loaded.music, &mut music)?;
         let sound = self.resolve_sound(&music)?;
-        let loaded = self.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+        let loaded = self.loaded.as_ref().ok_or(message::no_smf_loaded())?;
         self.saved.remember(&loaded.original, &music)?;
         self.audition.reset();
         self.playback.active = None;
@@ -98,7 +98,7 @@ impl App {
     }
 
     fn commit_music(&mut self, music: Music, restart: bool) -> Result<(), String> {
-        let loaded = self.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+        let loaded = self.loaded.as_ref().ok_or(message::no_smf_loaded())?;
         self.saved.remember(&loaded.original, &music)?;
         self.install_music(music, restart);
         Ok(())

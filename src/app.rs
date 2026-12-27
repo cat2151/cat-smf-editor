@@ -40,6 +40,7 @@ pub struct App {
     pub pane_focus: Option<crate::view::dock::ViewKind>,
     pub pane_collapse: crate::view::dock::collapse::Collapsed,
     pub pane_tiles: crate::view::dock::tiles::Trees,
+    pub layout_picker: crate::view::dock::picker::Picker,
     pub config: crate::store::config::Store,
     pub comma_menu: crate::view::comma_menu::State,
     pub voicevox: crate::view::voicevox::State,
@@ -119,7 +120,7 @@ impl Loaded {
         let (catalog, collection) = self
             .arrangement
             .as_ref()
-            .ok_or(cat_smf_editor::message::PATTERN_EDIT_TARGET_NO_LONGER_EXISTS)?;
+            .ok_or(cat_smf_editor::message::pattern_edit_target_no_longer_exists())?;
         context.edit_range_in(catalog, collection)
     }
 }
@@ -155,6 +156,7 @@ impl App {
             pane_focus: None,
             pane_collapse: Default::default(),
             pane_tiles: Default::default(),
+            layout_picker: Default::default(),
             config: Default::default(),
             comma_menu: crate::view::comma_menu::State::default(),
             voicevox: Default::default(),
@@ -200,10 +202,10 @@ impl App {
         &mut self,
         edit: impl FnOnce(&mut Music) -> Result<(), String>,
     ) -> Result<(), String> {
-        let loaded = self.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+        let loaded = self.loaded.as_ref().ok_or(message::no_smf_loaded())?;
         let before = loaded.music.clone();
         if !self.can_edit_notes(self.track) {
-            return Err(message::EDIT_PATTERN_FROM_DESTINATION_TRACK.into());
+            return Err(message::edit_pattern_from_destination_track().into());
         }
         let view = loaded.visible().clone();
         let mut music = view.clone();
@@ -271,9 +273,9 @@ impl App {
 
 impl App {
     pub(crate) fn apply_note_music(&mut self, music: Music, view: &Music) -> Result<(), String> {
-        let loaded = self.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+        let loaded = self.loaded.as_ref().ok_or(message::no_smf_loaded())?;
         if !self.can_edit_notes(self.track) {
-            return Err(message::EDIT_PATTERN_FROM_DESTINATION_TRACK.into());
+            return Err(message::edit_pattern_from_destination_track().into());
         }
         let mut music =
             if let Some(context) = crate::view::patterns::mode::editing(self, self.track) {
@@ -381,6 +383,9 @@ impl eframe::App for App {
     /// editor が起動した外部プロセスを落とす。
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.lifecycle.stop_native_cache_cleanup();
+        // A preview of the list of layouts was never kept.
+        crate::view::dock::picker::cancel(self);
+        crate::store::layout::archive_in_use(self);
         self.config.persist();
         crate::play::mascot::shut_down(self);
         crate::play::sung::prerender::shut_down(self);

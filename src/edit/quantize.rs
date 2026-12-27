@@ -8,7 +8,7 @@ use crate::{
 /// Ticks of a sixteenth note at `division` ticks per quarter.
 pub fn sixteenth(division: u16) -> Result<u64, String> {
     if division & 0x8000 != 0 || division < 4 {
-        return Err("quantizeには4以上のticks per quarterが必要です".into());
+        return Err(crate::i18n::t("quantize_requires_4_ticks").into());
     }
     Ok(u64::from(division) / 4)
 }

@@ -170,83 +170,97 @@ fn error(events: Vec<Event>) -> String {
 
 #[test]
 fn expand_reports_each_error_with_track_tick_and_message() {
-    let crossing = crate::message::NOTE_CROSSES_MEASURE_BOUNDARY;
-    for (events, expected) in [
-        (
-            vec![event(1921, 1)],
-            "tick 1921: 参照は小節の始まりに置きます".to_string(),
-        ),
-        (vec![event(0, 1)], "tick 0: 自分自身を参照しています".into()),
+    use crate::i18n::{render, t};
+    let crossing = crate::message::note_crosses_measure_boundary();
+    for (events, tick, text) in [
+        (vec![event(1921, 1)], 1921, t("reference_at_measure_start")),
+        (vec![event(0, 1)], 0, t("references_itself")),
         (
             vec![meter(1920, 3, 2), event(1920, 1)],
-            "tick 1920: 小節の長さが違います".into(),
+            1920,
+            t("measure_length_differs"),
         ),
         (
             vec![event(1920, 1), event(3840, 2)],
-            "tick 3840: same measureの参照先がさらに参照しています".into(),
+            3840,
+            t("same_measure_chained"),
         ),
         (
             vec![event(1920, 1), event(1920, 3)],
-            "tick 1920: 移動先に参照が複数あります".into(),
+            1920,
+            t("destination_has_references"),
         ),
         (
             vec![note(3840, 0x90, 60), note(4000, 0x80, 60), event(3840, 1)],
-            "tick 3840: 移動先にnoteがあります".into(),
+            3840,
+            t("destination_has_notes"),
         ),
         (
             vec![note(0, 0x90, 60), note(1921, 0x80, 60), event(3840, 1)],
-            format!("tick 3840: {crossing}"),
+            3840,
+            crossing,
         ),
         (
             vec![note(1800, 0x90, 60), note(2000, 0x80, 60), event(3840, 2)],
-            format!("tick 3840: {crossing}"),
+            3840,
+            crossing,
         ),
         (
             vec![note(1800, 0x90, 60), note(2000, 0x80, 60), event(1920, 3)],
-            format!("tick 1920: {crossing}"),
+            1920,
+            crossing,
         ),
-        (
-            vec![note(100, 0x90, 60), event(3840, 1)],
-            format!("tick 3840: {crossing}"),
-        ),
-        (
-            vec![note(100, 0x90, 60), event(1920, 3)],
-            format!("tick 1920: {crossing}"),
-        ),
+        (vec![note(100, 0x90, 60), event(3840, 1)], 3840, crossing),
+        (vec![note(100, 0x90, 60), event(1920, 3)], 1920, crossing),
         (
             vec![note(5000, 0x90, 60), note(6000, 0x80, 60), event(3840, 1)],
-            format!("tick 3840: {crossing}"),
+            3840,
+            crossing,
         ),
         (
             vec![event(1920, 0)],
-            "tick 1920: same measureの小節番号は正の数で指定します".into(),
+            1920,
+            t("same_measure_number_positive"),
         ),
         (
             vec![event(1921, 1), event(3840, 2)],
-            "tick 1921: 参照は小節の始まりに置きます".into(),
+            1921,
+            t("reference_at_measure_start"),
         ),
         (
             vec![event(1920, 1), event(5760, 2), event(5761, 1)],
-            "tick 5760: same measureの参照先がさらに参照しています".into(),
+            5760,
+            t("same_measure_chained"),
         ),
     ] {
-        assert_eq!(error(events), format!("Track 1・{expected}"));
+        let expected = render(
+            "track_tick_error",
+            &[("track", "1"), ("tick", &tick.to_string()), ("error", text)],
+        );
+        assert_eq!(error(events), expected);
     }
     let mut bad = event(1920, 1);
     bad.data.pop();
     assert_eq!(
         error(vec![bad]),
-        "Track 1・tick 1920: same measureの中身が不正です"
+        render(
+            "track_tick_error",
+            &[
+                ("track", "1"),
+                ("tick", "1920"),
+                ("error", t("invalid_same_measure"))
+            ],
+        )
     );
     assert_eq!(
         expand(&music(vec![]), 1).unwrap_err(),
-        crate::message::MISSING_TRACK
+        crate::message::missing_track()
     );
     let mut smpte = music(vec![event(1920, 1)]);
     smpte.division = 0xe728;
     assert_eq!(
         expand(&smpte, 0).unwrap_err(),
-        crate::message::SAME_MEASURE_REQUIRES_PPQN_TIMING
+        crate::message::same_measure_requires_ppqn_timing()
     );
 }
 

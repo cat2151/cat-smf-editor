@@ -204,7 +204,7 @@ fn the_arrangement_lasts_until_the_layout_file_is_saved_again() {
     let path = directory.path().join("layout.toml");
     let base = SystemTime::now() + Duration::from_secs(10);
     write(&path, main_window(), base);
-    a.layout = crate::store::layout::Watch::at(path.clone());
+    a.layout = crate::store::layout::Watch::at(path.clone(), directory.path());
     redraw(&mut a, &c);
     assert!(a.layout.error.is_none(), "{:?}", a.layout.error);
     let written = focus::written(&a).root;

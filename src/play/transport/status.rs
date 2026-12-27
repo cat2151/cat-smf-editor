@@ -138,7 +138,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal_wrapped(|ui| {
         if preparing(app) {
             ui.spinner();
-            ui.colored_label(egui::Color32::LIGHT_GRAY, "Preparing playback…");
+            ui.colored_label(
+                egui::Color32::LIGHT_GRAY,
+                cat_smf_editor::i18n::t("transport_preparing_playback"),
+            );
         } else {
             let playing = tick(app);
             let tick = playing.unwrap_or_else(|| super::playback::location(app).0);
@@ -231,10 +234,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 append("—", color);
             }
             append(&tick_text, color);
-            ui.label(job).on_hover_text(
-                "p / Space  再生menu / 前回の再生
-Shift+Space  演奏停止",
-            );
+            ui.label(job)
+                .on_hover_text(cat_smf_editor::i18n::t("transport_status_tooltip"));
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.button("☰").clicked() {

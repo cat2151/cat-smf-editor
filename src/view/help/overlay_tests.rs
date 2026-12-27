@@ -1,4 +1,5 @@
 use super::context::Target;
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Key, Modifiers};
 
 fn input(key: Key, modifiers: Modifiers) -> egui::RawInput {
@@ -55,18 +56,37 @@ fn palette_over_mml_owns_help_and_escape_restores_mml_help() {
 }
 
 #[test]
+fn f1_in_the_layout_history_shows_its_keys() {
+    use crate::view::patterns::workspace_tests::{frame, key, verification_song};
+    let (mut a, c, ..) = verification_song();
+    crate::view::dock::picker::open(&mut a, t("layout_history"), vec![]);
+    let picker = crate::view::dock::picker::viewport();
+    frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
+    frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
+    key(&mut a, &c, picker, Key::F1, Modifiers::NONE);
+    frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
+    assert!(a.help_open);
+    assert_eq!(a.help.target, Target::LayoutHistory);
+    key(&mut a, &c, picker, Key::Escape, Modifiers::NONE);
+    frame(&mut a, &c, egui::ViewportId::ROOT, vec![]);
+    assert!(!a.layout_picker.active());
+    assert_ne!(a.help.target, Target::LayoutHistory);
+}
+
+#[test]
 fn help_headings_and_arrangement_colors_identify_the_active_editor() {
     let mut a = crate::view::tests::app(cat_smf_editor::edit::tracks::new_song());
     let c = egui::Context::default();
     for (target, heading) in [
         (Target::Main, "Event list"),
-        (Target::Piano, "ピアノロール"),
+        (Target::Piano, t("help_piano_roll")),
         (Target::Mml, "MML / Chord progression"),
-        (Target::Palette, "コマンドパレット"),
+        (Target::Palette, t("help_command_palette")),
         (Target::Mixer, "Mixer"),
         (Target::Singer, "VOICEVOX voice"),
-        (Target::Recent, "最近開いたファイル"),
-        (Target::Selection, "範囲選択"),
+        (Target::Recent, t("help_recent_files")),
+        (Target::LayoutHistory, t("layout_history")),
+        (Target::Selection, t("help_range_selection")),
         (Target::Song, "Pattern / Song"),
         (Target::Scene, "Scene"),
     ] {
@@ -94,7 +114,7 @@ fn help_headings_and_arrangement_colors_identify_the_active_editor() {
         assert_eq!(texts[0].galley.text(), heading);
         if matches!(target, Target::Song | Target::Scene) {
             let keys = if target == Target::Song {
-                for section in ["候補", "セル", "共通"] {
+                for section in [t("help_candidates"), t("help_cells"), t("help_common")] {
                     assert!(texts.iter().any(|t| t.galley.text() == section));
                 }
                 assert!(texts.iter().any(|t| t.galley.text() == "PageUp / PageDown"));
@@ -124,7 +144,15 @@ fn help_headings_and_arrangement_colors_identify_the_active_editor() {
             );
         }
         if target == Target::Main {
-            assert!(!texts.iter().any(|t| t.galley.text() == "候補先頭 / 末尾"));
+            assert!(
+                !texts
+                    .iter()
+                    .any(|text| text.galley.text() == t("help_first_last_candidate"))
+            );
+        }
+        if target == Target::LayoutHistory {
+            // Naming and pinning carry their keys on the list's buttons.
+            assert!(!texts.iter().any(|t| matches!(t.galley.text(), "F2" | "P")));
         }
         if target == Target::Mml {
             // Confirm and cancel already carry their keys on the overlay buttons.
@@ -135,4 +163,20 @@ fn help_headings_and_arrangement_colors_identify_the_active_editor() {
             );
         }
     }
+}
+
+#[test]
+fn the_layout_list_help_is_headed_by_the_open_list() {
+    let mut a = crate::view::tests::app(cat_smf_editor::edit::tracks::new_song());
+    crate::view::dock::picker::open(&mut a, t("layout_presets"), vec![]);
+    a.help.target = Target::LayoutHistory;
+    let c = egui::Context::default();
+    let output = crate::egui_frame::headless(c.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| super::body(&mut a, ui));
+    }));
+    let heading = output.shapes.iter().find_map(|s| match &s.shape {
+        egui::Shape::Text(t) => Some(t.galley.text().to_owned()),
+        _ => None,
+    });
+    assert_eq!(heading.as_deref(), Some(t("layout_presets")));
 }

@@ -56,10 +56,10 @@ pub fn reference(slot: &PluginState) -> Result<PatchReference, String> {
     let reference = slot
         .reference
         .as_ref()
-        .ok_or("pluginのstateに復元の参照がありません")?;
+        .ok_or(crate::i18n::t("plugin_state_has_no_reference"))?;
     reference.validate()?;
     if reference.plugin != slot.plugin {
-        return Err("stateと参照のpluginが合いません".into());
+        return Err(crate::i18n::t("state_plugin_mismatch").into());
     }
     Ok(reference.clone())
 }

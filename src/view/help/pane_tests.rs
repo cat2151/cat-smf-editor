@@ -3,14 +3,21 @@ use crate::app::App;
 use crate::view::commands::{Screen, owner};
 use crate::view::dock::{ViewKind, focus, window};
 use crate::view::patterns::workspace_tests::{context, frame, key};
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Key, Modifiers};
 
 const ROOT: egui::ViewportId = egui::ViewportId::ROOT;
 /// A key of the event list's help and of the mixer's.
-const MAIN: &str = "MML・ドラム / 編集menu / 反復";
-const MIXER: &str = "Track / Master選択";
+fn main_word() -> &'static str {
+    t("help_mml_edit_repeat")
+}
+fn mixer_word() -> &'static str {
+    t("help_select_track_or_master")
+}
 /// Shown only in help's own window, which `Esc` closes.
-const CLOSE: &str = "Esc: 閉じる";
+fn close_word() -> &'static str {
+    t("help_escape_closes")
+}
 
 fn app(layout: &str) -> App {
     let mut a = crate::view::palette::tests::app();
@@ -79,17 +86,17 @@ fn the_placed_help_shows_the_keys_of_the_focused_view() {
     let c = context();
     frame(&mut a, &c, ROOT, vec![]);
     frame(&mut a, &c, ROOT, vec![]);
-    assert!(shows(&c, dock(), MAIN));
-    assert!(!shows(&c, dock(), MIXER));
+    assert!(shows(&c, dock(), main_word()));
+    assert!(!shows(&c, dock(), mixer_word()));
     key(&mut a, &c, ROOT, Key::M, Modifiers::NONE);
     assert_eq!(focus::focused(&a), ViewKind::Mixer);
     frame(&mut a, &c, ROOT, vec![]);
-    assert!(shows(&c, dock(), MIXER));
-    assert!(!shows(&c, dock(), MAIN));
+    assert!(shows(&c, dock(), mixer_word()));
+    assert!(!shows(&c, dock(), main_word()));
     key(&mut a, &c, ROOT, Key::Escape, Modifiers::NONE);
     assert_eq!(focus::focused(&a), ViewKind::EventList);
     frame(&mut a, &c, ROOT, vec![]);
-    assert!(shows(&c, dock(), MAIN));
+    assert!(shows(&c, dock(), main_word()));
     assert!(!opened(&c));
 }
 
@@ -107,7 +114,7 @@ fn the_help_pane_takes_no_focus_from_a_press_a_key_or_f6() {
     assert_eq!(focus::focused(&a), ViewKind::Mixer);
     assert_eq!(owner(&a, &c), Screen::Mixer);
     frame(&mut a, &c, ROOT, vec![]);
-    assert!(shows(&c, dock(), MIXER));
+    assert!(shows(&c, dock(), mixer_word()));
 
     // `F6` in a window passes over its help pane.
     let mut a = app(r#"
@@ -136,14 +143,14 @@ fn f1_does_nothing_while_help_is_placed_and_works_again_once_it_is_taken_out() {
     frame(&mut a, &c, ROOT, vec![]);
     assert!(!a.help_open);
     assert!(!opened(&c));
-    assert!(shows(&c, dock(), MAIN));
+    assert!(shows(&c, dock(), main_word()));
 
     a.layout.spec = crate::store::layout::parse("").unwrap();
     key(&mut a, &c, ROOT, Key::F1, Modifiers::NONE);
     frame(&mut a, &c, ROOT, vec![]);
     assert!(a.help_open);
     assert!(opened(&c));
-    assert!(shows(&c, crate::view::help::viewport(), MAIN));
+    assert!(shows(&c, crate::view::help::viewport(), main_word()));
     key(
         &mut a,
         &c,
@@ -168,7 +175,7 @@ column = [{ view = "help" }, { view = "mixer" }]
     assert_eq!(focus::focused(&a), ViewKind::Mixer);
     assert_eq!(owner(&a, &c), Screen::Mixer);
     frame(&mut a, &c, dock(), vec![]);
-    assert!(shows(&c, dock(), MIXER));
+    assert!(shows(&c, dock(), mixer_word()));
 }
 
 #[test]
@@ -178,7 +185,7 @@ fn help_left_open_at_the_last_exit_shows_only_in_its_pane() {
     let c = context();
     frame(&mut a, &c, ROOT, vec![]);
     assert!(!opened(&c));
-    assert!(shows(&c, dock(), MAIN));
+    assert!(shows(&c, dock(), main_word()));
     a.layout.spec = crate::store::layout::parse("").unwrap();
     frame(&mut a, &c, ROOT, vec![]);
     assert!(opened(&c));
@@ -192,11 +199,11 @@ fn only_help_in_its_own_window_says_esc_closes_it() {
     frame(&mut a, &c, ROOT, vec![]);
     frame(&mut a, &c, ROOT, vec![]);
     assert!(shows(&c, dock(), "Ctrl+Shift+P"));
-    assert!(!shows(&c, dock(), CLOSE));
+    assert!(!shows(&c, dock(), close_word()));
 
     a.layout.spec = crate::store::layout::parse("").unwrap();
     a.help.geometry = Some([0.0, 0.0, 620.0, 3000.0]);
     key(&mut a, &c, ROOT, Key::F1, Modifiers::NONE);
     frame(&mut a, &c, ROOT, vec![]);
-    assert!(shows(&c, crate::view::help::viewport(), CLOSE));
+    assert!(shows(&c, crate::view::help::viewport(), close_word()));
 }

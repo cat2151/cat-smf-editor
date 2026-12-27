@@ -24,22 +24,23 @@ enum Control {
 fn midi_control(e: &Event, container: u64) -> Result<Option<Control>, String> {
     let status = e.status & 0xf0;
     if matches!(status, 0xa0 | 0xd0) {
-        return Err("patternのaftertouch演奏には対応していません。内容はそのまま残します".into());
+        return Err(crate::i18n::t("pattern_aftertouch_unsupported").into());
     }
     if !matches!(status, 0xb0 | 0xc0 | 0xe0) {
         return Ok(None);
     }
     if status == 0xc0 {
-        return Err("Program Changeではpattern containerのsoundを変えられません".into());
+        return Err(crate::i18n::t("program_change_cannot_change_container").into());
     }
     if e.data.len() != 2 || e.data.iter().any(|v| *v > 127) {
-        return Err("patternのMIDI controlが壊れています".into());
+        return Err(crate::i18n::t("pattern_midi_control_broken").into());
     }
     let controller = if status == 0xb0 {
         let cc = e.data[0];
         if !automation::supported_cc(cc) {
-            return Err(format!(
-                "CC {cc}は対応していない複合/channelの状態遷移を要します。内容はそのまま残します"
+            return Err(crate::i18n::render(
+                "cc_unsupported_transition",
+                &[("cc", &cc.to_string())],
             ));
         }
         Some(cc)
@@ -94,12 +95,12 @@ pub fn expand(
         let p = c
             .patterns
             .get(&id)
-            .ok_or("patternの出現箇所が見つかりません")?;
+            .ok_or(crate::i18n::t("pattern_occurrence_missing"))?;
         let until = start
             .checked_add(p.length()?)
-            .ok_or("patternの出現箇所が上限を超えました")?;
+            .ok_or(crate::i18n::t("pattern_occurrence_overflow"))?;
         if until > end {
-            return Err("patternの出現箇所が宣言した長さを超えています".into());
+            return Err(crate::i18n::t("pattern_occurrence_exceeds_length").into());
         }
         let body = crate::score::drums::pattern_body(m, p)?;
         let baselines = automation::baselines(m, p.track)?;
@@ -113,7 +114,7 @@ pub fn expand(
                     }
                     _ => None,
                 })
-                .ok_or("containerのparameter基準値が見つかりません")?;
+                .ok_or(crate::i18n::t("container_parameter_baseline_missing"))?;
             controls.insert(
                 Control::Parameter(curve.target.clone()),
                 ("parameter", curve.name.clone()),
@@ -138,9 +139,7 @@ pub fn expand(
                 controls.insert(control, midi_label(controller));
             }
             if matches!(e.status, 0xf0 | 0xf7) {
-                return Err(
-                    "patternのSysEx演奏には対応していません。内容はそのまま残します".into(),
-                );
+                return Err(crate::i18n::t("pattern_sysex_unsupported").into());
             }
             if automation::owned(e) {
                 continue;
@@ -148,7 +147,7 @@ pub fn expand(
             let mut e = e.clone();
             e.tick = start
                 .checked_add(e.tick - p.tick)
-                .ok_or("patternのeventが上限を超えました")?;
+                .ok_or(crate::i18n::t("pattern_event_overflow"))?;
             output.push(e);
         }
         for (control, (kind, label)) in controls {
@@ -156,10 +155,18 @@ pub fn expand(
             if let Some(&(_, _, other)) =
                 intervals.iter().find(|&&(a, b, _)| start < b && until > a)
             {
-                return Err(format!(
-                    "ERROR : {kind}重複 : {other}と{}は、{}に同じ時間帯に同じ{label}を送信しています",
-                    p.name,
-                    container_name(m, p.container, p.track)
+                return Err(crate::i18n::render(
+                    "pattern_overlap",
+                    &[
+                        ("kind", kind),
+                        ("other", other),
+                        ("pattern", &p.name.to_string()),
+                        (
+                            "container",
+                            &container_name(m, p.container, p.track).to_string(),
+                        ),
+                        ("label", &label.to_string()),
+                    ],
                 ));
             }
             intervals.push((start, until, &p.name));
@@ -175,10 +182,17 @@ pub fn expand(
                         _ => None,
                     })
                     .ok_or_else(|| {
-                        format!(
-                            "channel {} {}のcontainer基準値が見つかりません",
-                            channel + 1,
-                            controller.map_or("pitch bend".into(), |cc| format!("CC {cc}"))
+                        crate::i18n::render(
+                            "container_baseline_missing",
+                            &[
+                                ("channel", &(channel + 1).to_string()),
+                                (
+                                    "controller",
+                                    &controller
+                                        .map_or("pitch bend".into(), |cc| format!("CC {cc}"))
+                                        .to_string(),
+                                ),
+                            ],
                         )
                     })?;
                 let at_start = body.iter().any(|e| {

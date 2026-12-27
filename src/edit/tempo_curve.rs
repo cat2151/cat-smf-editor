@@ -55,20 +55,20 @@ pub(super) fn microseconds(bpm: f64) -> u32 {
 impl Curve {
     pub fn validate(&self) -> Result<(), String> {
         if self.version != 1 {
-            return Err("対応していないtempo curveの形式です".into());
+            return Err(crate::i18n::t("unsupported_tempo_curve").into());
         }
         if self.points.is_empty() {
-            return Err("tempo curveにはtempoの点が1つ以上必要です".into());
+            return Err(crate::i18n::t("tempo_curve_requires_point").into());
         }
         if self.controls.len() != self.points.len() - 1 {
-            return Err("tempo curveには区間ごとにcontrol pointが1つ必要です".into());
+            return Err(crate::i18n::t("tempo_curve_requires_controls").into());
         }
         if self.points.windows(2).any(|w| w[0].tick >= w[1].tick) {
-            return Err("tempoの点はtickの昇順に並べます".into());
+            return Err(crate::i18n::t("tempo_points_ascending").into());
         }
         let mut segments = self.points.windows(2).zip(&self.controls);
         if segments.any(|(w, c)| !(w[0].tick..=w[1].tick).contains(&c.tick)) {
-            return Err("control pointは区間の中に置きます".into());
+            return Err(crate::i18n::t("control_point_inside_segment").into());
         }
         if self
             .points
@@ -76,7 +76,7 @@ impl Curve {
             .chain(&self.controls)
             .any(|p| !bpm_range().contains(&p.bpm))
         {
-            return Err("tempo curveのBPMがSMFで表せる範囲の外です".into());
+            return Err(crate::i18n::t("tempo_curve_bpm_out_of_range").into());
         }
         Ok(())
     }
@@ -101,9 +101,7 @@ pub fn read(music: &Music) -> Result<Option<Curve>, String> {
     for (track, t) in music.tracks.iter().enumerate() {
         for e in t.events.iter().filter(|e| owned(e)) {
             if music.format != 1 || track != 0 || e.tick != 0 || found.is_some() {
-                return Err(
-                    "tempo curveにはformat 1のtrack 0のtick 0にmetadata eventが1つ必要です".into(),
-                );
+                return Err(crate::i18n::t("tempo_curve_requires_metadata").into());
             }
             let curve: Curve =
                 serde_json::from_slice(&e.data[PREFIX.len()..]).map_err(|e| e.to_string())?;
@@ -117,7 +115,7 @@ pub fn read(music: &Music) -> Result<Option<Curve>, String> {
 /// Stores `curve` as the conductor's metadata, or removes it for `None`; tempo events stay.
 pub fn write(music: &mut Music, curve: Option<&Curve>) -> Result<(), String> {
     if music.format != 1 || music.tracks.is_empty() {
-        return Err(message::A_TEMPO_CURVE_REQUIRES_SMF_FORMAT_1.into());
+        return Err(message::a_tempo_curve_requires_smf_format_1().into());
     }
     read(music)?;
     let data = match curve {
@@ -174,7 +172,7 @@ pub fn tempos(music: &Music, curve: &Curve) -> Vec<(u64, u32)> {
 /// Replaces every conductor tempo event with [`tempos`].
 pub fn regenerate(music: &mut Music, curve: &Curve) -> Result<(), String> {
     if music.format != 1 || music.tracks.is_empty() {
-        return Err(message::A_TEMPO_CURVE_REQUIRES_SMF_FORMAT_1.into());
+        return Err(message::a_tempo_curve_requires_smf_format_1().into());
     }
     curve.validate()?;
     let tempos = tempos(music, curve);

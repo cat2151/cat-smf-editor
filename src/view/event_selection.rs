@@ -96,7 +96,12 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context) {
     .open(&mut open)
     .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
     .show(ctx, |ui| {
-        if ui.button("g: Generate same measures").clicked() {
+        if ui
+            .button(cat_smf_editor::i18n::t(
+                "selection_g_generate_same_measures",
+            ))
+            .clicked()
+        {
             crate::view::commands::invoke(
                 app,
                 ctx,

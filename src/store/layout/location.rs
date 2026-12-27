@@ -1,23 +1,27 @@
-//! Source checkout builds edit one file; distributed executables use a manually placed file.
+//! Source checkout builds edit the files in the checkout; distributed executables use a
+//! manually placed file.
 use std::path::{Path, PathBuf};
 
-pub(super) fn select(executable: &Path, project: &Path, local: &Path) -> PathBuf {
-    if executable.starts_with(project.join("target")) {
-        project.join("config/layout.toml")
-    } else {
-        local.join("layout.toml")
-    }
+/// `project` when `executable` was built in it.
+fn built_in(executable: &Path, project: &Path) -> Option<PathBuf> {
+    executable
+        .starts_with(project.join("target"))
+        .then(|| project.to_owned())
+}
+
+/// The source checkout the running exe was built in, if any.
+pub(super) fn checkout() -> Option<PathBuf> {
+    let project = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let project = project.canonicalize().unwrap_or(project);
+    let executable = std::env::current_exe().ok()?;
+    let executable = executable.canonicalize().unwrap_or(executable);
+    built_in(&executable, &project)
 }
 
 pub(crate) fn path(local: &Path) -> PathBuf {
-    let project = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let project = project.canonicalize().unwrap_or(project);
-    match std::env::current_exe() {
-        Ok(executable) => {
-            let executable = executable.canonicalize().unwrap_or(executable);
-            select(&executable, &project, local)
-        }
-        Err(_) => local.join("layout.toml"),
+    match checkout() {
+        Some(project) => project.join("config/layout.toml"),
+        None => local.join("layout.toml"),
     }
 }
 
@@ -28,24 +32,19 @@ mod tests {
     #[test]
     fn debug_and_release_in_the_checkout_use_source_independent_of_working_directory() {
         let project = Path::new("X:/project");
-        let local = Path::new("X:/local");
         for profile in ["debug", "release"] {
             assert_eq!(
-                select(
-                    &project.join(format!("target/{profile}/app.exe")),
-                    project,
-                    local
-                ),
-                project.join("config/layout.toml")
+                built_in(&project.join(format!("target/{profile}/app.exe")), project),
+                Some(project.to_owned())
             );
         }
         assert_eq!(
-            select(Path::new("X:/distribution/app.exe"), project, local),
-            local.join("layout.toml")
+            built_in(Path::new("X:/distribution/app.exe"), project),
+            None
         );
         assert_eq!(
-            select(Path::new("X:/project/target-other/app.exe"), project, local),
-            local.join("layout.toml")
+            built_in(Path::new("X:/project/target-other/app.exe"), project),
+            None
         );
     }
 }

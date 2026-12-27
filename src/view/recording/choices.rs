@@ -44,7 +44,7 @@ pub(super) fn container(ui: &mut egui::Ui, s: &mut Session) {
         }
         if ui
             .selectable_label(false, "+")
-            .on_hover_text("New container  Ctrl+Shift+N")
+            .on_hover_text(cat_smf_editor::i18n::t("recording_new_container_tooltip"))
             .clicked()
         {
             clicked = Some(Button::NewSound);
@@ -67,7 +67,7 @@ pub(super) use kit::{KitCreation, poll as poll_kit, start as create_kit};
 /// The last press's velocity and the CC1 sent now; a click lists the choices, the modulation's
 /// only until a take is armed.
 pub(super) fn expression(ui: &mut egui::Ui, s: &mut Session) {
-    let now = s.clock.elapsed();
+    let now = s.elapsed();
     let velocity = super::phrase::replayed(s, now).or_else(|| {
         s.recorder
             .as_ref()

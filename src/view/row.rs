@@ -210,7 +210,7 @@ pub(crate) fn row(ui: &mut egui::Ui, cells: &[&str], style: RowStyle<'_>) -> Row
                 {
                     cell_response = cell_response.on_hover_ui(|ui| {
                         ui.label(format!("{} bytes", event.data.len()));
-                        if ui.button("Copy").clicked() {
+                        if ui.button(cat_smf_editor::i18n::t("row_copy")).clicked() {
                             ui.ctx().copy_text(raw_full(event));
                         }
                         ScrollArea::both().max_height(300.0).show(ui, |ui| {

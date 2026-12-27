@@ -29,7 +29,7 @@ pub(super) fn zoom_bar(ui: &mut egui::Ui, melody: &mut State, from: f32) -> Opti
     ui.painter().text(
         zone.center(),
         egui::Align2::CENTER_CENTER,
-        "zoom",
+        cat_smf_editor::i18n::t("melody_zoom"),
         egui::FontId::monospace(9.0),
         if hovered {
             Color32::BLACK

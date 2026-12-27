@@ -1,5 +1,6 @@
 //! Saved macro data rendered by the normal editor, without an audio session.
 use super::*;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 
 pub(crate) fn show(app: &mut App, ctx: &egui::Context, layer: u64) {
@@ -19,14 +20,14 @@ pub(crate) fn show(app: &mut App, ctx: &egui::Context, layer: u64) {
 }
 
 fn session(app: &App, layer: u64) -> Result<Session, String> {
-    let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let patch = loaded.patches[app.track].clone();
     let slot = patch
         .layers
         .iter()
         .find(|l| l.settings.id == layer)
         .and_then(|l| l.instrument.as_ref())
-        .ok_or("instrumentがありません")?;
+        .ok_or(t("macro_no_instrument"))?;
     let instrument =
         cat_smf_editor::instrument_macros::Instrument::of(&slot.plugin.format, &slot.plugin.id)
             .ok_or(UNSUPPORTED)?;
@@ -72,8 +73,13 @@ fn session(app: &App, layer: u64) -> Result<Session, String> {
             }],
             controls: vec![],
         });
-        let value = initial(&curve, existing.map(|c| c.points[0].value), m.position)
-            .ok_or_else(|| format!("{prefix}の保存位置が見つかりません"))?;
+        let value =
+            initial(&curve, existing.map(|c| c.points[0].value), m.position).ok_or_else(|| {
+                cat_smf_editor::i18n::render(
+                    "macro_stored_position_not_found",
+                    &[("name", &prefix)],
+                )
+            })?;
         curve.points[0].value = value;
         curve.name = m
             .name

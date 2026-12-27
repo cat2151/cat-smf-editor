@@ -1,5 +1,5 @@
 use super::*;
-use cat_smf_editor::edit;
+use cat_smf_editor::{edit, i18n::t};
 
 #[derive(Clone, Copy)]
 pub(super) enum Action {
@@ -104,7 +104,7 @@ pub(super) fn apply(app: &mut App, action: Action) {
         Action::Init => edit::event_range::initialize(music, track),
         Action::DeleteTrack => {
             if music.tracks.len() == 1 {
-                return Err("最後のSMF trackは削除できません".into());
+                return Err(t("selection_last_track_cannot_be_deleted").into());
             }
             music.tracks.remove(track);
             Ok(())
@@ -140,7 +140,7 @@ pub(super) fn apply(app: &mut App, action: Action) {
 fn crop(app: &mut App, selected: &[usize]) -> Result<u64, String> {
     let context = crate::view::patterns::mode::editing(app, app.track)
         .cloned()
-        .ok_or("patternを開いてください")?;
+        .ok_or(t("selection_open_a_pattern"))?;
     let l = app.loaded.as_ref().unwrap();
     let view = l.visible().clone();
     app.edit_tracks(|music| context.crop(music, &view, selected))?;

@@ -1,6 +1,7 @@
 //! Current-kit note selection; audition never changes the document.
 use super::*;
 use crate::view::commands::{Command, Screen};
+use cat_smf_editor::i18n::t;
 #[derive(Default)]
 pub(super) struct Picker {
     query: String,
@@ -173,7 +174,7 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
             }
         } else if ui
             .button(format!("/  {}", p.query))
-            .on_hover_text("Note検索 · /")
+            .on_hover_text(t("kit_note_search"))
             .clicked()
         {
             p.editing = true;
@@ -214,12 +215,12 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context) {
         ctx.data_mut(|d| d.insert_temp(egui::Id::unique("kit-picker-clip"), _scroll.inner_rect));
         ui.horizontal(|ui| {
             preview |= ui
-                .add_enabled(p.selected.is_some(), egui::Button::new("Space · 試聴"))
+                .add_enabled(p.selected.is_some(), egui::Button::new(t("kit_audition")))
                 .clicked();
             confirm |= ui
                 .add_enabled(p.selected.is_some(), egui::Button::new("Enter · OK"))
                 .clicked();
-            cancel |= ui.button("Esc · Cancel").clicked();
+            cancel |= ui.button(t("kit_esc_cancel")).clicked();
         });
         if let Some(error) = &error {
             ui.colored_label(egui::Color32::LIGHT_RED, error);

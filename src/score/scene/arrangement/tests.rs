@@ -207,12 +207,16 @@ fn restoring_into_a_control_conflict_rejects_and_keeps_the_song() {
     assert!(
         place(&mut m, None, two, 1, Some(PatternOrScene::Pattern(b)))
             .unwrap_err()
-            .contains("CC重複")
+            .contains("duplicate CC")
     );
     toggle(&mut m, None, one, 1).unwrap();
     place(&mut m, None, two, 1, Some(PatternOrScene::Pattern(b))).unwrap();
     assert_eq!(occurrences(&m, None).unwrap().0, vec![(b, 0)]);
     let before = crate::smf_io::encode(&m).unwrap();
-    assert!(toggle(&mut m, None, one, 1).unwrap_err().contains("CC重複"));
+    assert!(
+        toggle(&mut m, None, one, 1)
+            .unwrap_err()
+            .contains("duplicate CC")
+    );
     assert_eq!(crate::smf_io::encode(&m).unwrap(), before);
 }

@@ -21,7 +21,7 @@ pub fn music(base: &Music, scene: &Scene, c: &Catalog) -> Result<Music, String> 
         let p = c
             .patterns
             .get(&cell.pattern)
-            .ok_or(message::MISSING_SCENE_PATTERN)?;
+            .ok_or(message::missing_scene_pattern())?;
         let track = p.track;
         let source = p.range()?;
         let dest = scene.range(u128::from(cell.measure) + 1)?;

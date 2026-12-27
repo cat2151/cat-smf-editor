@@ -12,7 +12,7 @@ impl Measure {
     pub fn new(map: &MeterMap, division: u16, number: u64) -> Result<Self, String> {
         tick(division, 0)?;
         if number == 0 {
-            return Err("小節は正の数で指定します".into());
+            return Err(crate::i18n::t("measure_must_be_positive").into());
         }
         let at = |n: u64| {
             map.tick_at(&Position {
@@ -21,35 +21,35 @@ impl Measure {
                 tick_numerator: 0,
                 tick_denominator: 1,
             })
-            .ok_or_else(|| "小節がtickの範囲を超えました".to_string())
+            .ok_or_else(|| crate::i18n::t("measure_exceeds_tick_range").to_string())
         };
         let start = at(number)?;
-        let end = at(number.checked_add(1).ok_or(message::MEASURE_OVERFLOW)?)?;
+        let end = at(number.checked_add(1).ok_or(message::measure_overflow())?)?;
         let run = map
             .beat_runs(start)
             .into_iter()
             .rev()
             .find(|r| r.position(0).measure <= u128::from(number))
-            .ok_or("小節の拍子が見つかりません")?;
+            .ok_or(crate::i18n::t("measure_meter_missing"))?;
         let count = (run.beats_per_measure() * 16).div_ceil(run.denominator);
         if count == 0 || count > 4096 {
-            return Err("対応していない小節の長さです".into());
+            return Err(crate::i18n::t("unsupported_measure_length").into());
         }
         let beats = (u128::from(number) - run.position(0).measure) * run.beats_per_measure();
         let base = beats
             .checked_mul(run.step)
             .and_then(|v| v.checked_mul(4))
-            .ok_or("drumの小節が上限を超えました")?;
+            .ok_or(crate::i18n::t("drum_measure_overflow"))?;
         let denominator = run.denominator * 4;
         let steps = (0..count)
             .map(|step| {
                 let offset = base
                     .checked_add(step * u128::from(division) * run.denominator)
-                    .ok_or(message::DRUM_STEP_OVERFLOW)?
+                    .ok_or(message::drum_step_overflow())?
                     .div_ceil(denominator);
                 run.tick
-                    .checked_add(u64::try_from(offset).map_err(|_| message::DRUM_STEP_OVERFLOW)?)
-                    .ok_or(message::DRUM_STEP_OVERFLOW.into())
+                    .checked_add(u64::try_from(offset).map_err(|_| message::drum_step_overflow())?)
+                    .ok_or(message::drum_step_overflow().into())
             })
             .collect::<Result<Vec<_>, String>>()?
             .into_iter()
@@ -83,17 +83,20 @@ pub fn toggle_measure(
 ) -> Result<(), String> {
     let time = MusicalTime::new(music);
     let measure = Measure::new(
-        time.map(track).ok_or(message::MISSING_MEASURE_MAP)?,
+        time.map(track).ok_or(message::missing_measure_map())?,
         music.division,
         number,
     )?;
-    let start = *measure.steps.get(step).ok_or("drum stepが不正です")?;
+    let start = *measure
+        .steps
+        .get(step)
+        .ok_or(crate::i18n::t("invalid_drum_step"))?;
     let end = measure.steps.get(step + 1).copied().unwrap_or(measure.end);
-    let pitch = *NOTES.get(row).ok_or(message::INVALID_DRUM_ROW)?;
+    let pitch = *NOTES.get(row).ok_or(message::invalid_drum_row())?;
     let source = music
         .tracks
         .get_mut(track)
-        .ok_or("drum trackが見つかりません")?;
+        .ok_or(crate::i18n::t("drum_track_missing"))?;
     let remove: Vec<_> = source
         .events
         .iter()
@@ -145,7 +148,7 @@ pub fn rebuild(music: &mut crate::model::Music) -> Result<(), String> {
         }
         let map = time
             .map(track)
-            .ok_or("drumの小節の対応表が見つかりません")?;
+            .ok_or(crate::i18n::t("drum_measure_map_missing"))?;
         let pairs = edit::relocate::pairs(source.events.iter());
         let mut releases = Vec::new();
         let pitches: Vec<u8> = if kit {
@@ -162,14 +165,14 @@ pub fn rebuild(music: &mut crate::model::Music) -> Result<(), String> {
                 .collect();
             for (position, (index, on)) in ons.iter().enumerate() {
                 let number = u64::try_from(map.position(on.tick).measure)
-                    .map_err(|_| message::MEASURE_OVERFLOW)?;
+                    .map_err(|_| message::measure_overflow())?;
                 let measure = Measure::new(map, music.division, number)?;
                 let end = ons[position + 1..]
                     .iter()
                     .find(|(_, e)| e.tick > on.tick)
                     .map_or(measure.end, |(_, e)| e.tick.min(measure.end));
                 releases.push((
-                    pairs[*index].ok_or("drumのnoteにNote Offがありません")?,
+                    pairs[*index].ok_or(crate::i18n::t("drum_note_has_no_note_off"))?,
                     end,
                 ));
             }

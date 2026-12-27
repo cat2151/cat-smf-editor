@@ -1,9 +1,7 @@
 use super::commands::Op;
 use super::*;
+use cat_smf_editor::i18n::t;
 use egui::Color32;
-
-const LOOP_HOVER: &str = "A-B間をLoop  R";
-const SOLO_HOVER: &str = "Loopでこのtrackだけを鳴らす  S";
 
 pub(super) fn show(
     app: &mut App,
@@ -15,12 +13,12 @@ pub(super) fn show(
         let response = crate::view::presentation::modal(ctx, egui::Id::unique("drum-create")).show(
             ctx,
             |ui| {
-                ui.label("Create a new drum track?");
+                ui.label(t("drum_create_a_new_drum_track"));
                 ui.horizontal(|ui| {
-                    if ui.button("Yes · Enter").clicked() {
+                    if ui.button(t("drum_yes_enter")).clicked() {
                         *action = Some(Op::Create);
                     }
-                    if ui.button("No · Esc").clicked() {
+                    if ui.button(t("drum_no_esc")).clicked() {
                         *action = Some(Op::Cancel);
                     }
                 });
@@ -70,7 +68,7 @@ pub(super) fn show(
                 if ui.button("Enter · OK").clicked() {
                     *action = Some(Op::Confirm);
                 }
-                if ui.button("Esc · Cancel").clicked() {
+                if ui.button(t("drum_esc_cancel")).clicked() {
                     *action = Some(Op::Cancel);
                 }
             });
@@ -99,7 +97,7 @@ pub(super) fn show(
                 }
                 if ui
                     .selectable_label(state.loop_enabled, "Loop")
-                    .on_hover_text(LOOP_HOVER)
+                    .on_hover_text(t("drum_loop_tooltip"))
                     .clicked()
                 {
                     *action = Some(Op::Loop);
@@ -109,8 +107,8 @@ pub(super) fn show(
                         soloable,
                         egui::Button::selectable(!state.all_tracks, "Solo"),
                     )
-                    .on_hover_text(SOLO_HOVER)
-                    .on_disabled_hover_text(SOLO_HOVER)
+                    .on_hover_text(t("drum_solo_tooltip"))
+                    .on_disabled_hover_text(t("drum_solo_tooltip"))
                     .clicked()
                 {
                     *action = Some(Op::Scope);

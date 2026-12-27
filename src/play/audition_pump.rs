@@ -85,15 +85,25 @@ impl Audition {
                 }
             }
             let error = voice.parameter_error().map(|code| {
-                format!(
-                    "音声: parameterの一括設定に失敗しました ({code}): {}",
-                    voice.parameter_context.as_deref().unwrap_or("不明な対象")
+                cat_smf_editor::i18n::render(
+                    "audio_parameter_batch_failed",
+                    &[
+                        ("code", &code.to_string()),
+                        (
+                            "target",
+                            voice
+                                .parameter_context
+                                .as_deref()
+                                .unwrap_or(cat_smf_editor::i18n::t("unknown_target")),
+                        ),
+                    ],
                 )
             });
             self.voice = None;
             self.progress = None;
-            self.error =
-                Some(error.unwrap_or_else(|| "音声: pluginか音声デバイスが止まりました".into()));
+            self.error = Some(error.unwrap_or_else(|| {
+                cat_smf_editor::i18n::t("audio_plugin_or_device_stopped").into()
+            }));
         }
     }
 }

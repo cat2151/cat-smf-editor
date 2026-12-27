@@ -23,11 +23,36 @@ pub(crate) fn update(a: &mut App, ctx: &egui::Context) {
         && let Some(directory) = crate::store::config::directory()
     {
         let _span = cat_smf_editor::startup_trace::span("layout_read");
-        a.layout = super::Watch::at(super::location::path(&directory));
+        a.layout = super::Watch::at(super::location::path(&directory), &directory);
     }
     if a.layout.watching() {
-        a.layout.poll(std::time::Instant::now());
+        poll(a, std::time::Instant::now());
         ctx.request_repaint_after(super::POLL);
+    }
+}
+
+/// Re-reads the files, first putting aside the layout in use when a save is about to replace
+/// it, so that a mouse arrangement can be brought back from the history.
+pub(crate) fn poll(a: &mut App, now: std::time::Instant) {
+    if !a.layout.due(now) {
+        return;
+    }
+    let shown = crate::view::dock::focus::in_use(a);
+    let generation = a.layout.generation;
+    a.layout.poll(now);
+    if a.layout.generation != generation
+        && let Err(error) = a.layout.archive(&shown)
+    {
+        a.layout.error = Some(error);
+    }
+}
+
+/// Puts the layout in use into the history; a failure goes to the error log.
+pub(crate) fn archive_in_use(a: &mut App) {
+    let shown = crate::view::dock::focus::in_use(a);
+    if let Err(error) = a.layout.archive(&shown) {
+        a.layout.error = Some(error);
+        a.log_errors();
     }
 }
 

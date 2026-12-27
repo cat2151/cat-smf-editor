@@ -14,7 +14,7 @@ pub fn occurrences_in(
     scene: Option<u64>,
 ) -> Result<(Vec<(u64, u64)>, u64), String> {
     let time = MusicalTime::new(m);
-    let map = time.map(0).ok_or("songの拍子が見つかりません")?;
+    let map = time.map(0).ok_or(crate::i18n::t("song_meter_not_found"))?;
     let mut out = vec![];
     let mut end = if c.song.is_empty() {
         c.song_length
@@ -26,7 +26,7 @@ pub fn occurrences_in(
             .scenes
             .iter()
             .find(|s| s.id == id)
-            .ok_or(message::MISSING_SCENE)?;
+            .ok_or(message::missing_scene())?;
         end = s.range(s.meters.len() as u128)?.1;
         for p in s.cells.iter().filter(|p| !p.disabled) {
             out.push((p.pattern, s.range(u128::from(p.measure) + 1)?.0));
@@ -44,7 +44,7 @@ pub fn occurrences_in(
                         .scenes
                         .iter()
                         .find(|s| s.id == id)
-                        .ok_or(message::MISSING_SCENE)?;
+                        .ok_or(message::missing_scene())?;
                     for cell in s.cells.iter().filter(|p| !p.disabled) {
                         out.push((
                             cell.pattern,
@@ -57,7 +57,7 @@ pub fn occurrences_in(
     }
     for &(id, _) in &out {
         if !catalog.patterns.contains_key(&id) {
-            return Err(message::MISSING_PATTERN.into());
+            return Err(message::missing_pattern().into());
         }
     }
     out.sort_by_key(|&(id, tick)| (tick, id));

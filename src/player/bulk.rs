@@ -62,7 +62,10 @@ pub(crate) fn request(app: &mut App) {
 }
 
 pub(crate) fn accept(app: &mut App, settings: &Settings) -> Result<(), String> {
-    let loaded = app.loaded.as_ref().ok_or("選択先がもう開かれていません")?;
+    let loaded = app
+        .loaded
+        .as_ref()
+        .ok_or(cat_smf_editor::i18n::t("target_no_longer_open"))?;
     let tracks = targets(&loaded.music);
     let session = app.session();
     let before = loaded.music.clone();
@@ -74,7 +77,10 @@ pub(crate) fn accept(app: &mut App, settings: &Settings) -> Result<(), String> {
         .lookup(app.player_selection.executable.clone());
     for &track in &tracks {
         let mut patch = loaded.patches[track].clone();
-        let selected = settings.layers.first().ok_or("layerを選んでいません")?;
+        let selected = settings
+            .layers
+            .first()
+            .ok_or(cat_smf_editor::i18n::t("no_layer_selected"))?;
         if let Some(primary) = patch.layers.first_mut() {
             primary.instrument = selected.instrument.clone();
         } else {
@@ -123,15 +129,15 @@ pub(crate) fn show_note_error(app: &mut App, ctx: &egui::Context) {
     crate::view::presentation::modal(ctx, egui::Id::unique("no-notes-program-error")).show(
         ctx,
         |ui| {
-            ui.heading("音色を指定できません");
+            ui.heading(cat_smf_editor::i18n::t("player_no_program_heading"));
             ui.colored_label(
                 egui::Color32::LIGHT_RED,
                 app.player_selection
                     .error
                     .as_deref()
-                    .unwrap_or("このtrackにはノートがありません。"),
+                    .unwrap_or(cat_smf_editor::i18n::t("player_no_notes")),
             );
-            close |= ui.button("閉じる [Enter / Esc]").clicked();
+            close |= ui.button(cat_smf_editor::i18n::t("player_close")).clicked();
         },
     );
     if close {

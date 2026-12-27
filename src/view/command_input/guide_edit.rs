@@ -1,5 +1,6 @@
 //! Minimal value and absolute-tick editing through the independent command input owner.
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use cat_smf_editor::{
     edit::meta_input::Kind,
@@ -57,15 +58,15 @@ pub(super) fn apply(
     moving: bool,
 ) -> Result<(), String> {
     if !on_guide(a) {
-        return Err(message::SELECT_THE_CHORD_GUIDE_TRACK.into());
+        return Err(message::select_the_chord_guide_track().into());
     }
     let before = a.loaded.as_ref().unwrap().music.clone();
     let mut music = before.clone();
     let track = &mut music.tracks[a.track];
-    let old = track.events.get(index).ok_or(message::INVALID_EVENT)?;
+    let old = track.events.get(index).ok_or(message::invalid_event())?;
     let event = if moving {
         let mut event = old.clone();
-        event.tick = text.trim().parse().map_err(|_| "tickが不正です")?;
+        event.tick = text.trim().parse().map_err(|_| t("command_invalid_tick"))?;
         event
     } else {
         kind.event(old.tick, text)?
@@ -95,15 +96,15 @@ pub(super) fn apply(
 
 pub(crate) fn delete(a: &mut App) -> Result<(), String> {
     if !on_guide(a) {
-        return Err(message::SELECT_THE_CHORD_GUIDE_TRACK.into());
+        return Err(message::select_the_chord_guide_track().into());
     }
-    let index = selected(a).ok_or("guide eventを選んでください")?;
+    let index = selected(a).ok_or(t("command_select_guide_event"))?;
     let before = a.loaded.as_ref().unwrap().music.clone();
     let mut music = before.clone();
     let track = &mut music.tracks[a.track];
-    let event = track.events.get(index).ok_or(message::INVALID_EVENT)?;
+    let event = track.events.get(index).ok_or(message::invalid_event())?;
     if chord_guide::chord(event).is_none() && KeySignature::from_event(event).is_none() {
-        return Err("keyかchordを選んでください".into());
+        return Err(t("command_select_key_or_chord").into());
     }
     track.events.remove(index);
     cat_smf_editor::edit::refresh_deltas(track)?;

@@ -1,4 +1,5 @@
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Key, Modifiers};
 
 pub(super) struct State {
@@ -82,7 +83,7 @@ pub(super) fn show(app: &mut App, ctx: &egui::Context, state: &mut State, fresh:
     crate::view::presentation::modal(ctx, egui::Id::unique("external-editor-input")).show(
         ctx,
         |ui| {
-            ui.heading("外部テキストエディタ");
+            ui.heading(t("command_external_editor"));
             let id = egui::Id::unique("external-editor-path");
             ctx.memory_mut(|m| m.request_focus(id));
             let response = ui.add(

@@ -6,6 +6,8 @@ use cat_smf_editor::{
 };
 use eframe::egui;
 
+mod edit_language;
+pub(crate) mod language;
 mod mbt_color;
 pub(crate) mod unplaced;
 
@@ -50,6 +52,7 @@ pub(crate) fn app(music: Music) -> App {
         pane_focus: None,
         pane_collapse: Default::default(),
         pane_tiles: Default::default(),
+        layout_picker: Default::default(),
         config: crate::store::config::Store::default(),
         comma_menu: crate::view::comma_menu::State::default(),
         voicevox: Default::default(),

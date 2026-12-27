@@ -188,11 +188,13 @@ impl MeterMap {
                     continue;
                 }
                 if !valid_time_signature(&event.data) {
-                    warnings.push(format!(
-                        "拍子が不正です: track {}・event {} (tick {})",
-                        t + 1,
-                        i + 1,
-                        event.tick
+                    warnings.push(crate::i18n::render(
+                        "invalid_meter_at",
+                        &[
+                            ("track", &(t + 1).to_string()),
+                            ("event", &(i + 1).to_string()),
+                            ("tick", &event.tick.to_string()),
+                        ],
                     ));
                     continue;
                 }
@@ -225,8 +227,9 @@ impl MeterMap {
             }
             let meter = changes[index - 1].3;
             if changes[start..index].iter().any(|c| c.3 != meter) {
-                warnings.push(format!(
-                    "tick {tick}で拍子が食い違っています。最後のtrack/eventを使います"
+                warnings.push(crate::i18n::render(
+                    "conflicting_meters",
+                    &[("tick", &tick.to_string())],
                 ));
             }
             let previous = segments.last().unwrap();

@@ -1,4 +1,5 @@
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use cat_smf_editor::message;
 use cat_smf_editor::score::same_measure;
 use eframe::egui::{self, Key, Modifiers};
@@ -13,19 +14,22 @@ pub(super) struct State {
 }
 impl State {
     pub(super) fn new(app: &App, batch: bool) -> Result<Self, String> {
-        let loaded = app.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+        let loaded = app.loaded.as_ref().ok_or(message::no_smf_loaded())?;
         let map = loaded
             .time
             .map(app.track)
-            .ok_or(message::SAME_MEASURE_REQUIRES_PPQN_TIMING)?;
+            .ok_or(message::same_measure_requires_ppqn_timing())?;
         Ok(Self {
             track: app.track,
             destination: u64::try_from(
                 map.position(crate::play::playback::location(app).0).measure,
             )
-            .map_err(|_| message::MEASURE_OVERFLOW)?,
+            .map_err(|_| message::measure_overflow())?,
             range: if batch {
-                Some(crate::view::event_selection::measures(app).ok_or("小節を選んでいません")?)
+                Some(
+                    crate::view::event_selection::measures(app)
+                        .ok_or(t("command_no_measure_selected"))?,
+                )
             } else {
                 None
             },
@@ -44,7 +48,7 @@ impl State {
             .parse::<u64>()
             .ok()
             .filter(|&n| n > 0)
-            .ok_or("正の小節番号を入力してください")?;
+            .ok_or(t("command_enter_positive_measure"))?;
         let (first, last, destination) = self
             .range
             .map_or((number, number, self.destination), |(a, b)| (a, b, number));

@@ -1,4 +1,5 @@
 use crate::view::patterns::workspace::Pane;
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Color32};
 
 pub(super) fn drums(ui: &mut egui::Ui) {
@@ -8,23 +9,23 @@ pub(super) fn drums(ui: &mut egui::Ui) {
             &[(
                 Color32::LIGHT_BLUE,
                 &[
-                    ("h j k l", "移動"),
-                    ("Ctrl+→ ←", "次 / 前のトラック"),
+                    ("h j k l", t("help_move")),
+                    ("Ctrl+→ ←", t("help_next_previous_track")),
                     ("V", "Notes / Raw"),
                     ("f", "Step"),
-                    ("Enter", "音色 / Note / Velocity / Level / Swing / Step"),
+                    ("Enter", t("help_drum_enter")),
                     ("X", "Effects"),
-                    ("PageUp / PageDown", "小節"),
-                    ("[ / ]", "A小節"),
-                    ("Shift+[ / ]", "B小節"),
+                    ("PageUp / PageDown", t("help_measure")),
+                    ("[ / ]", t("help_a_measure")),
+                    ("Shift+[ / ]", t("help_b_measure")),
                     ("R", "Loop"),
                     ("S", "Loop Solo"),
                     ("M", "Mute"),
-                    ("Space", "前回の再生"),
-                    ("Shift+Space", "停止"),
+                    ("Space", t("help_replay")),
+                    ("Shift+Space", t("help_stop")),
                     ("Shift+R", "Virtual MIDI keyboard"),
-                    ("Ctrl+Z", "元に戻す"),
-                    ("Esc", "閉じる"),
+                    ("Ctrl+Z", t("help_undo")),
+                    ("Esc", t("help_close")),
                 ],
             )],
         );
@@ -38,11 +39,11 @@ pub(super) fn picker(ui: &mut egui::Ui) {
             &[(
                 egui::Color32::LIGHT_BLUE,
                 &[
-                    ("↑ ↓", "Parameter選択・Preview"),
-                    ("PageUp / PageDown", "10候補移動"),
-                    ("Ctrl+Home / Ctrl+End", "候補先頭 / 末尾"),
-                    ("Shift+Space", "演奏停止"),
-                    ("Esc", "閉じる"),
+                    ("↑ ↓", t("help_select_parameter_preview")),
+                    ("PageUp / PageDown", t("help_move_ten_candidates")),
+                    ("Ctrl+Home / Ctrl+End", t("help_first_last_candidate")),
+                    ("Shift+Space", t("help_stop_playback")),
+                    ("Esc", t("help_close")),
                 ],
             )],
         );
@@ -57,16 +58,16 @@ pub(super) fn arrangement(ui: &mut egui::Ui, p: Pane) {
     ui.heading(p.title());
     let mut editing = vec![
         ("Enter", "Put"),
-        ("E", "本体編集"),
-        ("Shift+E", "部品編集"),
-        ("N", "新規pattern"),
+        ("E", t("help_edit_body")),
+        ("Shift+E", t("help_edit_part")),
+        ("N", t("help_new_pattern")),
         ("Shift+R", "Virtual MIDI keyboard"),
-        ("Delete", "配置解除"),
+        ("Delete", t("help_remove_placement")),
     ];
     if p == Pane::Song {
-        editing.push(("Shift+Delete", "候補pattern削除"));
+        editing.push(("Shift+Delete", t("help_delete_candidate_pattern")));
     }
-    editing.extend([("Ctrl+Z", "Undo"), ("Ctrl+/", "コメントアウト")]);
+    editing.extend([("Ctrl+Z", "Undo"), ("Ctrl+/", t("help_comment_out"))]);
     egui::Grid::new((p.title(), "help")).show(ui, |ui| {
         super::key_groups(
             ui,
@@ -75,17 +76,17 @@ pub(super) fn arrangement(ui: &mut egui::Ui, p: Pane) {
                 (
                     Color32::from_rgb(0x66, 0xd9, 0xef),
                     &[
-                        ("← → / ↑ ↓", "小節 / レーン"),
-                        ("PageUp / PageDown", "部品選択"),
-                        ("Ctrl+← → ↑ ↓", "配置移動"),
+                        ("← → / ↑ ↓", t("help_measure_or_lane")),
+                        ("PageUp / PageDown", t("help_select_part")),
+                        ("Ctrl+← → ↑ ↓", t("help_move_placement")),
                     ],
                 ),
                 (
                     Color32::from_rgb(0xa6, 0xe2, 0x2e),
                     &[
-                        ("Space", "再生"),
-                        ("Shift+Space", "停止"),
-                        ("P", "再生menu"),
+                        ("Space", t("help_play")),
+                        ("Shift+Space", t("help_stop")),
+                        ("P", t("help_play_menu")),
                     ],
                 ),
             ],
@@ -101,21 +102,21 @@ pub(super) fn arrangement(ui: &mut egui::Ui, p: Pane) {
 }
 
 pub(super) fn macros(ui: &mut egui::Ui) {
-    ui.heading("Macro edit — ヘルプ");
+    ui.heading(t("help_macro_title"));
     egui::Grid::new("macro-help").show(ui, |ui| {
         crate::view::help::key_groups(
             ui,
             &[(
                 egui::Color32::from_rgb(0x66, 0xd9, 0xef),
                 &[
-                    ("j k", "Macro選択"),
-                    ("h l", "値"),
-                    ("1–9… + h j k l", "反復回数"),
-                    ("[ / ]", "変化量 ÷2 / ×2"),
-                    ("Home / End", "最小 / 最大"),
-                    ("PageUp / PageDown", "Variation切替"),
-                    ("r", "全Macroランダム・Variation範囲"),
-                    ("Shift+R", "全Macroランダム・全範囲"),
+                    ("j k", t("help_select_macro")),
+                    ("h l", t("help_value")),
+                    ("1–9… + h j k l", t("help_repeat_count")),
+                    ("[ / ]", t("help_step_size")),
+                    ("Home / End", t("help_minimum_maximum")),
+                    ("PageUp / PageDown", t("help_switch_variation")),
+                    ("r", t("help_randomize_variation_range")),
+                    ("Shift+R", t("help_randomize_full_range")),
                 ],
             )],
         );
@@ -130,25 +131,25 @@ pub(super) fn melody(ui: &mut egui::Ui) {
             &[(
                 Color32::LIGHT_BLUE,
                 &[
-                    ("h j k l", "音高 / Step"),
+                    ("h j k l", t("help_pitch_or_step")),
                     ("Shift+J / K", "1 octave"),
-                    ("/", "行の絞り込み"),
+                    ("/", t("help_filter_rows")),
                     ("f", "Note"),
-                    ("Shift+L / H", "伸ばす / 縮める"),
-                    ("Shift+T", "音色レイヤー"),
+                    ("Shift+L / H", t("help_lengthen_shorten")),
+                    ("Shift+T", t("help_instrument_layers")),
                     ("X", "Effects"),
-                    ("空白: 左ドラッグ", "Note入力"),
-                    ("Note右端: 左ドラッグ", "長さ"),
-                    ("Wheel / Scrollbar", "スクロール"),
-                    ("PageUp / PageDown", "小節"),
-                    ("[ / ]", "A小節"),
-                    ("Shift+[ / ]", "B小節"),
+                    (t("help_blank_left_drag"), t("help_enter_note")),
+                    (t("help_note_right_edge_left_drag"), t("help_length")),
+                    ("Wheel / Scrollbar", t("help_scroll")),
+                    ("PageUp / PageDown", t("help_measure")),
+                    ("[ / ]", t("help_a_measure")),
+                    ("Shift+[ / ]", t("help_b_measure")),
                     ("R", "Loop"),
                     ("S", "Loop Solo"),
-                    ("Space", "前回の再生"),
-                    ("Shift+Space", "停止"),
-                    ("Ctrl+Z", "元に戻す"),
-                    ("Esc", "取消 / 閉じる"),
+                    ("Space", t("help_replay")),
+                    ("Shift+Space", t("help_stop")),
+                    ("Ctrl+Z", t("help_undo")),
+                    ("Esc", t("help_cancel_or_close")),
                 ],
             )],
         )
@@ -162,26 +163,26 @@ pub(super) fn kit(ui: &mut egui::Ui) {
             &[(
                 Color32::LIGHT_BLUE,
                 &[
-                    ("h j k l", "Note / 項目"),
-                    ("Enter", "Note選択 / Velocity / Step / Kit / Swing"),
+                    ("h j k l", t("help_note_or_item")),
+                    ("Enter", t("help_kit_enter")),
                     ("f", "Step"),
                     ("Shift+F10", "Step menu"),
-                    ("/", "行検索"),
-                    ("N", "Note割り当て"),
-                    ("A", "4行追加"),
-                    ("PageUp / PageDown", "小節"),
-                    ("[ / ]", "A小節"),
-                    ("Shift+[ / ]", "B小節"),
+                    ("/", t("help_search_rows")),
+                    ("N", t("help_assign_note")),
+                    ("A", t("help_add_four_rows")),
+                    ("PageUp / PageDown", t("help_measure")),
+                    ("[ / ]", t("help_a_measure")),
+                    ("Shift+[ / ]", t("help_b_measure")),
                     ("M", "Mute"),
-                    ("Wheel", "Velocity / Swing / A-B小節"),
+                    ("Wheel", t("help_kit_wheel")),
                     ("R", "Loop"),
                     ("S", "Loop Solo"),
                     ("X", "Effects"),
-                    ("Space", "前回の再生"),
-                    ("Shift+Space", "停止"),
+                    ("Space", t("help_replay")),
+                    ("Shift+Space", t("help_stop")),
                     ("Shift+R", "Virtual MIDI keyboard"),
-                    ("Ctrl+Z", "元に戻す"),
-                    ("Esc", "閉じる"),
+                    ("Ctrl+Z", t("help_undo")),
+                    ("Esc", t("help_close")),
                 ],
             )],
         )

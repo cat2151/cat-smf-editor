@@ -23,7 +23,7 @@ pub struct PatternOrigin {
 }
 
 pub fn cursor(a: &App) -> Result<u64, String> {
-    let music = &a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     arrangement::measure_tick(music, None, a.patterns.workspace.song_cell.measure)
 }
 
@@ -56,7 +56,7 @@ pub fn scene_tick(a: &App, id: u64) -> Result<u64, String> {
 }
 
 fn scene_origin(a: &App, id: u64, placement: Option<u64>) -> Result<u64, String> {
-    let music = &a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     if let Some(placement) = placement {
         let collection = cat_smf_editor::score::scene::read(music)?;
         if let Some(p) = collection
@@ -76,7 +76,7 @@ pub fn pattern_tick(a: &App, id: u64) -> Result<u64, String> {
     {
         return Ok(tick);
     }
-    let music = &a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     if let Some(origin) = &a.patterns.timing.pattern
         && origin.pattern == id
     {
@@ -90,7 +90,9 @@ pub fn pattern_tick(a: &App, id: u64) -> Result<u64, String> {
             {
                 return scene_origin(a, scene, origin.scene_placement)?
                     .checked_add(s.range(u128::from(cell.measure) + 1)?.0)
-                    .ok_or_else(|| "試聴位置が上限を超えました".into());
+                    .ok_or_else(|| {
+                        cat_smf_editor::i18n::t("song_audition_position_overflow").into()
+                    });
             }
         } else if let Some(p) = c.song.iter().find(|p| {
             p.id == origin.placement && p.part == arrangement::PatternOrScene::Pattern(id)
@@ -110,7 +112,7 @@ pub fn scene(a: &App, id: u64) -> Result<TempoMap, String> {
 }
 
 fn at(a: &App, tick: u64) -> Result<TempoMap, String> {
-    let music = &a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?.music;
+    let music = &a.loaded.as_ref().ok_or(message::no_smf_loaded())?.music;
     Ok(TempoMap::new(music, 0).from_tick(tick))
 }
 

@@ -275,7 +275,7 @@ impl Job {
                     Phase::AwaitAudio(std::time::Instant::now())
                 } else if started.elapsed() > std::time::Duration::from_secs(10) {
                     crate::play::transport::stop(app);
-                    return Err(message::AUDIO_DEVICE_DID_NOT_START_PLAYBACK.into());
+                    return Err(message::audio_device_did_not_start_playback().into());
                 } else {
                     Phase::AwaitAudio(started)
                 }

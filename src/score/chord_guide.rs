@@ -35,7 +35,7 @@ pub fn chord_text(data: &[u8]) -> Option<&str> {
 
 pub fn event(tick: u64, text: &str) -> Result<Event, String> {
     if text.trim().is_empty() || text.contains(['\r', '\n', '\t']) {
-        return Err("chordは1行で入力してください".into());
+        return Err(crate::i18n::t("chord_single_line").into());
     }
     Ok(meta(tick, [CHORD, &[1], text.as_bytes()].concat()))
 }
@@ -52,13 +52,13 @@ fn meta(tick: u64, data: Vec<u8>) -> Event {
 
 pub fn add(music: &mut Music) -> Result<(), String> {
     if !supported(music) {
-        return Err("chord guideにはFormat 1のPPQNが必要です".into());
+        return Err(crate::i18n::t("chord_guide_requires_format_1_ppqn").into());
     }
     if track(music).is_some() {
-        return Err("chord guideは既にあります".into());
+        return Err(crate::i18n::t("chord_guide_exists").into());
     }
     if music.tracks.len() >= 32767 {
-        return Err(message::TOO_MANY_SMF_TRACKS.into());
+        return Err(message::too_many_smf_tracks().into());
     }
     let mut guide = Track {
         events: vec![meta(0, [ROLE, &[1]].concat())],

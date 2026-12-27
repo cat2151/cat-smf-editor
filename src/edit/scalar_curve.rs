@@ -67,7 +67,7 @@ pub fn insert<P: ScalarPoint>(
 ) -> Result<usize, String> {
     let index = points.partition_point(|p| p.tick() < point.tick());
     if points.get(index).is_some_and(|p| p.tick() == point.tick()) {
-        return Err("このtickには既にcurveの点があります".into());
+        return Err(crate::i18n::t("curve_point_exists").into());
     }
     let old = points.clone();
     points.insert(index, point);
@@ -81,7 +81,7 @@ pub fn remove<P: ScalarPoint>(
     index: usize,
 ) -> Result<(), String> {
     if index >= points.len() {
-        return Err("そのcurveの点はありません".into());
+        return Err(crate::i18n::t("no_such_curve_point").into());
     }
     let old = points.clone();
     points.remove(index);
@@ -97,7 +97,7 @@ pub fn move_point<P: ScalarPoint>(
     value: f64,
 ) -> Result<(), String> {
     if index >= points.len() || !value.is_finite() {
-        return Err("curveの点が不正です".into());
+        return Err(crate::i18n::t("invalid_curve_point").into());
     }
     let min = index
         .checked_sub(1)
@@ -106,7 +106,7 @@ pub fn move_point<P: ScalarPoint>(
         .get(index + 1)
         .map_or(u64::MAX, |p| p.tick().saturating_sub(1));
     if tick < min || tick > max {
-        return Err("curveの点はtick順に並べます".into());
+        return Err(crate::i18n::t("curve_points_ascending").into());
     }
     points[index] = P::new(tick, value);
     for (pair, control) in points.windows(2).zip(controls) {

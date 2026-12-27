@@ -9,7 +9,10 @@ pub struct Entry {
 
 pub fn discover(root: &Path) -> Result<Vec<Entry>, String> {
     if !root.is_dir() {
-        return Err(format!("SMFのフォルダがありません: {}", root.display()));
+        return Err(crate::i18n::render(
+            "smf_folder_missing",
+            &[("path", &root.display().to_string())],
+        ));
     }
     fn visit(root: &Path, dir: &Path, output: &mut Vec<Entry>) -> Result<(), String> {
         let entries = std::fs::read_dir(dir).map_err(|e| message::cannot_scan(dir.display(), e))?;

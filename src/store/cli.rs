@@ -1,6 +1,6 @@
 use std::{ffi::OsString, path::PathBuf};
 
-pub const USAGE: &str = "Usage: cat-smf-editor [<mid>] [--player <path>]\n       cat-smf-editor <mid> --render-wav <out.wav> [--track <n>] [--player <path>]\nWithout --player, search beside the editor, then sibling cat-plugin-player/target/release, then PATH.\n--render-wav writes stereo 16-bit 48000 Hz without a window; --track <n> (1-based) renders what track playback sounds.";
+pub const USAGE: &str = "Usage: cat-smf-editor [<mid>] [--player <path>] [--lang ja|en]\n       cat-smf-editor <mid> --render-wav <out.wav> [--track <n>] [--player <path>]\nWithout --player, search beside the editor, then sibling cat-plugin-player/target/release, then PATH.\nWithout --lang, the screen is Japanese on a Japanese Windows display language, otherwise English.\n--render-wav writes stereo 16-bit 48000 Hz without a window; --track <n> (1-based) renders what track playback sounds.";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Arguments {
@@ -127,6 +127,21 @@ mod tests {
         ] {
             assert!(arguments(&args).is_err(), "{args:?}");
         }
+    }
+
+    #[test]
+    fn lang_is_taken_out_before_the_rest_is_parsed() {
+        let args = ["a.mid", "--lang", "ja", "--player", "p.exe"].map(OsString::from);
+        let (rest, language) = cat_smf_editor::i18n::arguments(args, "en").unwrap();
+        assert_eq!(language, "ja");
+        assert_eq!(
+            parse(rest).unwrap(),
+            Arguments::Run {
+                player: Some("p.exe".into()),
+                mid: Some("a.mid".into())
+            }
+        );
+        assert!(USAGE.contains("--lang ja|en"));
     }
 
     #[test]

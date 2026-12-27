@@ -199,7 +199,7 @@ pub fn collect(a: &App, s: Screen, out: &mut Vec<Command>) {
         out.push(Command::plain(s, "scene.delete", &[], |a, _| {
             let id = a.patterns.workspace.scene;
             let r = id
-                .ok_or(message::SELECT_A_SCENE.into())
+                .ok_or(message::select_a_scene().into())
                 .and_then(|id| mutate(a, |m| model::delete_scene(m, id)));
             result(a, r);
         }));

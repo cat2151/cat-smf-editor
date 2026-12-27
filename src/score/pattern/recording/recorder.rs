@@ -45,13 +45,13 @@ impl Lap {
 impl Recorder {
     pub fn new(division: u16, settings: Settings) -> Result<Self, String> {
         if division == 0 || division & 0x8000 != 0 {
-            return Err(message::RECORDING_REQUIRES_PPQN_TIMING.into());
+            return Err(message::recording_requires_ppqn_timing().into());
         }
         if settings.tempo == 0 {
-            return Err(message::RECORDING_REQUIRES_A_POSITIVE_TEMPO.into());
+            return Err(message::recording_requires_a_positive_tempo().into());
         }
         if matches!(settings.range, Range::Loop { measures: 0 }) {
-            return Err("Loop録音には1小節以上が必要です".into());
+            return Err(crate::i18n::t("loop_recording_requires_measure").into());
         }
         Ok(Self {
             division,
@@ -187,7 +187,7 @@ impl Recorder {
             let tick = local.max(
                 start
                     .checked_add(1)
-                    .ok_or(message::RECORDING_TIME_OVERFLOW)?,
+                    .ok_or(message::recording_time_overflow())?,
             );
             lap.released[p] = tick;
             lap.events.push(note(tick, pitch, 0));
@@ -223,10 +223,10 @@ impl Recorder {
         sweep: Duration,
     ) -> Result<Vec<u64>, String> {
         if !self.held.is_empty() || self.laps.iter().any(|l| l.on.iter().any(Option::is_some)) {
-            return Err("録音中に押さえたままのnoteがあります".into());
+            return Err(crate::i18n::t("notes_held_while_recording").into());
         }
         if music.division != self.division {
-            return Err("録音の分割が変わりました".into());
+            return Err(crate::i18n::t("recording_split_changed").into());
         }
         let laps = self
             .laps
@@ -234,7 +234,7 @@ impl Recorder {
             .enumerate()
             .filter(|(_, l)| !l.events.is_empty());
         if laps.clone().next().is_none() {
-            return Err(message::RECORDING_IS_EMPTY.into());
+            return Err(message::recording_is_empty().into());
         }
         let source = match source {
             Some(track) => track,

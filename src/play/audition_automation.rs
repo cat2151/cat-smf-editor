@@ -13,7 +13,12 @@ impl Audition {
         self.progress = None;
         match Voice::open(&patches, previous, &self.master, self.auto_gain_disabled) {
             Ok(voice) => self.voice = Some(voice),
-            Err(error) => self.error = Some(format!("音声の基準値の復元: {error}")),
+            Err(error) => {
+                self.error = Some(cat_smf_editor::i18n::render(
+                    "audio_baseline_restore",
+                    &[("error", &error.to_string())],
+                ))
+            }
         }
     }
     pub fn sequences_automated(
@@ -52,7 +57,10 @@ impl Audition {
             ) {
                 Ok(voice) => self.voice = Some(voice),
                 Err(error) => {
-                    self.error = Some(format!("音声のautomation: {error}"));
+                    self.error = Some(cat_smf_editor::i18n::render(
+                        "audio_automation",
+                        &[("error", &error.to_string())],
+                    ));
                     return false;
                 }
             }

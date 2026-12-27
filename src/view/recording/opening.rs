@@ -37,7 +37,7 @@ pub(super) fn open_from(
     if modal::is_open(a) {
         return Ok(());
     }
-    let loaded = a.loaded.as_ref().ok_or(message::NO_SMF_LOADED)?;
+    let loaded = a.loaded.as_ref().ok_or(message::no_smf_loaded())?;
     let c = Catalog::read(&loaded.music)?;
     let key = song_key(&loaded.music);
     let (mut settings, measures) = a.config.keyboard_settings.unwrap_or_else(|| {
@@ -111,6 +111,7 @@ pub(super) fn open_from(
         crate::play::transport::stop(a);
     }
     super::super::piano_roll::cancel_keyboard(a, ctx);
+    let clock = Instant::now();
     let mut session = Session {
         origin,
         from,
@@ -122,7 +123,9 @@ pub(super) fn open_from(
         owner: None,
         owned: vec![],
         division,
-        clock: Instant::now(),
+        clock,
+        #[cfg(test)]
+        stopped: Some(clock),
         sounds,
         selected: index,
         settings,

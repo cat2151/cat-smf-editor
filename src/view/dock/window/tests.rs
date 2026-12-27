@@ -5,6 +5,7 @@ use crate::view::patterns::workspace_tests::{context, frame, key, request_close}
 use cat_smf_editor::model::{Event, Music, Track};
 use eframe::egui::{Key, Modifiers};
 mod every_view;
+mod language;
 mod piano;
 mod settles;
 

@@ -60,6 +60,7 @@ mod undo;
 pub(crate) mod voicevox;
 
 use crate::app::App;
+use cat_smf_editor::i18n::t;
 use eframe::egui::{self, Color32, ScrollArea};
 
 /// Outline of the focused pane in two-column view (Monokai orange).
@@ -162,6 +163,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     // Outside show_contents: a viewport skipped for one frame closes.
     analysis::show(app, ctx);
     dock::window::show(app, ctx);
+    dock::picker::show(app, ctx);
     patterns::presentation::refocus_root(app, ctx);
     patterns::workspace::show(app, ctx);
     recording::show(app, ctx);
@@ -303,7 +305,7 @@ fn show_contents(app: &mut App, ui: &mut egui::Ui) -> bool {
                             });
                             if can_rename {
                                 crate::view::presentation::context_menu(&response, |ui| {
-                                    if ui.button("Rename…").clicked() {
+                                    if ui.button(t("tracks_rename")).clicked() {
                                         rename_track = Some(index);
                                         ui.close();
                                     }
@@ -318,7 +320,7 @@ fn show_contents(app: &mut App, ui: &mut egui::Ui) -> bool {
                                     && recent::available(app, ctx),
                                 egui::Button::new("+"),
                             )
-                            .on_hover_text("Add track")
+                            .on_hover_text(t("tracks_add_track"))
                             .clicked();
                     });
             });
@@ -401,49 +403,6 @@ fn show_contents(app: &mut App, ui: &mut egui::Ui) -> bool {
         ctx.request_repaint_after(interval);
     }
     app.loaded.is_some()
-}
-
-/// The track's rows with its map on the right; the map follows the rows' visible ticks.
-fn pane(
-    app: &mut App,
-    ui: &mut egui::Ui,
-    track: usize,
-    active: bool,
-    browse_patch: &mut bool,
-    replace_effect: &mut Option<usize>,
-) -> Option<u64> {
-    let rect = ui.available_rect_before_wrap();
-    let split = rect.right() - crate::view::track_map::WIDTH;
-    let rows = egui::Rect::from_min_max(rect.min, egui::pos2(split, rect.bottom()));
-    let map = egui::Rect::from_min_max(egui::pos2(split, rect.top()), rect.max);
-    let action = (!patterns::mode::unprojected(app, track))
-        .then(|| {
-            crate::view::track_map::show(
-                app,
-                &mut ui.new_child(egui::UiBuilder::new().max_rect(map)),
-                track,
-            )
-        })
-        .flatten();
-    let mut tick = None;
-    match action {
-        Some(track_map::Action::Selecting) => app.playback.follow = false,
-        Some(track_map::Action::Repeat(range)) => {
-            crate::play::transport::repeat::start(app, range);
-        }
-        Some(track_map::Action::Go(target)) => tick = Some(target),
-        None => {}
-    }
-    crate::view::track_pane::show(
-        app,
-        &mut ui.new_child(egui::UiBuilder::new().max_rect(rows).layout(*ui.layout())),
-        track,
-        active,
-        browse_patch,
-        replace_effect,
-    );
-    ui.advance_cursor_after_rect(rect);
-    tick
 }
 
 mod list_navigation;

@@ -261,6 +261,8 @@ pub(super) fn show(a: &mut App, ctx: &egui::Context, pane: Option<&mut egui::Ui>
 }
 
 #[cfg(test)]
+mod language_tests;
+#[cfg(test)]
 mod row_tests;
 #[cfg(test)]
 mod tests;

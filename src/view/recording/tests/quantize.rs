@@ -43,10 +43,10 @@ fn ctrl_q_quantizes_the_phrase_loop_it_repeats() {
     let Looper::Capturing { origin, .. } = session(&a).sound().looper else {
         panic!("{:?}", session(&a).sound().looper)
     };
-    // Each key is placed from the first one, so the time the frames take does not add up.
+    // Each key is placed from the first one.
     let at = |a: &mut App, tenths: u32| {
-        a.patterns.recording.session.as_mut().unwrap().clock =
-            Instant::now() - origin - sixteenth * tenths / 10;
+        let s = a.patterns.recording.session.as_mut().unwrap();
+        s.clock = s.now() - origin - sixteenth * tenths / 10;
     };
     at(&mut a, 3);
     pad(&mut a, &ctx, Key::Z, false);
