@@ -16,13 +16,14 @@ pub(super) enum Item {
     Scale,
     NoteBase,
     ChordBase,
+    AvoidTritones,
     Velocity,
     Modulation,
     Quantize,
 }
 /// In the order of the rows, each group together; the container, velocity and modulation are
 /// chosen on the keyboard window.
-pub(super) const ITEMS: [Item; 9] = [
+pub(super) const ITEMS: [Item; 10] = [
     Item::Range,
     Item::Measures,
     Item::Bpm,
@@ -32,6 +33,7 @@ pub(super) const ITEMS: [Item; 9] = [
     Item::Scale,
     Item::NoteBase,
     Item::ChordBase,
+    Item::AvoidTritones,
 ];
 
 /// What a row sets: the take or the pitches of the pads.
@@ -42,7 +44,7 @@ pub(super) enum Group {
 }
 
 /// Ctrl+key steps forward and Ctrl+Shift+key back; plain keys are pads.
-const SHORTCUTS: [(Item, Key); 11] = [
+const SHORTCUTS: [(Item, Key); 12] = [
     (Item::Sound, Key::P),
     (Item::Range, Key::R),
     (Item::Measures, Key::D),
@@ -51,6 +53,7 @@ const SHORTCUTS: [(Item, Key); 11] = [
     (Item::Scale, Key::M),
     (Item::NoteBase, Key::N),
     (Item::ChordBase, Key::H),
+    (Item::AvoidTritones, Key::G),
     (Item::Velocity, Key::V),
     (Item::Modulation, Key::W),
     (Item::Quantize, Key::Q),
@@ -68,6 +71,7 @@ impl Item {
             Self::Scale => "Scale",
             Self::NoteBase => "Note base",
             Self::ChordBase => "Chord base",
+            Self::AvoidTritones => cat_smf_editor::i18n::t("recording_avoid_tritones"),
             Self::Velocity => "Velocity",
             Self::Modulation => "Modulation",
             Self::Quantize => "Quantize",
@@ -77,9 +81,12 @@ impl Item {
         match self {
             Self::Sound | Self::Velocity | Self::Modulation => unreachable!("not a row"),
             Self::Range | Self::Measures | Self::Bpm | Self::Quantize => Group::Take,
-            Self::Mode | Self::Tonic | Self::Scale | Self::NoteBase | Self::ChordBase => {
-                Group::Pitch
-            }
+            Self::Mode
+            | Self::Tonic
+            | Self::Scale
+            | Self::NoteBase
+            | Self::ChordBase
+            | Self::AvoidTritones => Group::Pitch,
         }
     }
     /// Two-valued items toggle; the others also step back with Shift.
@@ -120,7 +127,7 @@ pub(super) fn shown(s: &Session, item: Item) -> bool {
     match item {
         Item::Measures => matches!(t.range, Range::Loop { .. }),
         Item::NoteBase => !chords,
-        Item::ChordBase => chords,
+        Item::ChordBase | Item::AvoidTritones => chords,
         _ => true,
     }
 }
@@ -136,7 +143,7 @@ pub(super) fn enabled(s: &Session, item: Item) -> bool {
             Item::Sound => s.sounds.len() > 1 && !fixed,
             // A take writes CC1 from one choice.
             Item::Range | Item::Measures | Item::Bpm | Item::Modulation => !fixed,
-            Item::Tonic | Item::Scale | Item::ChordBase => pitched,
+            Item::Tonic | Item::Scale | Item::ChordBase | Item::AvoidTritones => pitched,
             Item::NoteBase => !t.drums,
             Item::Mode | Item::Velocity | Item::Quantize => true,
         }
@@ -176,6 +183,7 @@ pub(super) fn value(s: &Session, item: Item) -> String {
         Item::NoteBase => cat_smf_editor::score::note_view::note_name(t.note_base),
         Item::ChordBase => cat_smf_editor::score::note_view::note_name(t.chord_base),
         Item::Quantize => if t.quantize { "1/16" } else { "Off" }.into(),
+        Item::AvoidTritones => if t.tritones { "Off" } else { "On" }.into(),
     }
 }
 
@@ -189,6 +197,7 @@ pub(super) fn choices(s: &Session, item: Item) -> Option<([&'static str; 2], usi
             usize::from(t.key().scale == Scale::MinorPentatonic),
         )),
         Item::Quantize => Some((["Off", "1/16"], usize::from(t.quantize))),
+        Item::AvoidTritones => Some((["Off", "On"], usize::from(!t.tritones))),
         Item::Mode if s.sound().patch.kit.is_some() => Some((
             Mode::KIT.map(Mode::label),
             usize::from(t.mode == Mode::KIT[1]),
@@ -319,6 +328,14 @@ fn edit(t: &mut Settings, item: Item, step: i32, big: bool) {
         Item::Sound | Item::Measures | Item::Range | Item::Modulation => unreachable!(),
         Item::Velocity => t.velocity = cycle(&Velocity::ALL, t.velocity, step),
         Item::Quantize => t.quantize = !t.quantize,
+        Item::AvoidTritones => {
+            t.tritones = !t.tritones;
+            // The base stays the root of the `z` chord.
+            let roots = t.chord_roots();
+            if !roots.contains(&((t.chord_base + 12 - key.tonic) % 12)) {
+                t.chord_base = neighbor(t.chord_base, key.tonic, &roots, -1, false);
+            }
+        }
         Item::Bpm => t.tempo = tempo(bpm(t.tempo) + step * if big { 10 } else { 1 }),
         Item::Mode => {
             let all: &[Mode] = if t.drums { &Mode::DRUMS } else { &Mode::ALL };
@@ -341,7 +358,7 @@ fn edit(t: &mut Settings, item: Item, step: i32, big: bool) {
             t.note_base = neighbor(t.note_base, key.tonic, key.scale.steps(), step, big)
         }
         Item::ChordBase => {
-            t.chord_base = neighbor(t.chord_base, key.tonic, key.scale.diatonic(), step, big)
+            t.chord_base = neighbor(t.chord_base, key.tonic, &t.chord_roots(), step, big)
         }
     }
 }

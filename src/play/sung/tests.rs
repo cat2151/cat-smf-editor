@@ -1,4 +1,4 @@
-//! engine を使わず、合成の WAV を「sample の値 = その frame 番号」の fake に差し替えて確かめる。
+//! engine を使わず、合成の WAV を「sample の値 = その frame 番号 × `UNIT`」の fake に差し替えて確かめる。
 use super::*;
 use crate::app::App;
 use crate::play::audition::offline::without_plugins;
@@ -90,9 +90,17 @@ pub(crate) fn render(app: &mut App, mode: Mode) -> Vec<f32> {
         .unwrap()
 }
 
+/// limiter が触らない大きさに収める。2のべき乗なので f32 でも frame 番号が丸まらない。
+const UNIT: f32 = 1.0 / (1 << 19) as f32;
+
+/// `fake` の `frame` 番目の左の値。
+pub(super) fn at(frame: usize) -> f32 {
+    frame as f32 * UNIT
+}
+
 /// 左は frame 番号、右はその符号反転。
 pub(super) fn fake(frames: usize) -> Vec<f32> {
-    (0..frames).flat_map(|n| [n as f32, -(n as f32)]).collect()
+    (0..frames).flat_map(|n| [at(n), -at(n)]).collect()
 }
 
 pub(super) fn faked(cursor: Option<u64>) -> App {
@@ -121,7 +129,7 @@ fn from_the_song_head_the_wav_is_read_straight_through_rests_and_note_heads() {
     let head = left(&out);
     let body = head.len() - FADE;
     for (k, value) in head[..body].iter().enumerate() {
-        assert_eq!(*value, (LEAD + k) as f32, "frame {k}");
+        assert_eq!(*value, at(LEAD + k), "frame {k}");
     }
     assert!(out.chunks(2).all(|f| f[0] == -f[1]));
 }
@@ -134,10 +142,10 @@ fn from_bar_2_the_held_note_restarts_and_the_rest_matches_the_song_head() {
     let quarter = 45 * FRAME;
     // ぐ (tick 1440 = frame 135 + lead) sounds from its head until り at the next quarter.
     for (k, value) in out[..quarter].iter().enumerate() {
-        assert_eq!(*value, (LEAD + 135 * FRAME + k) as f32, "frame {k}");
+        assert_eq!(*value, at(LEAD + 135 * FRAME + k), "frame {k}");
     }
     for (k, value) in out[quarter..out.len() - FADE].iter().enumerate() {
-        assert_eq!(*value, (LEAD + bar + quarter + k) as f32, "frame {k}");
+        assert_eq!(*value, at(LEAD + bar + quarter + k), "frame {k}");
     }
 }
 
@@ -149,12 +157,12 @@ fn a_note_cut_by_the_range_stops_and_a_leading_rest_sounds_from_the_range_start(
     assert_eq!(out.len(), 4 * quarter);
     // The opening rest plays in time, so ど's consonant leads into its note.
     for (k, value) in out[..3 * quarter].iter().enumerate() {
-        assert_eq!(*value, (LEAD + k) as f32, "frame {k}");
+        assert_eq!(*value, at(LEAD + k), "frame {k}");
     }
     // ぐ spans the bar line; the measure ends half way through it.
     for (k, value) in out[3 * quarter..].iter().enumerate() {
         if k < quarter - FADE {
-            assert_eq!(*value, (LEAD + 3 * quarter + k) as f32, "frame {k}");
+            assert_eq!(*value, at(LEAD + 3 * quarter + k), "frame {k}");
         }
     }
     // The render ends with the range, so the cut shows in the cue: ぐ stops after a quarter
@@ -171,7 +179,7 @@ fn a_note_cut_by_the_range_stops_and_a_leading_rest_sounds_from_the_range_start(
     let out = left(&render(&mut app, Mode::Measure));
     // Measure mode does not resume ぐ; り comes after a quarter of silence.
     assert!(out[..quarter].iter().all(|v| *v == 0.0));
-    assert_eq!(out[quarter], (LEAD + 5 * quarter) as f32);
+    assert_eq!(out[quarter], at(LEAD + 5 * quarter));
 }
 
 #[test]
@@ -197,7 +205,7 @@ fn the_track_gain_scales_the_voice_and_a_failed_take_is_silent() {
     .run(&AtomicBool::new(false))
     .unwrap()
     .unwrap();
-    assert_eq!(out[1000 * 2], (LEAD + 1000) as f32 * 0.25);
+    assert_eq!(out[1000 * 2], at(LEAD + 1000) * 0.25);
 }
 
 struct Synth {

@@ -20,7 +20,7 @@ payload は `\x7dcat-plugin-player\0master-patch-references\0` と UTF-8 JSON �
 - `bypass`はeffectごと（[ADR 0007](0007-effect-chain-on-uapmd-graph.md)）。metaなしはeffectなし。全effectを削除したらmetaを除去する。
 - 重複、先頭track以外、tick 0以外、未知version、破損・過大payloadはエラー。黙ってdryにしない。
 - 更新するのはmaster metaだけ。ノート・tempo・track chain・未知metaを保持し、従来の保存コピーへ保存する。原本を上書きしない。
-- 信号順は `各layer instrument → layer gain → track内合成 → track effect → track gain → 全track合成 → master effect → Master auto gain → 出力`。
+- 信号順は `各layer instrument → layer gain → track内合成 → track effect → track gain → 全track合成 → master effect → Master auto gain → limiter → 出力`（鍵盤と試聴は [ADR 0029](0029-patch-gain-for-keys-and-limiter.md)）。
 - `m` はmaster欄を選択してmixerを開く。続けて `x`（`mx`）でmaster effectのoverlayを開く。
   `l`／右で先頭track、`h`／左でmasterへ戻れる。track選択後の `x` はtrack effect。
   `j/k` はtrack音量だけに適用し、master欄では音量を変更しない。

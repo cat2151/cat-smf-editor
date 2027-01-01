@@ -1,4 +1,4 @@
-use super::super::tests::{RATE, SINGER, app_at, donguri, fake, faked};
+use super::super::tests::{RATE, SINGER, app_at, at, donguri, fake, faked};
 use super::*;
 use crate::play::layer_render::{Effect, Instrument, Render};
 use cat_smf_editor::score::note_view::note_on;
@@ -101,7 +101,7 @@ fn the_cursor_on_note_i_sounds_from_the_head_of_note_i_s_piece() {
         assert_eq!(take.cues, [Some(head..end)], "note {n}");
         let out = heard(take, 2000);
         for (k, value) in out.iter().enumerate() {
-            assert_eq!(*value, (head + k) as f32, "note {n}, frame {k}");
+            assert_eq!(*value, at(head + k), "note {n}, frame {k}");
         }
     }
     assert!(!prerender::running(&app));
@@ -167,11 +167,7 @@ fn one_note_sounds_from_its_note_head_to_the_end_of_the_tail() {
     let head = LEAD_FRAMES as usize * FRAME;
     let out = heard(Arc::new(made), total);
     for (k, value) in out.iter().enumerate() {
-        let expected = if head + k < total {
-            (head + k) as f32
-        } else {
-            0.0
-        };
+        let expected = if head + k < total { at(head + k) } else { 0.0 };
         assert_eq!(*value, expected, "frame {k}");
     }
 }

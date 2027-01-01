@@ -42,7 +42,7 @@ effectにも一時pluginを使う生成経路があり、Surge XT Effectsは既�
 - volume dBは音声の振幅へ適用する。velocityの変更で代用しない。
 - 初版は既存の音声処理を拡張し、layer出力を合算した後、track共通のeffectを1回通す。
   layer別effectは初版の対象外。
-- 信号順は`layerごとのinstrument → layer gain → track内合算 → track effect → track gain → 全track合算 → master effect → Master auto gain → 出力`。
+- 信号順は`layerごとのinstrument → layer gain → track内合算 → track effect → track gain → 全track合算 → master effect → Master auto gain → limiter → 出力`（鍵盤と試聴は [ADR 0029](0029-patch-gain-for-keys-and-limiter.md)）。
   既存の演奏範囲、再生位置、単一の音声時刻、ノート停止、master処理を維持する。
 - 専用overlayを用意し、1行1layerでpatch選択、octave、volume dB、追加・削除を扱う。
   操作説明や状態説明の常設文は追加せず、選択状態は色・枠などで示す。

@@ -63,12 +63,17 @@ fn every_item_changes_in_the_settings_window_while_the_pads_play() {
     assert!(!setup::shown(session(&a), Item::NoteBase));
     assert_eq!(t.mode, Mode::SeventhInversions);
     assert_eq!((t.key().tonic, t.key().scale), (1, Scale::MinorPentatonic));
-    // The natural minor degree above C#3 and an octave; the note base follows the tonic.
+    // The next chord root above C#3, past the diminished D#, and an octave; the note base
+    // follows the tonic.
     assert_eq!(t.note_base, 61);
-    assert_eq!(t.chord_base, 51 + 12);
+    assert_eq!(t.chord_base, 52 + 12);
     // The last row; velocity and modulation have only their keys here.
-    press(&mut a, &ctx, &[DOWN]);
-    assert_eq!(session(&a).item, Item::ChordBase);
+    press(&mut a, &ctx, &[DOWN, RIGHT]);
+    assert_eq!(session(&a).item, Item::AvoidTritones);
+    assert!(recorder(&a).settings().tritones);
+    press(&mut a, &ctx, &[ctrl(Key::G), DOWN]);
+    assert!(!recorder(&a).settings().tritones);
+    assert_eq!(session(&a).item, Item::AvoidTritones);
     // From the 80-127 sweep and the CC1 sweep to the next choices, and back.
     press(&mut a, &ctx, &[ctrl(Key::V), ctrl(Key::W)]);
     let t = *recorder(&a).settings();
@@ -83,7 +88,7 @@ fn every_item_changes_in_the_settings_window_while_the_pads_play() {
         (Velocity::Range80To127, Modulation::Sweep)
     );
     // Quantize sits with the take rows, above the pitch rows.
-    press(&mut a, &ctx, &[UP, UP, UP, UP, RIGHT]);
+    press(&mut a, &ctx, &[UP, UP, UP, UP, UP, RIGHT]);
     assert_eq!(session(&a).item, Item::Quantize);
     assert!(recorder(&a).settings().quantize);
     press(&mut a, &ctx, &[(Key::Q, Modifiers::CTRL)]);

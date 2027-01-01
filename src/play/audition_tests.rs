@@ -74,7 +74,9 @@ fn an_audition_with_a_take_sounds_its_piece_through_the_mixer_until_stopped() {
     use cat_smf_editor::voicevox::score::{LEAD_FRAMES, one_note};
     let score = one_note(60, 4);
     let total = score.total_frames() as usize * 512;
-    let samples = (0..total).flat_map(|n| [n as f32, 0.0]).collect();
+    // Small enough to pass the limiter untouched, and exact as a power of two.
+    let at = |frame: usize| frame as f32 / (1 << 19) as f32;
+    let samples = (0..total).flat_map(|n| [at(n), 0.0]).collect();
     let take = crate::play::sung::piece(&score, Arc::new(samples), 48000, 0.0).unwrap();
     let mut velocities = [0; 128];
     velocities[60] = 80;
@@ -98,7 +100,7 @@ fn an_audition_with_a_take_sounds_its_piece_through_the_mixer_until_stopped() {
     for block in 0..2 {
         let out = mixer.block(&mut renders, &playing, 1024, &failed).to_vec();
         for (k, frame) in out.chunks(2).enumerate() {
-            assert_eq!(frame[0], (head + block * 1024 + k) as f32, "block {block}");
+            assert_eq!(frame[0], at(head + block * 1024 + k), "block {block}");
         }
     }
     let stopped = command(2, None);

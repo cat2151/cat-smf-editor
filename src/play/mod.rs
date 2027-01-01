@@ -12,6 +12,8 @@ mod instance_cache;
 mod layer_render;
 pub(crate) mod mascot;
 pub(crate) mod mixer;
+#[path = "../../../cat-plugin-player/shared/auto_gain.rs"]
+mod patch_gain;
 pub(crate) mod playback;
 pub(crate) mod render_wav;
 pub(crate) mod selection_playback;

@@ -143,6 +143,10 @@ impl<R: Instrument, E: Effect> Render<R, E> {
         self.parameter_error = None;
     }
 
+    /// The notes are different drums: rows or a kit.
+    pub fn percussion(&self) -> bool {
+        self.drums.is_some() || self.kit.is_some()
+    }
     pub fn set_kit(&mut self, kit: Option<&cat_smf_editor::drum_kit::Kit>) {
         self.kit = kit.map(|k| k.layer);
         self.kit_muted.fill(false);

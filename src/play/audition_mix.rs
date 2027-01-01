@@ -8,6 +8,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 #[cfg(test)]
 #[path = "audition_mix/batching_tests.rs"]
 mod batching_tests;
+#[path = "audition_mix/patch.rs"]
+mod patch;
 #[path = "audition_mix/pool.rs"]
 mod pool;
 #[cfg(test)]
@@ -40,6 +42,7 @@ struct Lane {
     state: State,
     held: rest::Held,
     audio: Vec<f32>,
+    patch: patch::Patch,
 }
 
 /// What every part of one device block reads.
@@ -73,6 +76,9 @@ pub(super) struct Mixer {
     pub elapsed: u64,
     master: Option<cat_smf_editor::host::ProcessorRef>,
     auto_gain: crate::play::auto_gain::MasterAutoGain,
+    /// The latest sound was keys, not a song.
+    keys: bool,
+    limiter: crate::play::patch_gain::Limiter,
     pool: pool::Pool,
     rest: rest::Rest,
     /// Shared with the UI, which slows its repaints while every stream rests.
@@ -108,12 +114,15 @@ impl Mixer {
                     state: State::default(),
                     held: Default::default(),
                     audio: vec![0.0; 1024 * channels],
+                    patch: patch::Patch::new(rate),
                 })
                 .collect(),
             seen: 0,
             elapsed: 0,
             master,
             auto_gain: Default::default(),
+            keys: false,
+            limiter: crate::play::patch_gain::Limiter::new(rate),
             pool: pool::Pool::new(helpers),
             rest: rest::Rest::new(rate),
             resting: Default::default(),
@@ -198,6 +207,13 @@ impl Mixer {
             }
         });
         self.elapsed = self.elapsed.saturating_add(frames as u64);
+        self.keys = patch::keys(command, self.keys);
+        if self.keys && !command.auto_gain_disabled {
+            for (render, lane) in renders.iter().zip(&mut self.lanes) {
+                let audio = &mut lane.audio[..frames * channels];
+                lane.patch.level(audio, channels, render.percussion());
+            }
+        }
         let mixed = &mut self.mixed[..frames * channels];
         mixed.fill(0.0);
         for (i, lane) in self.lanes.iter().enumerate().take(count) {
@@ -228,12 +244,13 @@ impl Mixer {
             failed.store(true, Ordering::Relaxed);
             mixed.fill(0.0);
         }
-        self.auto_gain
-            .process(mixed, rate, channels, !command.auto_gain_disabled);
+        let song = !self.keys && !command.auto_gain_disabled;
+        self.auto_gain.process(mixed, rate, channels, song);
         self.rest.heard(waiting, mixed, frames);
         if let Some(click) = command.parts.iter().find_map(|p| p.click.as_ref()) {
             click.render(mixed, channels, rate, std::time::Instant::now());
         }
+        self.limiter.process(mixed, channels);
         mixed
     }
 }
@@ -262,7 +279,11 @@ fn render_part<R: Instrument, E: Effect>(
     let part = block.command.parts.get(index);
     let state = &mut lane.state;
     let held = &mut lane.held;
+    lane.patch.words.clear();
     if block.fresh {
+        if let Some(part) = part.filter(|part| part.live.is_none()) {
+            lane.patch.pressed(&part.velocities);
+        }
         // Stop the previous command before delivering the new event stream.
         state.cursor = Cursor::default();
         *held = Default::default();
@@ -333,6 +354,7 @@ fn render_part<R: Instrument, E: Effect>(
                         .take(now, &mut words[phrase..]);
                 for &word in &words[..count] {
                     held.note(word);
+                    lane.patch.word(word);
                 }
                 render.process_live(&words[..count], out, channels)
             } else if let Some(timeline) = timeline
